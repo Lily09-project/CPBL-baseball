@@ -179,10 +179,12 @@ test.describe("F7 資料可信度", () => {
 for (const change of ["pitcher", "team", "seed", "back"] as const) {
 test(`late search results are discarded after changing ${change}`, async ({ page }) => {
   await page.addInitScript(() => {
+    // Like a real Worker, deliver messages only to "message" listeners: handing a message
+    // event to the "error" listener made it call preventDefault on a plain object.
     class DelayedWorker {
       callbacks: ((event: MessageEvent) => void)[] = [];
-      addEventListener(_type: string, callback: (event: MessageEvent) => void) { this.callbacks.push(callback); }
-      removeEventListener(_type: string, callback: (event: MessageEvent) => void) { this.callbacks = this.callbacks.filter((x) => x !== callback); }
+      addEventListener(type: string, callback: (event: MessageEvent) => void) { if (type === "message") this.callbacks.push(callback); }
+      removeEventListener(type: string, callback: (event: MessageEvent) => void) { if (type === "message") this.callbacks = this.callbacks.filter((x) => x !== callback); }
       terminate() { /* Deliberately keep a queued message to exercise stale-result guards. */ }
       postMessage(request: { id: number }) {
         setTimeout(() => this.callbacks.forEach((callback) => callback({ data: {

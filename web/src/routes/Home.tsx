@@ -5,6 +5,7 @@ import { Icon, type IconName } from "../components/Icon";
 import { ErrorState, Loading } from "../components/States";
 import { formatDate, formatDateTime, formatPercent, formatSigned } from "../lib/format";
 import { leagueHeadline } from "../lib/insights";
+import { seasonSentence, seasonStatus } from "../lib/season";
 import { MODEL_CARD_URL } from "../lib/links";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, Provenance } from "../lib/types";
@@ -56,6 +57,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
 function LeadStory({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
   const headline = leagueHeadline(league);
   const passed = provenance.snapshots.filter((s) => s.quality_status === "pass").length;
+  const season = seasonSentence(seasonStatus(provenance.generated_at));
   return (
     <article className="lead" aria-labelledby="lead-title" data-testid="headline-insight">
       <p className="lead-kicker">
@@ -104,6 +106,12 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
       <div className="lead-byline">
         <p className="lead-source">
           資料：CPBL 官方公開頁面快照（擷取於 {formatDateTime(provenance.generated_at)} 台北時間，{passed}/{provenance.snapshots.length} 份快照通過品質檢查）。快照之後的比賽沒有納入。非 CPBL 官方服務。
+          {season && (
+            <>
+              {" "}
+              <strong data-testid="season-status">{season}</strong>
+            </>
+          )}
         </p>
         <p className="meta-row">
           <a href={routeToHash({ name: "data" })}>方法與資料驗證</a>

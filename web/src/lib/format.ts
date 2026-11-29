@@ -41,7 +41,7 @@ export function freshness(capturedAt: string, now: Date): { level: FreshnessLeve
 // CPBL plays in Taiwan, so dates are shown in Taipei time. Taiwan has used a
 // fixed UTC+8 offset without daylight saving since 1979, so a constant offset
 // keeps the output identical in every browser and test runner.
-const TAIPEI_OFFSET_MS = 8 * 3_600_000;
+export const TAIPEI_OFFSET_MS = 8 * 3_600_000;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Calendar date in Taipei time, e.g. 2026-09-30. */
