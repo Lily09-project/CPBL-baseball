@@ -63,3 +63,11 @@ test("on phones, player-name links in lists are full 44px tap targets", async ({
   const similar = page.getByTestId("similar-players").locator(".similar-head a").first();
   if ((await similar.count()) > 0) expect((await similar.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
+
+test("the front page and season page say the 2026 season is no longer running", async ({ page }) => {
+  // The snapshot is from 30 September 2026; from November 2026 on, the site must not read as live.
+  await openRoute(page, "/");
+  await expect(page.getByTestId("headline-insight").getByTestId("season-status")).toContainText("2026 年");
+  await openRoute(page, "/season");
+  await expect(page.getByTestId("snapshot-notice").getByTestId("season-status")).toContainText("2026 年");
+});

@@ -1,5 +1,6 @@
 import { DATA_FROZEN } from "../lib/dataPolicy";
 import { formatDateTime, freshness } from "../lib/format";
+import { seasonSentence, seasonStatus } from "../lib/season";
 import type { Provenance } from "../lib/types";
 
 /**
@@ -18,10 +19,12 @@ export function SnapshotNotice({
 }) {
   const age = freshness(provenance.generated_at, now);
   const captured = formatDateTime(provenance.generated_at);
+  const season = seasonSentence(seasonStatus(provenance.generated_at, now));
   if (frozen) {
     return (
       <p className="notice" data-testid="snapshot-notice" data-level="frozen">
         <strong>資料已凍結：</strong>以下戰績與模擬固定在 {captured}（台北時間）擷取的官方快照，之後不再更新。快照之後的比賽沒有納入；這裡呈現的是「當時」所做的情境推演，實際結果請以 CPBL 官方戰績為準。
+        {season && <span data-testid="season-status">{season}</span>}
       </p>
     );
   }

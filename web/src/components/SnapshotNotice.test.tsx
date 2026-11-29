@@ -31,4 +31,14 @@ describe("SnapshotNotice", () => {
     render(<SnapshotNotice provenance={provenance} now={new Date("2026-09-30T12:00:00Z")} frozen={false} />);
     expect(screen.getByTestId("snapshot-notice")).not.toHaveTextContent("沒有納入");
   });
+
+  it("adds where the season stands once the snapshot's regular season is over", () => {
+    render(<SnapshotNotice provenance={provenance} now={new Date("2026-11-29T00:00:00Z")} frozen />);
+    expect(screen.getByTestId("season-status")).toHaveTextContent("2026 年例行賽已經結束");
+  });
+
+  it("says nothing about the season while it can still be running", () => {
+    render(<SnapshotNotice provenance={provenance} now={new Date("2026-10-02T00:00:00Z")} frozen />);
+    expect(screen.queryByTestId("season-status")).toBeNull();
+  });
 });
