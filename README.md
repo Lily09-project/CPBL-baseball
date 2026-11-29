@@ -1,39 +1,71 @@
-# CPBL Scouting Lab
+# CPBL Scouting Lab — 中職數據實驗室
 
 [![Release quality](https://github.com/Lily09-project/CPBL-baseball/actions/workflows/release-quality.yml/badge.svg?branch=main)](https://github.com/Lily09-project/CPBL-baseball/actions/workflows/release-quality.yml)
 [![Security](https://github.com/Lily09-project/CPBL-baseball/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Lily09-project/CPBL-baseball/actions/workflows/security.yml)
+[![Static Pages](https://github.com/Lily09-project/CPBL-baseball/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Lily09-project/CPBL-baseball/actions/workflows/pages.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![資料快照](https://img.shields.io/badge/資料快照-2026--09--30-555555)
 
-以中華職棒公開資料建置的互動式棒球分析網站，結合球員評估、打線模擬與賽季情境分析。
+以中華職棒（CPBL）官方公開資料建置的互動式棒球分析網站。它回答三個問題：**誰的好成績只是運氣？棒次怎麼排最會得分？從快照當時的戰績推演，誰最可能拿下半季第一？** 所有估計與模擬都自行實作、可重現，每一個數字都能追溯到官方快照並在瀏覽器裡重新驗證。
 
-**[開啟線上展示](https://lily09-project.github.io/CPBL-baseball/)**
+**[→ 開啟線上展示](https://lily09-project.github.io/CPBL-baseball/)**　·　[3 分鐘 Demo 路線](#3-分鐘-demo-路線)　·　[方法與模型卡](docs/MODEL_CARD.md)　·　[架構](docs/ARCHITECTURE.md)
 
 | 桌面版 | 手機版 |
 | --- | --- |
 | ![CPBL Scouting Lab 桌面畫面](docs/screenshots/pages-desktop.png) | ![CPBL Scouting Lab 手機畫面](docs/screenshots/pages-mobile.png) |
 
+> **資料狀態：凍結於 2026-09-30 04:48（台北時間）的官方快照。** CPBL 官方網站自 2026-10-03 起阻擋自動化擷取，本專案不繞過防護，因此停止更新。網站各處都會標示快照時間；2026 年例行賽已結束，最終名次請以 [CPBL 官方戰績](https://www.cpbl.com.tw/standings/season) 為準。詳見[資料與評估邊界](#資料與評估邊界)。
+
+## 目錄
+
+- [3 分鐘 Demo 路線](#3-分鐘-demo-路線)
+- [功能](#功能)
+- [畫面](#畫面)
+- [方法摘要](#方法摘要)
+- [技術架構](#技術架構)
+- [專案結構](#專案結構)
+- [快速開始](#快速開始)
+- [常用指令](#常用指令)
+- [測試與品質關卡](#測試與品質關卡)
+- [部署](#部署)
+- [資料與評估邊界](#資料與評估邊界)
+- [工程重點](#工程重點)
+- [文件索引](#文件索引)
+- [參與貢獻](#參與貢獻)
+- [安全性](#安全性)
+- [授權與致謝](#授權與致謝)
+- [公開儲存庫政策](#公開儲存庫政策)
+
 ## 3 分鐘 Demo 路線
 
-照順序點開下列連結，就能走完整個網站的核心導覽；每個連結都把畫面狀態寫在網址裡，打開即是同一個畫面。
+照順序點開下列連結，就能走完網站的核心功能；每個連結都把畫面狀態寫在網址裡，打開就是同一個畫面。
 
-1. **[小樣本陷阱](https://lily09-project.github.io/CPBL-baseball/#/talent?type=batter&metric=obp&sort=raw&all=1)**：打者上壘率依「原始數據」排序並納入未達門檻的球員，榜首是打席極少的「小樣本」；切到「收縮後估計」排名立刻改變。說明 Empirical Bayes 如何用聯盟先驗修正小樣本，並附 80% 可信區間。
+1. **[小樣本陷阱](https://lily09-project.github.io/CPBL-baseball/#/talent?type=batter&metric=obp&sort=raw&all=1)**：打者上壘率依「原始數據」排序並納入未達門檻的球員，榜首是打席極少的小樣本；切到「收縮後估計」排名立刻改變。說明 Empirical Bayes 如何用聯盟先驗修正小樣本，並附 80% 可信區間。
 2. **[單一球員檔案](https://lily09-project.github.io/CPBL-baseball/#/player/batter/0000007629)**：「小樣本陷阱」清單上的一位打者，10 個打席上壘率 .000，收縮後估計約 .302。展示能力區間、快照軌跡，以及每一句都標註依據的規則式球探摘要。
 3. **[打線 A／B 比較](https://lily09-project.github.io/CPBL-baseball/#/lineup?team=%E4%B8%AD%E4%BF%A1%E5%85%84%E5%BC%9F&seed=2026&games=5000&snapshot=20260929T204833Z-5e0600df3416&a=0000006730,0000004636,0000000929,0000002291,0000005571,0000002285,0000007085,0000006225,0000005298&b=0000007085,0000004636,0000000929,0000002291,0000005571,0000002285,0000006730,0000006225,0000005298)**：兩組方案只差第 1、7 棒，按「比較兩組打線」。以 log5 算對戰機率、在 Web Worker 中跑 Monte Carlo，兩組用相同種子與場數，得到 B − A 的得分差與 95% 配對模擬區間；網址可重現同一結果。
-4. **[季末戰績模擬](https://lily09-project.github.io/CPBL-baseball/#/season)**：以畢氏期望勝率與 log5 從快照當時的戰績出發，模擬剩餘賽程 10,000 次（固定種子），得到各隊拿下半季第一的機率與最終勝場的 80% 區間。頁面清楚標示這是快照當時的情境推演。
-5. **[資料可信度](https://lily09-project.github.io/CPBL-baseball/#/data)**：瀏覽器以 Web Crypto 重新計算每個資料檔的 SHA-256 並與 manifest 比對；同頁說明資料為何凍結在 2026-09-30 快照，以及官方來源與方法限制。
+4. **[季末戰績模擬](https://lily09-project.github.io/CPBL-baseball/#/season)**：以畢氏期望勝率與 log5 從快照當時的戰績出發，模擬剩餘賽程 10,000 次（固定種子），得到各隊拿下半季第一的機率與最終勝場的 80% 區間。
+5. **[資料可信度](https://lily09-project.github.io/CPBL-baseball/#/data)**：瀏覽器以 Web Crypto 重新計算每個資料檔的 SHA-256 並與 manifest 比對；同頁說明資料為何凍結，以及官方來源與方法限制。
 
 ## 功能
 
-- **打線 A／B 方案**：保存兩組打線，以相同種子比較得分差異，可一鍵複製比較網址與下載 CSV，亦可在瀏覽器中命名並保存常用打線。
+| 頁面 | 可以做什麼 | 背後的方法 |
+| --- | --- | --- |
+| **聯盟脈動**（首頁） | 像運動日報頭版：頭條是資料算出的半季第一機率，附戰績與畢氏期望勝率對照表、運氣圖解 | 畢氏期望勝率、Monte Carlo |
+| **真實實力** | 打者與投手的真實能力排行，可依球隊、名字篩選，切換原始數據與收縮後估計、是否只看達門檻球員（打者 50 打席、投手 15 局） | Empirical Bayes（Beta-Binomial） |
+| **球員檔案** | 能力估計與 80% 可信區間、聯盟百分位、17 份快照的趨勢、數據輪廓最接近的球員、規則產生的球探摘要 | 收縮估計、餘弦相似度 |
+| **球員比較** | 最多 3 位同類型球員並列比較，可下載 CSV／JSON（已防範試算表公式注入） | — |
+| **打線實驗室** | 排 9 棒、指定對手投手，模擬上千場比賽；自動搜尋更好的棒次；A／B 兩組方案以相同種子比較，可複製比較網址；可在瀏覽器保存命名打線 | log5、壘包－出局數馬可夫鏈、Monte Carlo（Web Worker） |
+| **季末模擬** | 各隊拿下半季第一的機率與最終勝場區間；無緣第一的球隊淡化顯示 | 畢氏期望勝率、log5、Monte Carlo |
+| **資料可信度** | 逐檔 SHA-256 驗證結果、快照時間軸、品質檢查與凍結原因 | Web Crypto |
 
-- **聯盟脈動（首頁）**：像運動日報頭版，以快照日期為出刊日，頭條是由資料算出的半季第一機率，附戰績與畢氏期望勝率對照表
-- **真實實力**：以 Empirical Bayes 修正小樣本，估計打者與投手的真實能力，可依球隊篩選、切換是否只看達比較門檻的球員
-- **球員檔案**：單一球員的能力估計區間、快照趨勢、相似球員與規則產生的球探摘要
-- **球員比較**：最多 3 位同類型球員並列比較，可下載 CSV／JSON
-- **打線實驗室**：以 log5 估計對戰結果，用 Monte Carlo 模擬每場得分，比較不同打序
-- **季末模擬**：用 Monte Carlo 模擬剩餘賽程，依勝率（和局不計）估計各隊奪得半季第一的機率
-- **資料可信度**：資料快照與 SHA-256 完整性驗證
-- **球員搜尋**：任何頁面按 `Ctrl K`（或點右上角「搜尋球員」）即可用球員或球隊名稱找人，直接開啟球員檔案
-- **分享預覽**：球員檔案與季末模擬頁可「複製分享連結」，貼到 LINE、Facebook 或 X 會顯示該頁自己的標題、重點數字與預覽圖
+全站功能：
+
+- **球員搜尋**：任何頁面按 `Ctrl K`（或點右上角「搜尋球員」）即可用球員或球隊名稱找人。
+- **分享預覽**：球員檔案與季末模擬頁可「複製分享連結」，貼到 LINE、Facebook 或 X 會顯示該頁自己的標題、重點數字與預覽圖。
+- **狀態都在網址**：篩選、打線、種子、場數、A／B 方案都寫在網址裡，複製網址就能分享同一個畫面。
+- **球季狀態提示**：依日曆標示快照所屬球季已結束或新球季已開始，避免把凍結資料誤認為即時戰績。
 
 ## 畫面
 
@@ -43,19 +75,27 @@
 | **球員檔案** | **季末戰績模擬** |
 | ![球員檔案](docs/screenshots/player-profile.png) | ![季末戰績模擬](docs/screenshots/season.png) |
 
-截圖取自正式網站的 CPBL 公開資料快照。改版上線後在 `web/` 執行 `npm run screenshots` 即可重拍，截圖清單在 `docs/screenshots/shots.json`。
+截圖取自正式網站。改版上線後在 `web/` 執行 `npm run screenshots` 即可重拍，截圖清單在 `docs/screenshots/shots.json`。
 
-## 資料與評估邊界
+## 方法摘要
 
-官方 CPBL 資料來源包含[球員](https://www.cpbl.com.tw/player)、[戰績](https://www.cpbl.com.tw/standings/season)及[成績統計](https://www.cpbl.com.tw/stats/recordall)等公開頁面。資料經過資料品質與可稽核性檢查後，以 PR 更新版本化快照；任何頁面抓取不完整或分頁不一致都會停止，不會發布部分資料。網站使用靜態資料，不是即時服務。
+完整公式、假設與不適用情境見[模型卡](docs/MODEL_CARD.md)。
 
-> **資料已凍結在 2026-09-30 04:48（台北時間）擷取的快照。** 自 2026-10-03 起，CPBL 官方網站的 CDN 拒絕自動化請求；本專案不偽裝瀏覽器、也不繞過防護，因此停用每日排程，不發布之後的資料。網站的報頭、頁尾、季末模擬頁與資料可信度頁都會標示快照時間與凍結狀態，季末模擬呈現的是「快照當時」對下半季的情境推演。網站也依日曆標示球季狀態：台北時間 11 月 1 日起說明 2026 年例行賽已結束，隔年 4 月 1 日起說明新球季已開始、本站是 2026 年的回顧；只用日曆事實，不推測快照沒有的結果。`data-refresh.yml` 與 `data-health.yml` 仍可手動執行，來源恢復可用時再重新啟用排程。
+- **真實實力（Empirical Bayes）**：以達門檻球員擬合各指標的聯盟 Beta 先驗，再用每位球員的打席或對戰打者數更新，得到收縮後估計與 80% 可信區間。樣本越小，越靠近聯盟平均。
+- **對戰機率（log5）**：打者與投手的事件機率（一壘安打、二壘安打、三壘安打、全壘打、保送／觸身、三振、其他出局）先各加上 120 個聯盟平均打席（投手 150 名聯盟平均打者）做收縮，再以 P(事件) ∝ 打者機率 × 投手機率 ÷ 聯盟機率 結合。
+- **打線模擬（Monte Carlo）**：以壘包－出局數狀態逐打席模擬整場比賽；跑壘推進使用固定、公開的機率。適合比較打線之間的相對差異，不預測單場比分。
+- **季末模擬**：以畢氏期望勝率（指數 1.83）作為各隊真實強度，log5 計算每場勝率，從快照戰績模擬剩餘賽程 10,000 次；每半季 60 場。
+- **可重現**：所有模擬都用固定種子的亂數產生器；A／B 比較使用相同的逐場種子（common random numbers），差異來自打線本身而非抽樣雜訊。
 
-這是非 CPBL 官方服務，估計與模擬僅供研究和情境比較，不代表官方預測。
+## 技術架構
 
-## 工程重點
-
-Python 資料處理與分析、React、TypeScript、Vite、Web Worker；GitHub Pages 提供靜態網站。介面採黑白「運動日報頭版」排版：報頭、頭條、多欄專題與 box score 風格表格，手機版為單欄並保留三欄版面索引；專題卡、數據重點與各頁標籤搭配自製的單色線條 icon（內嵌 SVG、跟隨文字顏色，不載入任何外部資源）。設計原則見 [DESIGN.md](DESIGN.md)。
+| 層 | 技術 |
+| --- | --- |
+| 資料管線與分析 | Python 3.12、pandas、NumPy、requests、lxml |
+| 前端 | React 19、TypeScript（strict）、Vite、d3-scale／d3-shape、Web Worker |
+| 測試 | pytest + coverage、Vitest + Testing Library、Playwright + axe-core |
+| 品質與安全 | Ruff、Bandit、ESLint、pip-audit、npm audit、秘密掃描、Dependabot |
+| 部署 | GitHub Actions、GitHub Pages（純靜態，無後端） |
 
 ```mermaid
 flowchart LR
@@ -70,34 +110,161 @@ flowchart LR
   F --> G["瀏覽器以 Web Crypto<br/>逐檔比對 SHA-256 後才解析"]
 ```
 
-- **寧可凍結，也不繞過防護**：CPBL 官方 CDN 自 2026-10-03 起拒絕自動化請求後，管線維持誠實的 User-Agent、不偽裝瀏覽器，停用每日排程，網站各處標示快照時間與凍結狀態。CDN 的封鎖回應（`X-Cache: RULE` 的 404、只設 cookie 的自我重新導向、403）一律視為封鎖、不重試；球隊或球員數低於發布下限時品質檢查直接失敗。
-- **不發布部分資料**：任何分頁不完整或資料筆數低於下限都會讓管線失敗；資料更新由 `data-refresh.yml` 開 PR 進入 `main`，跑與程式碼變更相同的 CI 關卡。
-- **端到端可驗證**：`export_web` 為每個資料檔寫入 SHA-256 manifest，CI 連跑兩次匯出並 `diff` 證明輸出可重現；前端載入時逐檔比對雜湊，不符就顯示錯誤而不是錯的數字；部署後再比對線上 `deployment.json` 的來源 commit 與資產雜湊。
-- **可重現的模擬**：打線與季末模擬都用固定種子的亂數產生器，A／B 比較兩組方案使用相同的逐場種子（common random numbers），差異來自打線本身而非抽樣雜訊；打線模擬在 Web Worker 中執行，不卡住介面。
-- **狀態都在網址**：hash 路由讓任何畫面（篩選、打線、種子、場數、A／B 方案）都能直接分享，也能在 GitHub Pages 這類純靜態主機上運作。
-- **分享預覽也能用在 hash 路由**：社群平台抓預覽時會忽略 `#` 之後的網址、也不執行 JavaScript，所以建置時為每個專題與球員另外產生靜態分享頁（`share/…`），帶有該頁的 Open Graph 標題、描述與 1200×630 預覽圖，訪客打開後立即轉到對應畫面；預覽圖以 `npm run og-images` 重新產生。
-- **換頁幾乎不用等**：首頁畫完、瀏覽器閒置時預先載入其他頁面的程式碼（省流量模式會跳過），程式碼到了就直接繪製頁面，第一次點選單也不會閃「頁面載入中」；首頁初始 JS 仍維持約 79 KB（gzip）。
-- **載入失敗也有出路**：各頁以 lazy 載入；若頁面檔案沒載入成功（網路中斷，或部署更新後舊分頁指向已換名的檔案），路由外層的 error boundary 會保留選單並顯示「重新整理」，而不是整頁空白；換頁會重置，並有 e2e 測試把關。
-- **手機也好點**：所有按鈕、連結與下拉選單的點擊區不小於 44px，動態效果遵守 `prefers-reduced-motion`，每張圖表都附等價的資料表。
-- **品質關卡寫進 CI**：Python 分析覆蓋率 ≥ 90%、前端單元測試覆蓋率 ≥ 85%、型別檢查與 lint、效能預算（首頁 JS ≤ 200 KB gzip、首屏資料 ≤ 800 KB）、Playwright 端到端（桌面淺色／深色、平板、手機四種視窗）與無障礙檢查，另有秘密掃描、Bandit、Ruff 與相依套件稽核。
+介面採黑白「運動日報頭版」排版：報頭、頭條、多欄專題與 box score 風格表格，手機版為單欄。專題卡、數據重點與各頁標籤搭配自製的單色線條 icon（內嵌 SVG、跟隨文字顏色）；不載入任何外部字型或資源。設計規範見 [DESIGN.md](DESIGN.md)。
 
-## 本機執行與驗證
+## 專案結構
 
-需求：Python 3.12、Node.js 22。
+```text
+CPBL-baseball/
+├── src/                      # Python 資料管線與分析
+│   ├── analytics/            #   Empirical Bayes、log5、事件機率、聯盟與球員指標、球探摘要
+│   ├── fetch_cpbl_data.py    #   官方頁面擷取（HTTPS、白名單網域、拒絕重新導向、8 MiB 上限）
+│   ├── verified_pipeline.py  #   擷取 → 品質檢查 → 快照的完整流程與結束碼
+│   ├── data_quality.py       #   結構、重複、範圍與筆數下限檢查
+│   ├── export_web.py         #   輸出網站用 JSON 與 SHA-256 manifest
+│   └── release_gate.py …     #   發布關卡、發布健康度、發布清單驗證
+├── data/processed/           # 版本化的已驗證資料（CSV）
+├── reports/metrics/          # 品質報告、分析驗證、發布清單
+├── tests/                    # pytest
+├── web/                      # 靜態網站
+│   ├── src/routes/           #   各頁面（首頁、真實實力、球員、比較、打線、季末、資料可信度）
+│   ├── src/lib/              #   模擬、統計、路由、資料載入與驗證
+│   ├── src/workers/          #   打線模擬 Web Worker
+│   ├── src/components/       #   共用元件、圖表、icon
+│   ├── e2e/                  #   Playwright 端到端與無障礙測試
+│   ├── scripts/              #   大小預算、截圖、分享頁、預覽圖產生器
+│   └── public/               #   favicon、預覽圖（og/）；data/ 由 export_web 產生
+├── docs/                     # 模型卡、架構、部署、驗收、截圖
+├── .github/workflows/        # CI、部署、安全掃描、資料更新（手動）
+├── run_project.bat           # Windows 一鍵啟動與驗證
+└── run_all.py                # 資料管線進入點
+```
+
+## 快速開始
+
+需求：Python 3.12、Node.js 22。不需要網路擷取，倉庫內已有最後一份已驗證快照。
+
+### Windows（一鍵）
 
 ```powershell
 .\run_project.bat
-.\run_project.bat --validate
-.\run_project.bat --check
-.\run_project.bat --offline-check
 ```
+
+建立虛擬環境、安裝鎖定版本的相依套件、驗證倉庫內的資料、建置網站並在本機開啟。其他選項：
+
+| 指令 | 用途 |
+| --- | --- |
+| `.\run_project.bat` | 驗證資料、建置並開啟網站（不擷取網路資料） |
+| `.\run_project.bat --check` | 只驗證倉庫內的資料與產物，不寫入發布資料 |
+| `.\run_project.bat --offline-check` | 同上，明確不連網 |
+| `.\run_project.bat --validate` | 跑完所有離線的 Python 與網站品質關卡（含安全掃描），不啟動網站 |
+| `.\run_project.bat --runtime-check` | 只檢查 Python 執行環境 |
+| `.\run_project.bat --help` | 顯示說明 |
+
+### 手動（任何平台）
 
 ```bash
-python -m pytest -q
-python -m src.verify_public_release reports/metrics/public_release_manifest.json
+# Python：環境與資料
+python -m venv .venv
+.venv/bin/pip install -r requirements.lock.txt        # Windows：.venv\Scripts\pip
+.venv/bin/python -m src.export_web                    # 產生 web/public/data/
+
+# 網站
+cd web
+npm ci
+npm run dev                                           # 開發伺服器
 ```
 
-細節：[驗收](docs/ACCEPTANCE.md) · [模型卡](docs/MODEL_CARD.md) · [架構](docs/ARCHITECTURE.md) · [部署](docs/DEPLOYMENT.md) · [發布清單](docs/RELEASE_CHECKLIST.md) · [審查指南](docs/REVIEW_GUIDE.md) · [GitHub Pages](docs/GITHUB_PAGES.md) · [安全政策](SECURITY.md)
+## 常用指令
+
+| 位置 | 指令 | 用途 |
+| --- | --- | --- |
+| 根目錄 | `python -m pytest -q` | Python 測試 |
+| 根目錄 | `python -m src.release_gate` | 發布關卡（資料品質、分析驗證、發布健康度與清單一致性） |
+| 根目錄 | `python -m src.verify_public_release reports/metrics/public_release_manifest.json` | 驗證公開發布清單與檔案雜湊 |
+| 根目錄 | `python -m src.export_web` | 輸出網站資料與 manifest |
+| `web/` | `npm run dev` | 開發伺服器 |
+| `web/` | `npm run build` | 型別檢查、建置，並產生分享頁 |
+| `web/` | `npm run preview` | 預覽建置結果（port 4173） |
+| `web/` | `npm run typecheck`／`npm run lint` | 型別檢查／ESLint |
+| `web/` | `npm test`／`npm run coverage` | 單元測試／含覆蓋率門檻 |
+| `web/` | `npm run e2e` | Playwright 端到端測試（先 `npm run build`） |
+| `web/` | `npm run size` | 效能預算檢查 |
+| `web/` | `npm run screenshots` | 從正式網站重拍 README 截圖 |
+| `web/` | `npm run og-images` | 重新產生分享預覽圖 |
+
+## 測試與品質關卡
+
+每個 PR 都要通過下列 CI 關卡才能合併（`main` 受保護規則保護）：
+
+| 關卡 | 內容 |
+| --- | --- |
+| Python | pytest（`-W error`）、分析程式覆蓋率 ≥ 90%、發布關卡、發布清單驗證、匯出兩次 `diff` 證明可重現 |
+| 前端 | 型別檢查、ESLint、Vitest 覆蓋率（lines／functions ≥ 85%、branches ≥ 75%） |
+| 效能預算 | 首頁初始 JS ≤ 200 KB（gzip，目前約 79 KB）、首屏資料 ≤ 800 KB |
+| 端到端 | Playwright 在桌面淺色、桌面深色、平板、手機四種視窗執行；含 axe 無障礙檢查、主控台零錯誤、無第三方請求 |
+| 安全 | 秘密掃描、Bandit、Ruff、pip-audit、npm audit |
+| Windows | 在 Windows runner 上實際執行 `run_project.bat --validate` |
+
+## 部署
+
+推送到 `main` 後，`pages.yml` 會：匯出資料 → 建置網站與分享頁 → 檢查效能預算 → 寫入 `deployment.json`（來源 commit 與每個 JS／CSS 檔的 SHA-256）→ 部署到 GitHub Pages → 從公開網址重新下載並比對 commit 與雜湊。細節見[部署](docs/DEPLOYMENT.md)與 [GitHub Pages](docs/GITHUB_PAGES.md)。
+
+## 資料與評估邊界
+
+官方 CPBL 資料來源包含[球員](https://www.cpbl.com.tw/player)、[戰績](https://www.cpbl.com.tw/standings/season)及[成績統計](https://www.cpbl.com.tw/stats/recordall)等公開頁面。資料經過資料品質與可稽核性檢查後，以 PR 更新版本化快照；任何頁面抓取不完整或分頁不一致都會停止，不會發布部分資料。網站使用靜態資料，不是即時服務。
+
+- **資料凍結**：最後一份快照擷取於 2026-09-30 04:48（台北時間）。自 2026-10-03 起，CPBL 官方網站的 CDN 拒絕自動化請求；本專案不偽裝瀏覽器、也不繞過防護，因此停用每日排程，不發布之後的資料。`data-refresh.yml` 與 `data-health.yml` 仍可手動執行，來源恢復可用時再重新啟用排程。
+- **快照當時的推演**：季末模擬呈現的是「快照當時」對下半季的情境推演，不是實際結果。
+- **球季狀態**：網站依日曆標示球季狀態：台北時間 11 月 1 日起說明 2026 年例行賽已結束，隔年 4 月 1 日起說明新球季已開始、本站是 2026 年的回顧；只用日曆事實，不推測快照沒有的結果。
+- **已知近似**：投手的「面對打者」是由出局數、安打與保送推估；上壘率的成功次數以官方上壘率 × 打席還原。兩者的影響很小，詳見模型卡。
+- **不適用的用途**：不預測比賽勝負、球員未來成績或受傷風險，也不提供投注、薪資、交易或先發決策建議。
+
+這是非 CPBL 官方服務，估計與模擬僅供研究和情境比較，不代表官方預測。
+
+## 工程重點
+
+- **寧可凍結，也不繞過防護**：管線維持誠實的 User-Agent、不偽裝瀏覽器。CDN 的封鎖回應（`X-Cache: RULE` 的 404、只設 cookie 的自我重新導向、403）一律視為封鎖、不重試；球隊或球員數低於發布下限時品質檢查直接失敗。
+- **不發布部分資料**：任何分頁不完整或資料筆數低於下限都會讓管線失敗；資料更新由 `data-refresh.yml` 開 PR 進入 `main`，跑與程式碼變更相同的 CI 關卡。
+- **端到端可驗證**：`export_web` 為每個資料檔寫入 SHA-256 manifest；前端載入時逐檔比對雜湊，不符就顯示錯誤而不是錯的數字；部署後再比對線上 `deployment.json`。
+- **分享預覽也能用在 hash 路由**：社群平台抓預覽時會忽略 `#` 之後的網址、也不執行 JavaScript，所以建置時為每個專題與球員另外產生靜態分享頁（`share/…`），帶有該頁的 Open Graph 標題、描述與 1200×630 預覽圖，打開後立即轉到對應畫面。
+- **換頁幾乎不用等**：首頁畫完、瀏覽器閒置時預先載入其他頁面的程式碼（省流量模式會跳過），第一次點選單也不會閃「頁面載入中」。
+- **載入失敗也有出路**：頁面檔案沒載入成功時（網路中斷，或部署後舊分頁指向已換名的檔案），error boundary 會保留選單並提供「重新整理」，而不是整頁空白。
+- **無障礙**：所有按鈕、連結與下拉選單的點擊區不小於 44px；鍵盤可操作全站；動態效果遵守 `prefers-reduced-motion`；每張圖表都附等價的資料表；200% 文字放大仍可正常排版。
+- **安全**：嚴格的 Content-Security-Policy（無內嵌或第三方腳本），執行時不連線任何第三方主機；CSV 匯出會中和試算表公式。
+
+## 文件索引
+
+| 文件 | 內容 |
+| --- | --- |
+| [模型卡](docs/MODEL_CARD.md) | 每個估計與模擬的公式、假設與限制 |
+| [架構](docs/ARCHITECTURE.md) | 資料流、失敗處理與資料凍結 |
+| [部署](docs/DEPLOYMENT.md) | 部署流程與驗證 |
+| [GitHub Pages](docs/GITHUB_PAGES.md) | Pages 設定 |
+| [驗收](docs/ACCEPTANCE.md) | 功能與品質驗收標準 |
+| [發布清單](docs/RELEASE_CHECKLIST.md) | 發布前檢查項目 |
+| [審查指南](docs/REVIEW_GUIDE.md) | 程式碼審查重點 |
+| [設計規範](DESIGN.md) | 版面、字體、顏色與元件契約 |
+| [安全政策](SECURITY.md) | 弱點回報方式與安全設計 |
+
+## 參與貢獻
+
+歡迎提出 issue 或 PR。
+
+1. 從 `main` 開新分支，修改後在本機跑過相關測試（Python：`python -m pytest -q`；網站：`npm run typecheck && npm run lint && npm test`，必要時 `npm run build && npm run e2e`）。
+2. 開 PR 時依 [PR 範本](.github/pull_request_template.md) 勾選變更類型與驗證項目。
+3. 所有 CI 關卡通過後才能合併。介面改動請遵守 [DESIGN.md](DESIGN.md)：顏色只用 `tokens.css` 的既有值、控制項至少 44px、圖表附資料表。
+4. 不要提交 `data/raw/`、`.env`、金鑰或任何個人資料。
+
+## 安全性
+
+發現弱點請透過 GitHub 的私人弱點回報（private vulnerability reporting）通知，不要開公開 issue。詳見 [SECURITY.md](SECURITY.md)。
+
+## 授權與致謝
+
+- **授權**：本倉庫目前沒有附上開源授權條款（LICENSE），依著作權法預設保留所有權利；如需使用程式碼，請先聯繫作者。
+- **資料**：球員、戰績與成績統計來自 [CPBL 官方網站](https://www.cpbl.com.tw/) 的公開頁面，資料權利屬於原權利人。本專案與 CPBL 無任何關係，非官方服務。
+- **設計參考**：版面與字體規則參考 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT）中的設計分析，未使用其品牌、字型或素材；相關聲明見 [THIRD_PARTY_DESIGN_NOTICES.txt](THIRD_PARTY_DESIGN_NOTICES.txt)。
 
 ## 公開儲存庫政策
 
