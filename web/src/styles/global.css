@@ -839,3 +839,28 @@ details.data-table summary:hover {
   margin-right: 6px;
   vertical-align: -3px;
 }
+
+/* ---- Share link (components/ShareLink.tsx) ---- */
+.share-link {
+  display: grid;
+  justify-items: start;
+  max-width: 100%;
+}
+
+/* The live region stays in place (so the message is announced) but only takes
+   space once it has something to say, keeping the button level with its row. */
+.share-status:not(:empty) {
+  margin-top: var(--space-2);
+}
+
+.share-status p {
+  margin: 0;
+}
+
+.share-status .input {
+  width: min(100%, 36rem);
+}
+
+.player-actions .share-link {
+  justify-items: stretch;
+}

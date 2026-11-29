@@ -10,6 +10,7 @@ import type { LeagueData, PlayerDetail, PlayerType } from "../lib/types";
 import { TALENT_METRICS } from "./Talent";
 import "./Player.css";
 import { Icon } from "../components/Icon";
+import { ShareLink } from "../components/ShareLink";
 
 const TREND_LABEL = { improving: "上升", declining: "下滑", steady: "持平", insufficient: "資料不足" } as const;
 
@@ -90,6 +91,7 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
               在打線實驗室模擬
             </a>
           )}
+          <ShareLink path={`player/${player.type}/${player.player_id}`} />
         </div>
       </header>
 
