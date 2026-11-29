@@ -7,6 +7,7 @@
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![資料快照](https://img.shields.io/badge/資料快照-2026--09--30-555555)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 以中華職棒（CPBL）官方公開資料建置的互動式棒球分析網站。它回答三個問題：**誰的好成績只是運氣？棒次怎麼排最會得分？從快照當時的戰績推演，誰最可能拿下半季第一？** 所有估計與模擬都自行實作、可重現，每一個數字都能追溯到官方快照並在瀏覽器裡重新驗證。
 
@@ -262,7 +263,7 @@ npm run dev                                           # 開發伺服器
 
 ## 授權與致謝
 
-- **授權**：本倉庫目前沒有附上開源授權條款（LICENSE），依著作權法預設保留所有權利；如需使用程式碼，請先聯繫作者。
+- **授權**：程式碼以 [MIT License](LICENSE) 釋出，可自由使用、修改與散布，但須保留著作權與授權聲明。授權範圍僅限本倉庫的程式碼與文件，不包含 CPBL 的資料與商標。
 - **資料**：球員、戰績與成績統計來自 [CPBL 官方網站](https://www.cpbl.com.tw/) 的公開頁面，資料權利屬於原權利人。本專案與 CPBL 無任何關係，非官方服務。
 - **設計參考**：版面與字體規則參考 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT）中的設計分析，未使用其品牌、字型或素材；相關聲明見 [THIRD_PARTY_DESIGN_NOTICES.txt](THIRD_PARTY_DESIGN_NOTICES.txt)。
 
