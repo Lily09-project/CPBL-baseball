@@ -126,7 +126,11 @@ def rank_stability(
         overlap_count = len(set(previous_top[:effective_top_k]) & set(current_top[:effective_top_k]))
         common_ids = previous_ranks.index.intersection(current_ranks.index)
         if len(common_ids) >= 2:
-            correlation = previous_ranks.loc[common_ids].corr(current_ranks.loc[common_ids])
+            # Spearman = Pearson on ranks taken within the same population; ranks from
+            # each full snapshot are not contiguous once players join or leave.
+            correlation = previous_ranks.loc[common_ids].rank(method="average").corr(
+                current_ranks.loc[common_ids].rank(method="average")
+            )
             mean_rank_delta = (current_ranks.loc[common_ids] - previous_ranks.loc[common_ids]).abs().mean()
         else:
             correlation = None
@@ -289,7 +293,11 @@ def _rank_correlation(baseline: pd.DataFrame, scenario: pd.DataFrame) -> float |
     common = baseline_positions.index.intersection(scenario_positions.index)
     if len(common) < 2:
         return None
-    return _clean_number(baseline_positions.loc[common].corr(scenario_positions.loc[common]))
+    return _clean_number(
+        baseline_positions.loc[common].rank(method="average").corr(
+            scenario_positions.loc[common].rank(method="average")
+        )
+    )
 
 
 def priority_sensitivity(

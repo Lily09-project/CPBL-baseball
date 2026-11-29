@@ -54,7 +54,7 @@ jobs:
             exit 0
           fi
 
-          # Exit 75 means a typed transient failure (timeout, 403/429/5xx)
+          # Exit 75 means a typed transient failure (timeout, 429/5xx)
           # while the published release is still recent; verified_pipeline
           # returns 1 instead once the release is too old to keep deferring.
           # Do not publish stale data, but keep these scheduled runs green and

@@ -108,6 +108,9 @@ def generate_data_quality_report(mode: str = "api", fallback_reason: str = "CPBL
     }
     for field, minimum in minimum_counts.items():
         if report[field] < minimum:
+            # A collapsed snapshot (3 teams, 20 players) must never be released as a
+            # mere warning; run_all and release_gate only stop on "failed".
+            failed = True
             warnings.append(f"{field}={report[field]} is below expected minimum {minimum}")
     if not report["files"]:
         report["quality_status"] = "failed"

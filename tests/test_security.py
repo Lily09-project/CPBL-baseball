@@ -144,3 +144,12 @@ def test_security_workflow_scans_secrets_and_audits_both_ecosystems():
         "python -m pytest -q",
     ]:
         assert required in workflow
+
+
+def test_player_ids_must_be_the_official_ten_digits() -> None:
+    from src.fetch_cpbl_data import parse_player_id
+
+    assert parse_player_id("/team/person?acnt=0000005549") == "0000005549"
+    assert parse_player_id("/team/person?acnt=1") == ""
+    assert parse_player_id("/team/person?acnt=0000005549x") == ""
+    assert parse_player_id("/team/person") == ""
