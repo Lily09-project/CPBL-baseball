@@ -144,3 +144,8 @@
     align-items: stretch;
   }
 }
+
+/* The share button sits with the other actions; its status line wraps below them. */
+.player-actions .share-status:not(:empty) {
+  max-width: 22rem;
+}

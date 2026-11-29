@@ -55,6 +55,8 @@ const PATHS = {
     </>
   ),
   chart: <path d="M3.5 20.5h17M6.5 17V11M11 17V5.5M15.5 17v-8M20 17v-4" />,
+  // Two chain links: copy a share link.
+  link: <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

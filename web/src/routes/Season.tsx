@@ -9,6 +9,7 @@ import { leagueHeadline, rankByFirstPlace } from "../lib/insights";
 import type { LeagueData, Provenance } from "../lib/types";
 import "./Season.css";
 import { Icon } from "../components/Icon";
+import { ShareLink } from "../components/ShareLink";
 
 function SeasonView({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
   const teams = rankByFirstPlace(league.teams);
@@ -59,6 +60,7 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
           ))}
         </ul>
         <p className="muted small">依勝率排名（和局不計），同勝率並列第一時平分機率，因此全部加總恰好為 100%。種子 {league.seed}，可完全重現。</p>
+        <ShareLink path="season" />
       </section>
 
       <section className="grid grid-2">

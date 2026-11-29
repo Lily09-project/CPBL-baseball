@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/share-pages.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -b --pretty false",
     "lint": "eslint .",
@@ -13,7 +13,8 @@
     "coverage": "vitest run --coverage",
     "e2e": "playwright test",
     "size": "node scripts/check-size.mjs",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "og-images": "node scripts/capture-og-images.mjs"
   },
   "dependencies": {
     "d3-array": "3.2.4",

@@ -1,0 +1,116 @@
+// Write small static "share" pages next to the built site, so a link pasted into LINE,
+// Facebook or X shows a preview for that page instead of the site's generic card.
+//
+// Why: the app uses hash routes (#/player/...). Link-preview crawlers ignore the part after
+// "#" and never run JavaScript, so every hash URL previews as the home page. Each share page
+// is plain HTML with its own Open Graph tags that immediately forwards people to the hash
+// route; crawlers read the tags and stop there.
+//
+// Usage: node scripts/share-pages.mjs [distDir]   (run by `npm run build` after vite build)
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const dist = path.resolve(here, "..", process.argv[2] ?? "dist");
+export const SITE = "https://lily09-project.github.io/CPBL-baseball/";
+
+const escape = (text) =>
+  String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** Section pages: route, title, description and the section's preview image. */
+export const SECTIONS = [
+  { slug: "talent", hash: "/talent", title: "真實實力估計", image: "talent", description: "用 Empirical Bayes 把小樣本的運氣收縮回聯盟平均，附 80% 可信區間，揪出被數字騙到的「小樣本陷阱」。" },
+  { slug: "lineup", hash: "/lineup", title: "打線實驗室", image: "lineup", description: "挑 9 名打者對上任一投手，在瀏覽器裡用 Monte Carlo 模擬上千場比賽，比較棒次怎麼排最會得分。" },
+  { slug: "season", hash: "/season", title: "季末戰績模擬", image: "season", description: "以畢氏期望勝率與 log5 從快照當時的戰績模擬剩餘賽程 10,000 次，量化各隊拿下半季第一的機率。" },
+  { slug: "data", hash: "/data", title: "資料可信度", image: "data", description: "每個資料檔都在瀏覽器以 SHA-256 重新驗證；官方快照的時間軸與品質檢查全部公開。" },
+];
+
+const pct1 = (v) => `${(v * 100).toFixed(1)}%`;
+const rate3 = (v) => v.toFixed(3).replace(/^0/, "");
+
+/** One sentence with the player's headline estimate, taken straight from the exported data. */
+export function playerDescription(player) {
+  const unit = player.type === "batter" ? "打席" : "對戰打者";
+  const role = player.type === "batter" ? "打者" : "投手";
+  const key = player.type === "batter" ? "obp" : "k_rate";
+  const label = player.type === "batter" ? "上壘率" : "三振率";
+  const t = player.talent?.[key];
+  const fmt = player.type === "batter" ? rate3 : pct1;
+  const estimate =
+    t && typeof t.mean === "number" && typeof t.low === "number" && typeof t.high === "number"
+      ? `收縮後${label} ${fmt(t.mean)}（80% 區間 ${fmt(t.low)}–${fmt(t.high)}）。`
+      : "";
+  return `${player.team}・${role}・${player.trials} ${unit}。${estimate}看真實實力區間、快照軌跡與相似球員。`;
+}
+
+export function sharePage({ title, description, image, hash, depth }) {
+  const up = "../".repeat(depth);
+  const target = `${up}#${hash}`;
+  const canonical = `${SITE}#${hash}`;
+  const imageUrl = `${SITE}og/${image}.png`;
+  const fullTitle = `${title}｜CPBL Scouting Lab`;
+  return `<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'" />
+<meta name="robots" content="noindex" />
+<title>${escape(fullTitle)}</title>
+<meta name="description" content="${escape(description)}" />
+<link rel="canonical" href="${escape(canonical)}" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="zh_TW" />
+<meta property="og:site_name" content="CPBL Scouting Lab" />
+<meta property="og:title" content="${escape(fullTitle)}" />
+<meta property="og:description" content="${escape(description)}" />
+<meta property="og:url" content="${escape(canonical)}" />
+<meta property="og:image" content="${escape(imageUrl)}" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="${escape(fullTitle)}" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${escape(fullTitle)}" />
+<meta name="twitter:description" content="${escape(description)}" />
+<meta name="twitter:image" content="${escape(imageUrl)}" />
+<meta http-equiv="refresh" content="0; url=${escape(target)}" />
+</head>
+<body>
+<p><a href="${escape(target)}">前往「${escape(title)}」</a></p>
+</body>
+</html>
+`;
+}
+
+function write(relative, html) {
+  const file = path.join(dist, relative, "index.html");
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, html);
+}
+
+function main() {
+  let count = 0;
+  for (const s of SECTIONS) {
+    write(path.join("share", s.slug), sharePage({ ...s, depth: 2 }));
+    count += 1;
+  }
+  const players = JSON.parse(readFileSync(path.join(dist, "data", "players.json"), "utf8"));
+  for (const p of players) {
+    if (!/^\d{10}$/.test(p.player_id) || (p.type !== "batter" && p.type !== "pitcher")) continue;
+    write(
+      path.join("share", "player", p.type, p.player_id),
+      sharePage({
+        title: p.name,
+        description: playerDescription(p),
+        image: p.type === "batter" ? "batter" : "pitcher",
+        hash: `/player/${p.type}/${p.player_id}`,
+        depth: 4,
+      }),
+    );
+    count += 1;
+  }
+  console.log(`share pages: ${count}`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
