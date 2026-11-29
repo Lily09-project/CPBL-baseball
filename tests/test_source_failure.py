@@ -28,8 +28,8 @@ def _manifest(tmp_path, generated_at):
 
 
 @pytest.mark.parametrize("status,expected", [
-    (403, True), (429, True), (500, True), (503, True), (599, True),
-    (400, False), (401, False), (404, False), (302, False),
+    (429, True), (500, True), (503, True), (599, True),
+    (403, False), (400, False), (401, False), (404, False), (302, False),
 ])
 def test_http_status_classification(status, expected):
     response = requests.Response()
@@ -76,6 +76,14 @@ def test_cdn_block_signals_are_recognised(response):
 ])
 def test_ordinary_responses_are_not_cdn_blocks(response):
     assert source_block_reason(response) is None
+
+
+def test_a_plain_403_is_a_deliberate_block_not_an_outage():
+    reason = source_block_reason(_response(403, **{"x-request-id": "abc"}))
+    assert reason and "HTTP 403" in reason and "abc" in reason
+    from src.fetch_cpbl_data import _checked_response_text
+    with pytest.raises(OfficialSourceBlockedError, match="HTTP 403"):
+        _checked_response_text(_response(403), "CPBL 官方頁面")
 
 
 def test_checked_response_rejects_cdn_block_before_status_handling():

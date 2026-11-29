@@ -79,7 +79,7 @@ class PlayerListParser(HTMLParser):
         elif self._in_players_list and tag == "a" and self._in_a:
             raw_name = normalize_space("".join(self._text_parts))
             player_name, status = clean_player_name(raw_name)
-            player_id = parse_query_value(self._href, "acnt")
+            player_id = parse_player_id(self._href)
             if player_name and self._current_team and player_id:
                 self.players.append(
                     {
@@ -137,6 +137,12 @@ def absolute_url(path: str) -> str:
 def parse_query_value(url: str, key: str) -> str:
     match = re.search(rf"[?&]{re.escape(key)}=([^&]+)", url, flags=re.IGNORECASE)
     return match.group(1) if match else ""
+
+
+def parse_player_id(url: str) -> str:
+    """The official ``acnt`` query value, only when it is the 10-digit player id."""
+    value = parse_query_value(url, "acnt")
+    return value if re.fullmatch(r"\d{10}", value) else ""
 
 
 def clean_player_name(raw_name: str) -> tuple[str, str]:

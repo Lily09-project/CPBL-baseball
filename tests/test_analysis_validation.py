@@ -95,3 +95,20 @@ def test_analysis_validation_report_is_public_summary_only() -> None:
     assert report["latest_snapshot_id"] == "s3"
     assert report["player_types"]["打者"]["stability"]["ops"]["comparison_count"] == 2
     assert report["limitations"]
+
+
+def test_spearman_reranks_within_players_present_in_both_snapshots() -> None:
+    # Snapshot 1 ranks D first; D then leaves, E joins, and A > B > C keep their order.
+    # Ranks from each full snapshot (2,3,4 vs 1,2,3) must be re-ranked on the shared
+    # players; a true Spearman of an unchanged order is exactly 1.
+    rows = []
+    for snapshot_id, captured_at, values in [
+        ("s1", "2026-08-01T00:00:00+00:00", {"A": 0.90, "B": 0.80, "C": 0.70, "D": 0.95}),
+        ("s2", "2026-08-02T00:00:00+00:00", {"A": 0.91, "B": 0.81, "C": 0.60, "E": 0.65}),
+    ]:
+        for player_id, ops in values.items():
+            rows.append({"snapshot_id": snapshot_id, "captured_at": captured_at, "player_id": player_id,
+                         "player_name": player_id, "team": "測試隊", "player_type": "打者", "ops": ops,
+                         "obp": ops - 0.1, "slg": ops - 0.2, "player_value_score": ops * 100})
+    result = rank_stability(pd.DataFrame(rows), "打者", "ops", top_k=2)
+    assert result.iloc[-1]["spearman_rank_correlation"] == 1.0

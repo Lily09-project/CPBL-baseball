@@ -110,7 +110,9 @@ def test_data_quality_uses_complete_official_output_set(monkeypatch, tmp_path):
     assert report["available_pitcher_count"] == 1
     assert report["official_roster_count"] == 3
     assert report["player_summary_count"] == 4
-    assert report["quality_status"] == "warning"
+    # Four players and one team are far below the release minimums: a collapse, not a warning.
+    assert report["quality_status"] == "failed"
+    assert any("below expected minimum" in w for w in report["warnings"])
     assert "generated_at" in report
     assert set(report["files"]) == {"teams.csv", "roster.csv", "batters_scored.csv", "pitchers_scored.csv", "players_scored.csv"}
     assert "optional_empty_files" not in report
