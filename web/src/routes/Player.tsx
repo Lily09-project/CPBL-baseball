@@ -81,9 +81,9 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
             與相似球員比較
           </a>
           {player.type === "batter" ? (
-            <a className="btn btn-primary" href={routeToHash({ name: "lineup", team: player.team })}>
+            <a className="btn btn-primary" href={routeToHash({ name: "lineup", team: player.team, ids: [player.player_id] })}>
               <Icon name="diamond" size={18} />
-              在打線實驗室模擬
+              將球員帶入打線
             </a>
           ) : (
             <a className="btn btn-primary" href={routeToHash({ name: "lineup", pitcher: player.player_id })}>

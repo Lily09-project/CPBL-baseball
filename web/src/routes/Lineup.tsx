@@ -4,7 +4,7 @@ import { ChartFrame, Histogram } from "../components/charts";
 import { downloadText, toCsv } from "../lib/csv";
 import { summarizePairedRuns } from "../lib/pairedLineup";
 import { Gate } from "../components/States";
-import { formatPercent, formatSigned } from "../lib/format";
+import { formatDate, formatPercent, formatSigned } from "../lib/format";
 import {
   completeLineup,
   defaultLineup,
@@ -40,7 +40,8 @@ interface SimResult {
   games: number;
 }
 
-function LineupLab({ players, sim, league, snapshot }: { players: PlayerSummary[]; sim: SimInputs; league: LeagueData; snapshot: string }) {
+function LineupLab({ players, sim, league, provenance }: { players: PlayerSummary[]; sim: SimInputs; league: LeagueData; provenance: Provenance }) {
+  const snapshot = provenance.snapshot_id;
   const [route, navigate] = useRoute();
   const params = route.name === "lineup" ? route : { name: "lineup" as const };
   const teams = league.teams.map((t) => t.team);
@@ -415,6 +416,9 @@ function LineupLab({ players, sim, league, snapshot }: { players: PlayerSummary[
         <LineupPresets snapshot={snapshot} current={{ ids, pitcher }} isValid={valid}
           onLoad={(preset) => update({ ids: preset.ids, pitcher: preset.pitcher })} />
         <p className="muted">把上方打線存成方案，再用相同場數與種子比較。網址會保留兩組設定與快照。</p>
+        <p className="muted small" data-testid="lineup-comparison-settings">
+          資料快照 {formatDate(provenance.generated_at)} · 每組 {games.toLocaleString("zh-TW")} 場 · 種子 {seed}
+        </p>
         {(a || b) && params.snapshot !== snapshot ? (
           <div role="status">
             <p>這組方案使用不同資料快照。請重新確認球員，再儲存兩組方案。</p>
@@ -422,8 +426,8 @@ function LineupLab({ players, sim, league, snapshot }: { players: PlayerSummary[
           </div>
         ) : <>
           <div className="row ab-actions">
-            <button className="btn" type="button" onClick={() => savePair({ a: { ids, pitcher } })}>儲存為 A</button>
-            <button className="btn" type="button" onClick={() => savePair({ b: { ids, pitcher } })}>儲存為 B</button>
+            <button className="btn" type="button" onClick={() => savePair({ a: { ids, pitcher } })}>將目前打線儲存為 A</button>
+            <button className="btn" type="button" onClick={() => savePair({ b: { ids, pitcher } })}>將目前打線儲存為 B</button>
             <button className="btn" type="button" disabled={!a} onClick={() => savePair({ b: a })}>複製 A 到 B</button>
             <button className="btn" type="button" disabled={!a || !b} onClick={() => savePair({ a: b, b: a })}>交換 A／B</button>
           </div>
@@ -447,7 +451,7 @@ function LineupLab({ players, sim, league, snapshot }: { players: PlayerSummary[
           <div className="row ab-actions">
             <button className="btn" type="button" disabled={!canCompare || comparing || Boolean(job)} onClick={() => void compare()}>比較兩組打線</button>
             {comparing && <button className="btn" type="button" onClick={invalidate}>取消比較</button>}
-            {a && b && <button className="btn" type="button" onClick={() => void copyCompareUrl()}>複製比較網址</button>}
+            {canCompare && <button className="btn" type="button" onClick={() => void copyCompareUrl()}>複製比較網址</button>}
           </div>
           <div role="status" className="copy-status">
             {copy?.state === "copied" && <p>已複製比較網址。</p>}
@@ -513,7 +517,7 @@ export default function Lineup() {
         </p>
       </header>
 
-      <Gate<[PlayerSummary[], SimInputs, LeagueData, Provenance]> states={[players, sim, league, provenance]}>{(p, s, l, source) => <LineupLab players={p} sim={s} league={l} snapshot={source.snapshot_id} />}</Gate>
+      <Gate<[PlayerSummary[], SimInputs, LeagueData, Provenance]> states={[players, sim, league, provenance]}>{(p, s, l, source) => <LineupLab players={p} sim={s} league={l} provenance={source} />}</Gate>
     </div>
   );
 }

@@ -93,6 +93,19 @@ test("a pitcher's page links to the lineup lab with that pitcher selected", asyn
   await expect(page.getByLabel("對手投手")).toHaveValue(pitcher.player_id);
 });
 
+test("a batter's page puts that player first in the lineup and keeps the comparison settings visible", async ({ page }) => {
+  await openRoute(page, "/");
+  const players = await fetchJson<IndexedPlayer[]>(page, "players.json");
+  const batter = players.filter((p) => p.type === "batter" && p.qualified).sort((a, b) => b.trials - a.trials)[0]!;
+  await openRoute(page, `/player/batter/${batter.player_id}`);
+  const action = page.getByRole("link", { name: "將球員帶入打線" });
+  await action.focus();
+  await action.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`ids=${batter.player_id}`));
+  await expect(page.getByTestId("lineup-slots").locator("select").first()).toHaveValue(batter.player_id);
+  await expect(page.getByTestId("lineup-comparison-settings")).toContainText(/資料快照.*5,000 場.*2026/);
+});
+
 test("search says how many more players match when the list is cut at eight", async ({ page }) => {
   await openRoute(page, "/");
   await page.getByRole("button", { name: "搜尋球員" }).click();
