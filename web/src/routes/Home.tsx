@@ -87,13 +87,21 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
             {headline.shutOut.length > 0 && (
               <li>
                 <span className="lead-fact-label">與第一無緣</span>
-                另有 {headline.shutOut.length} 隊在所有模擬中都沒拿到第一
+                <span>
+                  <span className="phrase">另有 {headline.shutOut.length} 隊</span>
+                  <span className="phrase">在所有模擬中</span>
+                  <span className="phrase">都沒拿到第一</span>
+                </span>
               </li>
             )}
             {headline.unluckiest && (
               <li>
                 <span className="lead-fact-label">運氣最差</span>
-                {headline.unluckiest.team}比得失分推算的戰績少贏 {Math.abs(headline.unluckiest.luck_wins).toFixed(1)} 場
+                <span>
+                  <span className="phrase">{headline.unluckiest.team}</span>
+                  <span className="phrase">比得失分推算的戰績</span>
+                  <span className="phrase">少贏 {Math.abs(headline.unluckiest.luck_wins).toFixed(1)} 場</span>
+                </span>
               </li>
             )}
           </ul>
