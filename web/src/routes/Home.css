@@ -137,6 +137,10 @@
   font-family: var(--font-display);
   font-variant-numeric: lining-nums;
   color: var(--kicker);
+  /* Georgia's figures stand about a fifth shorter than the CJK characters around
+     them; lift them so 62% reads as the headline's key word, not a footnote. */
+  font-size: 1.18em;
+  line-height: 1;
 }
 
 .lead-deck {
