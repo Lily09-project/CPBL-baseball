@@ -23,7 +23,7 @@
 
 .banner .eyebrow {
   margin: 0 0 var(--space-2);
-  color: var(--kicker);
+  color: var(--ink);
 }
 
 .banner h1 {
@@ -137,6 +137,10 @@
   font-family: var(--font-display);
   font-variant-numeric: lining-nums;
   color: var(--kicker);
+  /* Georgia's figures stand about a fifth shorter than the CJK characters around
+     them; lift them so 62% reads as the headline's key word, not a footnote. */
+  font-size: 1.18em;
+  line-height: 1;
 }
 
 .lead-deck {
@@ -242,8 +246,8 @@
 .box-note {
   text-wrap: pretty;
   margin: var(--space-3) 0 0;
-  font-size: var(--step--1);
-  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.75;
 }
 
 /* ---- Numbers strip ---- */
@@ -269,7 +273,8 @@
 
 .kpi .stat-value {
   font-size: clamp(2.1rem, 1.5rem + 1.5vw, 2.9rem);
-  color: var(--kicker);
+  /* Neutral ink: "-2.3, the unluckiest team" must not read as good news in green. */
+  color: var(--ink);
 }
 
 /* ---- Secondary stories: four columns with column rules ---- */
@@ -338,7 +343,7 @@
   font-size: var(--meta-size);
   font-weight: 700;
   letter-spacing: var(--meta-tracking);
-  color: var(--kicker);
+  color: var(--ink-soft);
 }
 
 /* Step number: a serif figure inside the kicker, never larger than the headline. */

@@ -56,7 +56,8 @@
 .interval-plot .ci {
   stroke: var(--teal);
   stroke-width: 6;
-  stroke-linecap: round;
+  /* Square ends, like every other shape on the site (DESIGN.md: square geometry). */
+  stroke-linecap: butt;
   opacity: 0.45;
 }
 
