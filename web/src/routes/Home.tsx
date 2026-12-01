@@ -61,8 +61,8 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
   return (
     <article className="lead" aria-labelledby="lead-title" data-testid="headline-insight">
       <p className="lead-kicker">
-        <span className="lead-kicker-tag">快照焦點</span>
-        以 {formatDate(provenance.generated_at)} 快照戰績推演
+        <span className="lead-kicker-tag">快照推演</span>
+        {formatDate(provenance.generated_at)} 戰績
       </p>
       {headline ? (
         <>
@@ -74,8 +74,8 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
             <span className="phrase">拿下半季第一</span>
           </h2>
           <p className="lead-deck">
-            {headline.leader.team}在快照當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場。以畢氏期望勝率作為各隊真實強度、把剩餘賽程模擬{" "}
-            {headline.simulations.toLocaleString()} 次，其中 <strong>{formatPercent(headline.leader.simulation.first_place_probability)}</strong> 的模擬由{headline.leader.team}拿下半季第一。
+            {headline.leader.team}在快照當時 <strong>{headline.leader.simulation.current_wins} 勝</strong>，剩 {headline.leader.simulation.games_remaining} 場。
+            以畢氏期望勝率為基準，模擬剩餘賽程 {headline.simulations.toLocaleString()} 次。
           </p>
           <ul className="lead-facts">
             {headline.runnerUp && (

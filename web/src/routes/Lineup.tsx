@@ -177,6 +177,12 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
     return Number.isInteger(v) ? String(v) : v.toFixed(1);
   };
 
+  function jumpToPanel(id: string) {
+    const panel = document.getElementById(id);
+    panel?.scrollIntoView({ block: "start" });
+    panel?.focus({ preventScroll: true });
+  }
+
   return (
     <div className="stack">
       <section className="lineup-layout">
@@ -190,13 +196,10 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
           <p className="muted small lineup-hint">
             {params.ids?.length ? "" : `預設 9 棒是${team}打席數最多的 9 位打者。`}可以直接執行模擬，或換人、調棒次後再比較。
           </p>
-          <button type="button" className="btn jump-run" onClick={() => {
-            const panel = document.getElementById("run-panel");
-            panel?.scrollIntoView({ block: "start" });
-            panel?.focus({ preventScroll: true });
-          }}>
-            跳到執行模擬
-          </button>
+          <div className="lineup-jumps">
+            <button type="button" className="btn" onClick={() => jumpToPanel("run-panel")}>跳到執行模擬</button>
+            <button type="button" className="btn" onClick={() => jumpToPanel("scenario-panel")}>跳到方案 A／B</button>
+          </div>
           <div className="lineup-controls">
             <div className="field">
               <label htmlFor="team-fill">以球隊預設打線填入</label>
@@ -411,7 +414,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
         </div>
       </section>
 
-      <section className="card" aria-labelledby="lineup-scenarios">
+      <section className="card" id="scenario-panel" tabIndex={-1} aria-labelledby="lineup-scenarios">
         <h2 id="lineup-scenarios">打線方案 A／B</h2>
         <LineupPresets snapshot={snapshot} current={{ ids, pitcher }} isValid={valid}
           onLoad={(preset) => update({ ids: preset.ids, pitcher: preset.pitcher })} />
@@ -431,11 +434,23 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
             <button className="btn" type="button" disabled={!a} onClick={() => savePair({ b: a })}>複製 A 到 B</button>
             <button className="btn" type="button" disabled={!a || !b} onClick={() => savePair({ a: b, b: a })}>交換 A／B</button>
           </div>
-          {([a, b] as const).map((value, index) => value && <details key={index}>
-            <summary>{index === 0 ? "方案 A" : "方案 B"} · {value.pitcher ? name("pitcher", value.pitcher) : "聯盟平均投手"}</summary>
-            <ol>{value.ids.map((id, slot) => <li key={slot}>{name("batter", id)}</li>)}</ol>
-            <button className="btn" type="button" disabled={!valid(value)} onClick={() => update({ ids: value.ids, pitcher: value.pitcher })}>載入到編輯區</button>
-          </details>)}
+          <div className="ab-scenarios">
+            {([["A", a], ["B", b]] as const).map(([label, value]) => (
+              <div className="ab-scenario" key={label}>
+                <h3>方案 {label}</h3>
+                {value ? (
+                  <>
+                    <p className="muted small">對手投手 · {pitcherName(value.pitcher)}</p>
+                    <details>
+                      <summary>查看棒次</summary>
+                      <ol>{value.ids.map((id, slot) => <li key={slot}>{name("batter", id)}</li>)}</ol>
+                      <button className="btn" type="button" disabled={!valid(value)} onClick={() => update({ ids: value.ids, pitcher: value.pitcher })}>載入到編輯區</button>
+                    </details>
+                  </>
+                ) : <p className="muted small">尚未儲存</p>}
+              </div>
+            ))}
+          </div>
           {((a && !valid(a)) || (b && !valid(b))) && <p role="status">方案含有無法使用的球員，請重新儲存。</p>}
           {canCompare && a && b && <div className="notice" data-testid="lineup-differences">
             <strong>方案差異</strong>
@@ -513,7 +528,7 @@ export default function Lineup() {
         <span className="eyebrow"><Icon name="diamond" size={16} />實驗 02・Monte Carlo</span>
         <h1>打線實驗室</h1>
         <p className="lede">
-          排出你的 9 棒、指定對手投手，瀏覽器會在背景執行緒用壘包－出局數馬可夫鏈模擬整場比賽，告訴你這套打線平均能得幾分，以及換棒次值不值得。
+          排出 9 棒、選擇對手投手，模擬每場得分，或用相同條件比較兩套打線。
         </p>
       </header>
 

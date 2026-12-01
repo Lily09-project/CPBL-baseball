@@ -31,6 +31,13 @@ test("the A/B comparison copies its URL and lays the two histograms out at a rea
     });
   });
   await openRoute(page, "/lineup");
+  const jumpToScenarios = page.getByRole("button", { name: "跳到方案 A／B" });
+  if ((page.viewportSize()?.width ?? 1440) <= 980) {
+    await page.getByRole("button", { name: "跳到執行模擬" }).press("Enter");
+    await expect(page.locator("#run-panel")).toBeFocused();
+    await jumpToScenarios.press("Enter");
+    await expect(page.getByRole("region", { name: "打線方案 A／B" })).toBeFocused();
+  }
   await page.getByRole("button", { name: "儲存為 A" }).click();
   await page.getByRole("button", { name: "複製 A 到 B" }).click();
   await page.getByRole("button", { name: "複製比較網址" }).click();
