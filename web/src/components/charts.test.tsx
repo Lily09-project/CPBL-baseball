@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ContributionBars, TrendLine } from "./charts";
+import { ContributionBars, Histogram, RangeBars, TrendLine } from "./charts";
 
 afterEach(cleanup);
 
@@ -27,5 +27,25 @@ describe("ContributionBars", () => {
     const { container } = render(<ContributionBars items={{ a: 0.31, b: 0.004, c: -0.004, d: -0.02 }} labels={{}} />);
     const values = Array.from(container.querySelectorAll(".contrib-value"), (node) => node.textContent);
     expect(values).toEqual(["+0.31", "0.00", "0.00", "-0.02"]);
+  });
+});
+
+describe("Histogram", () => {
+  it("labels its gridlines with game counts and draws square bars", () => {
+    const { container } = render(<Histogram counts={[120, 980, 1500, 400]} labels={["0", "1", "2", "3+"]} highlightFrom={3} />);
+    const ticks = Array.from(container.querySelectorAll(".axis-label"), (node) => node.textContent);
+    expect(ticks.length).toBeGreaterThanOrEqual(3);
+    expect(ticks).toContain("0");
+    expect(ticks.some((t) => t?.includes(","))).toBe(true); // 1,000 and up use a thousands separator
+    for (const bar of container.querySelectorAll("rect.bar")) expect(bar.getAttribute("rx")).toBeNull();
+  });
+});
+
+describe("RangeBars", () => {
+  it("draws square interval bars", () => {
+    const { container } = render(
+      <RangeBars rows={[{ key: "a", label: "甲", low: 30, high: 36, mid: 33, current: 28 }]} domain={[25, 40]} />,
+    );
+    expect(container.querySelector("rect.range")?.getAttribute("rx")).toBeNull();
   });
 });

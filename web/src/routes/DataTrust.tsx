@@ -56,7 +56,7 @@ function Trust({ provenance, league, sim }: { provenance: Provenance; league: Le
       </header>
 
       {DATA_FROZEN && (
-        <p className="notice" data-testid="frozen-reason">
+        <p className="notice notice-warn" data-testid="frozen-reason">
           <strong>為什麼資料不再更新：</strong>
           {FROZEN_REASON}最後一份快照擷取於 {formatDateTime(provenance.generated_at)}（台北時間）。
         </p>

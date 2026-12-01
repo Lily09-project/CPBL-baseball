@@ -183,7 +183,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
         <div className="card">
           <h2>排出打線</h2>
           {unknownIds > 0 && (
-            <p className="notice lineup-unknown" role="status">
+            <p className="notice notice-warn lineup-unknown" role="status">
               網址中有 {unknownIds} 個球員代碼找不到，已用{team}的預設打線補齊。
             </p>
           )}
@@ -320,7 +320,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
             )}
             {result && runsPerGame !== null && (
               <div className="results" data-testid="sim-results">
-                {!fresh && <p className="notice">打線或模擬設定已變更，以下是上一次的結果，請重新模擬。</p>}
+                {!fresh && <p className="notice notice-warn">打線或模擬設定已變更，以下是上一次的結果，請重新模擬。</p>}
                 <div className="result-kpis">
                   <div>
                     <span className="stat-label">平均每場得分</span>

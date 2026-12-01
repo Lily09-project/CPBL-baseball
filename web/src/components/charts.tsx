@@ -95,13 +95,18 @@ export function Histogram({
   labelEvery?: number;
 }) {
   const width = W;
-  const x = scaleBand<number>().domain(counts.map((_, i) => i)).range([32, width - 8]).padding(0.15);
+  // The left margin holds the game-count labels, so every gridline says what it measures.
+  const left = 44;
+  const x = scaleBand<number>().domain(counts.map((_, i) => i)).range([left, width - 8]).padding(0.15);
   const y = scaleLinear().domain([0, Math.max(...counts, 1)]).range([height - 24, 8]);
   return (
     <svg className="chart histogram" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       {y.ticks(4).map((t) => (
         <g key={t}>
-          <line className="grid-line" x1={32} x2={width - 8} y1={y(t)} y2={y(t)} />
+          <line className="grid-line" x1={left} x2={width - 8} y1={y(t)} y2={y(t)} />
+          <text className="axis-label" x={left - 6} y={y(t) + 4} textAnchor="end">
+            {t.toLocaleString("zh-TW")}
+          </text>
         </g>
       ))}
       {counts.map((c, i) => (
@@ -111,7 +116,6 @@ export function Histogram({
           y={y(c)}
           width={x.bandwidth()}
           height={Math.max(height - 24 - y(c), 0)}
-          rx={3}
           className={highlightFrom !== undefined && i >= highlightFrom ? "bar bar-hi" : "bar"}
         >
           <title>
@@ -214,7 +218,7 @@ export function RangeBars({
             <text x={0} y={y + 4} className="row-label">
               {r.label}
             </text>
-            <rect className="range" x={x(r.low)} y={y - 7} width={Math.max(x(r.high) - x(r.low), 2)} height={14} rx={7} />
+            <rect className="range" x={x(r.low)} y={y - 7} width={Math.max(x(r.high) - x(r.low), 2)} height={14} />
             <line className="current" x1={x(r.current)} x2={x(r.current)} y1={y - 11} y2={y + 11} />
             <circle className="mid" cx={x(r.mid)} cy={y} r={5}>
               <title>

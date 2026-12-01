@@ -61,7 +61,7 @@ export function DivergingBars({
             <text x={0} y={y + height / 2} className="row-label">
               {r.label}
             </text>
-            <rect className={r.value >= 0 ? "pos" : "neg"} x={start} y={y + 4} width={Math.abs(x(r.value) - x(0))} height={height - 12} rx={3} />
+            <rect className={r.value >= 0 ? "pos" : "neg"} x={start} y={y + 4} width={Math.abs(x(r.value) - x(0))} height={height - 12} />
             <text x={r.value >= 0 ? x(r.value) + 6 : x(r.value) - 6} y={y + height / 2} textAnchor={r.value >= 0 ? "start" : "end"} className="value-label">
               {format(r.value)}
             </text>

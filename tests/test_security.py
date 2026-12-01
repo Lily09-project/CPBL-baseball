@@ -2,6 +2,10 @@ import re
 import subprocess
 from pathlib import Path
 
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+from packaging.version import Version
+
 from src.fetch_cpbl_data import absolute_url
 
 
@@ -66,12 +70,31 @@ def test_secret_artifacts_are_effectively_ignored_by_git():
         )
 
 
+def _requirement_floors(text: str) -> dict[str, Version]:
+    """Lower bound of each requirement line, e.g. {"pandas": Version("3.1.1")}."""
+    floors: dict[str, Version] = {}
+    for line in text.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        requirement = Requirement(line)
+        for spec in requirement.specifier:
+            if spec.operator == ">=":
+                floors[canonicalize_name(requirement.name)] = Version(spec.version)
+    return floors
+
+
 def test_dependency_floors_and_launcher_binding():
     requirements = Path("requirements.txt").read_text(encoding="utf-8-sig").lower()
     launcher = Path("run_project.bat").read_text(encoding="utf-8-sig").lower()
 
-    for requirement in ["pandas>=3.0.5", "numpy>=2.5.2", "requests>=2.34.2", "lxml>=6.1.3", "urllib3>=2.8.0,<3", "certifi>=2026.10.19"]:
-        assert requirement in requirements
+    # Security floors may rise (Dependabot bumps them); they must never fall below these.
+    floors = _requirement_floors(requirements)
+    minimums = {"pandas": "3.0.5", "numpy": "2.5.2", "requests": "2.34.2", "lxml": "6.1.3", "urllib3": "2.8.0", "certifi": "2026.10.19"}
+    for name, minimum in minimums.items():
+        assert name in floors, name
+        assert floors[name] >= Version(minimum), f"{name} floor {floors[name]} is below {minimum}"
+    assert "urllib3>=" in requirements and "<3" in requirements.split("urllib3", 1)[1].splitlines()[0]
     assert "streamlit" not in requirements
     assert "pip>=26.1.2" in launcher
     assert "packaging.requirements import requirement" in launcher
