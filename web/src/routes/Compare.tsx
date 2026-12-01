@@ -62,7 +62,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
       </section>
 
       {unknown > 0 && (
-        <p className="notice" role="status">
+        <p className="notice notice-warn" role="status">
           網址裡有 {unknown} 個{type === "batter" ? "打者" : "投手"}代碼找不到對應的球員，已略過。
         </p>
       )}

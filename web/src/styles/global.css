@@ -227,7 +227,8 @@ tbody tr:hover > * {
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: var(--meta-tracking);
-  color: var(--kicker);
+  /* Kickers are labels, not data: ink, so green keeps meaning "this is the data". */
+  color: var(--ink);
 }
 
 /* Metadata row: sans, small, muted items split by hairline dividers
@@ -284,6 +285,19 @@ tbody tr:hover > * {
 
 .small {
   font-size: var(--step--1);
+}
+
+/* Explanatory paragraphs ("how to read", method notes) are part of the product,
+   not fine print: 15px with relaxed leading. Footnotes and bylines stay at the
+   13px metadata size, so the two read as different tiers. */
+p.small {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.chart-guide,
+.box-note {
+  color: var(--ink-soft);
 }
 
 /* Section front for inside pages: thick rule, kicker, headline, deck, hairline. */
@@ -545,12 +559,20 @@ tbody tr:hover > * {
   text-wrap: pretty;
 }
 
-/* Editor's note: freeze notices, assumptions and other caveats. */
+/* Editor's note on a light grey fill. The gold rule is kept for warnings only
+   (frozen or stale data, ignored ids, outdated results); plain notes such as
+   assumptions or plan differences use a neutral rule. */
 .notice {
   max-width: 72ch;
   padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--gold);
+  border-left: 4px solid var(--line-strong);
   background: var(--box-fill);
+}
+
+.notice-warn,
+.notice[data-level="frozen"],
+.notice[data-level="stale"] {
+  border-left-color: var(--gold);
 }
 
 .stat-label {
@@ -744,9 +766,8 @@ details.data-table summary:hover {
 /* ---- Method note: a boxed sidebar (lineup lab, data trust) ---- */
 .method {
   padding: var(--space-4) var(--space-5) var(--space-5);
-  border: 1px solid var(--rule);
-  border-top-width: 4px;
-  background: var(--paper);
+  border-top: 4px solid var(--rule);
+  background: var(--box-fill);
 }
 
 .method ul {
