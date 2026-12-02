@@ -76,6 +76,10 @@ test("the small-sample sidebar follows the name filter", async ({ page }) => {
   const names = await traps.locator("li a").allInnerTexts();
   expect(names.length).toBeGreaterThan(0);
   for (const name of names) expect(name).toContain("陳");
+  const filters = page.getByRole("region", { name: "篩選條件" });
+  await expect(filters.getByRole("status")).toHaveText(/符合篩選條件的球員共 [1-9]/);
+  await filters.getByRole("button", { name: "跳到完整排行" }).press("Enter");
+  await expect(page.getByRole("heading", { name: /^完整排行/ })).toBeFocused();
 });
 
 test("on phones the talent table keeps the estimate columns on screen", async ({ page }) => {

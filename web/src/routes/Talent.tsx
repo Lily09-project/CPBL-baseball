@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, IntervalPlot } from "../components/charts";
 import { ScrollRegion } from "../components/ScrollRegion";
@@ -41,6 +41,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
   const sort = params.sort ?? "posterior";
   const query = params.q ?? "";
   const [shown, setShown] = useState(PAGE);
+  const rankingHeading = useRef<HTMLHeadingElement>(null);
   // The qualifier toggle lives in the URL like every other filter, so it survives back/forward and sharing.
   const onlyQualified = !params.all;
   const update = (patch: Partial<typeof params>) => {
@@ -87,7 +88,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
 
   return (
     <div className="stack">
-      <section className="card controls" aria-label="篩選條件">
+      <section className="card talent-controls" aria-label="篩選條件">
         <fieldset className="segmented">
           <legend className="label">球員類型</legend>
           {(["batter", "pitcher"] as const).map((t) => (
@@ -127,7 +128,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
             ))}
           </select>
         </div>
-        <div className="field">
+        <div className="field talent-query">
           <label htmlFor="q">球員名稱</label>
           <input id="q" className="input" type="search" value={query} placeholder="輸入名字篩選" onChange={(e) => update({ q: e.target.value || undefined })} />
         </div>
@@ -135,6 +136,13 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
           <input type="checkbox" checked={onlyQualified} onChange={(e) => update({ all: e.target.checked ? undefined : true })} />
           只看達比較門檻的球員（{type === "batter" ? "50 打席" : "15 局"}）
         </label>
+        <div className="talent-filter-results">
+          <p className="muted small" role="status">符合篩選條件的球員共 {ranked.length.toLocaleString("zh-TW")} 人</p>
+          {ranked.length > 0 && <button type="button" className="btn" onClick={() => {
+            rankingHeading.current?.scrollIntoView({ block: "start" });
+            rankingHeading.current?.focus({ preventScroll: true });
+          }}>跳到完整排行</button>}
+        </div>
       </section>
 
       <section className="grid grid-2">
@@ -178,7 +186,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
 
       <section className="card">
         <div className="row spread">
-          <h2>完整排行（{ranked.length} 人）</h2>
+          <h2 className="talent-ranking-title" ref={rankingHeading} tabIndex={-1}>完整排行（{ranked.length} 人）</h2>
           {ranked.length > 1 && (
             <a className="btn" href={routeToHash({ name: "compare", type, ids: visible.slice(0, 3).map((p) => p.player_id) })}>
               比較前 {Math.min(3, ranked.length)} 名
