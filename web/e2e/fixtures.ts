@@ -15,7 +15,14 @@ export const test = base.extend<{ watch: { errors: string[] } }>({
       });
       page.on("requestfailed", (r) => {
         // Downloads are delivered as blob: URLs and report as "aborted" by design.
-        if (!r.url().startsWith("blob:")) errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`);
+        if (r.url().startsWith("blob:")) return;
+        // The app prefetches the other pages' code while idle; when a test navigates away
+        // mid-download the browser aborts those requests. That is normal page behaviour,
+        // not a failure. Only aborted built JS/CSS is ignored: anything else that fails,
+        // and any asset that fails for another reason, is still reported.
+        const aborted = r.failure()?.errorText.includes("ERR_ABORTED") ?? false;
+        if (aborted && /\/assets\/[^/]+\.(?:js|css)$/.test(new URL(r.url()).pathname)) return;
+        errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`);
       });
       page.on("response", (r) => {
         if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`);
