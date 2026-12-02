@@ -1,5 +1,6 @@
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { PercentileBar } from "../components/charts";
+import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { addToComparison, comparisonCsv, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
 import { downloadText } from "../lib/csv";
@@ -71,33 +72,65 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
           <p>從上方選單加入球員，或在球員檔案按「與相似球員比較」。</p>
         </EmptyState>
       ) : (
-        <section className="compare-grid" style={{ ["--cols" as string]: players.length }} data-testid="compare-grid">
-          {players.map((p) => (
-            <article key={p.player_id} className="card compare-card">
-              <header>
-                <h2>
-                  <a href={routeToHash({ name: "player", type, id: p.player_id })}>{p.name}</a>
-                </h2>
-                <p className="muted">
-                  {p.team}・{p.trials} {type === "batter" ? "打席" : "對戰打者"}
-                  {!p.qualified && "・小樣本"}
-                </p>
-                <button type="button" className="btn" onClick={() => {
-                    // The card (and this button) is about to disappear; keep keyboard focus on the page.
-                    document.getElementById("add-player")?.focus();
-                    go(removeFromComparison(ids, p.player_id));
-                  }} aria-label={`從比較中移除 ${p.name}`}>
-                  移除
-                </button>
-              </header>
-              <div className="pbars">
-                {definitions.map((d) => (
-                  <PercentileBar key={d.key} label={`${d.label}：${formatMetric(p.metrics[d.key], d.fmt)}`} value={p.percentiles[d.key] ?? null} />
-                ))}
-              </div>
-            </article>
-          ))}
-        </section>
+        <>
+          {players.length > 1 && (
+            <section className="card compare-summary" aria-labelledby="compare-summary-title">
+              <h2 id="compare-summary-title">同指標並列比較</h2>
+              <ScrollRegion label="球員指標比較表">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">指標</th>
+                      {players.map((player) => (
+                        <th key={player.player_id} scope="col" className="num">
+                          {player.name}
+                          <span className="muted small">{player.team}</span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {definitions.map((metric) => (
+                      <tr key={metric.key}>
+                        <th scope="row">{metric.label}</th>
+                        {players.map((player) => (
+                          <td key={player.player_id} className="num">{formatMetric(player.metrics[metric.key], metric.fmt)}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollRegion>
+            </section>
+          )}
+          <section className="compare-grid" style={{ ["--cols" as string]: players.length }} data-testid="compare-grid" aria-label="各球員的完整百分位">
+            {players.map((p) => (
+              <article key={p.player_id} className="card compare-card">
+                <header>
+                  <h2>
+                    <a href={routeToHash({ name: "player", type, id: p.player_id })}>{p.name}</a>
+                  </h2>
+                  <p className="muted">
+                    {p.team}・{p.trials} {type === "batter" ? "打席" : "對戰打者"}
+                    {!p.qualified && "・小樣本"}
+                  </p>
+                  <button type="button" className="btn" onClick={() => {
+                      // The card (and this button) is about to disappear; keep keyboard focus on the page.
+                      document.getElementById("add-player")?.focus();
+                      go(removeFromComparison(ids, p.player_id));
+                    }} aria-label={`從比較中移除 ${p.name}`}>
+                    移除
+                  </button>
+                </header>
+                <div className="pbars">
+                  {definitions.map((d) => (
+                    <PercentileBar key={d.key} label={`${d.label}：${formatMetric(p.metrics[d.key], d.fmt)}`} value={p.percentiles[d.key] ?? null} />
+                  ))}
+                </div>
+              </article>
+            ))}
+          </section>
+        </>
       )}
     </div>
   );

@@ -4,7 +4,7 @@ import { ChartFrame, ContributionBars, IntervalPlot, PercentileBar, TrendLine } 
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { playerDetailsFile } from "../lib/data";
-import { formatInnings, formatMetric, formatSigned } from "../lib/format";
+import { formatDate, formatInnings, formatMetric, formatSigned } from "../lib/format";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, PlayerDetail, PlayerType } from "../lib/types";
 import { TALENT_METRICS } from "./Talent";
@@ -47,7 +47,7 @@ function formatStat(value: number | null | undefined, kind: "int" | "rate3" | "n
   return kind === "rate3" ? formatMetric(value, "rate3") : value.toFixed(2);
 }
 
-function Profile({ player, league, details }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail> }) {
+function Profile({ player, league, details, snapshotDate }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail>; snapshotDate?: string }) {
   const [focused, setFocused] = useState<string | null>(null);
   const definitions = league.metric_definitions[player.type];
   const labels = Object.fromEntries(definitions.map((d) => [d.key, d.label]));
@@ -67,13 +67,14 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
             {[player.team, player.position, player.type === "batter" ? "打者" : "投手"].filter((part, i, all) => part && all.indexOf(part) === i).join("・")}
           </span>
           <h1>{player.name}</h1>
-          <div className="row">
+          <div className="row profile-meta">
+            <span className="profile-sample">{player.trials.toLocaleString("zh-TW")} {unit}</span>
             <span className={player.qualified ? "badge badge-teal" : "badge"}>{player.qualified ? "達比較門檻" : "小樣本"}</span>
-            <span className="badge">
-              {player.trials} {unit}
-            </span>
-            <span className="badge">軌跡：{TREND_LABEL[trajectory.trend]}</span>
           </div>
+          <p className="profile-snapshot muted small">
+            {snapshotDate && <>資料快照 <time dateTime={snapshotDate}>{snapshotDate}</time> · </>}
+            快照軌跡 · {TREND_LABEL[trajectory.trend]}
+          </p>
         </div>
         <div className="row player-actions">
           <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
@@ -275,6 +276,8 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
 export default function Player({ type, id }: { type: PlayerType; id: string }) {
   const details = useDataset(playerDetailsFile(type));
   const league = useDataset("league.json");
+  const provenance = useDataset("provenance.json");
+  const snapshotDate = provenance.status === "ready" ? formatDate(provenance.data.generated_at) : undefined;
   const player = details.status === "ready" ? details.data[`${id}:${type}`] : undefined;
   useDocumentTitle(player ? player.name : "球員檔案");
   return (
@@ -282,7 +285,7 @@ export default function Player({ type, id }: { type: PlayerType; id: string }) {
       <Gate<[Record<string, PlayerDetail>, LeagueData]> states={[details, league]} heading="球員檔案">
         {(d, l) =>
           player ? (
-            <Profile player={player} league={l} details={d} />
+            <Profile player={player} league={l} details={d} snapshotDate={snapshotDate} />
           ) : (
             <div className="stack">
               <header>

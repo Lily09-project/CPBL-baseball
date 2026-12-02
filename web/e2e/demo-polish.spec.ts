@@ -109,6 +109,7 @@ test("a batter's page puts that player first in the lineup and keeps the compari
   const players = await fetchJson<IndexedPlayer[]>(page, "players.json");
   const batter = players.filter((p) => p.type === "batter" && p.qualified).sort((a, b) => b.trials - a.trials)[0]!;
   await openRoute(page, `/player/batter/${batter.player_id}`);
+  await expect(page.locator(".profile-snapshot time")).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
   const action = page.getByRole("link", { name: "將球員帶入打線" });
   await action.focus();
   await action.press("Enter");
@@ -129,4 +130,15 @@ test("search says how many more players match when the list is cut at eight", as
 test("an empty comparison says nothing is selected yet, not that data is missing", async ({ page }) => {
   await openRoute(page, "/compare?type=batter");
   await expect(page.locator(".state-kicker")).toHaveText("尚未選擇");
+});
+
+test("three players share a row for each comparison metric", async ({ page }) => {
+  const players = await fetchJson<IndexedPlayer[]>(page, "players.json");
+  const batters = players.filter((player) => player.type === "batter" && player.qualified).slice(0, 3);
+  await openRoute(page, `/compare?type=batter&ids=${batters.map((player) => player.player_id).join(",")}`);
+  const table = page.getByRole("region", { name: "球員指標比較表" });
+  await expect(table.getByRole("columnheader")).toHaveCount(4);
+  for (const batter of batters) await expect(table.getByRole("columnheader", { name: new RegExp(batter.name) })).toBeVisible();
+  await expect(table.getByRole("row", { name: /上壘能力/ }).getByRole("cell")).toHaveCount(3);
+  await expect(page.getByTestId("compare-grid").locator("article")).toHaveCount(3);
 });

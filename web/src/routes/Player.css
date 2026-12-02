@@ -21,6 +21,18 @@
   line-height: 1.04;
 }
 
+.profile-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-sample {
+  font-weight: 700;
+}
+
+.profile-snapshot {
+  margin: var(--space-2) 0 0;
+}
+
 /* Profile stat line: the box score sits under a heavy rule. */
 .notes,
 .similar-players {

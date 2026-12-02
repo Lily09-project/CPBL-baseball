@@ -11,6 +11,42 @@
   gap: var(--space-4);
 }
 
+.compare-summary {
+  min-width: 0;
+}
+
+.compare-summary h2 {
+  margin-bottom: var(--space-3);
+}
+
+.compare-summary table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-summary th[scope="col"] {
+  background: var(--bg-sunken);
+}
+
+.compare-summary th[scope="col"] .small {
+  display: block;
+  font-weight: 400;
+}
+
+.compare-summary th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-raised);
+  border-inline-end: 1px solid var(--rule-hair);
+  min-width: 5.5em;
+}
+
+.compare-summary th.num,
+.compare-summary td {
+  min-width: 5.75em;
+}
+
 .compare-card {
   border-top: 4px solid var(--rule);
 }
