@@ -2,7 +2,7 @@ import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { PercentileBar } from "../components/charts";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
-import { addToComparison, comparisonCsv, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
+import { addToComparison, comparisonCsv, comparisonInterval, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
 import { downloadText } from "../lib/csv";
 import { playerDetailsFile } from "../lib/data";
 import { formatDate, formatMetric } from "../lib/format";
@@ -76,6 +76,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
           {players.length > 1 && (
             <section className="card compare-summary" aria-labelledby="compare-summary-title">
               <h2 id="compare-summary-title">同指標並列比較</h2>
+              <p className="muted small">有估計區間的指標並列原始值、估計值與 80% 可信區間。其餘指標顯示快照數值。</p>
               <ScrollRegion label="球員指標比較表">
                 <table>
                   <thead>
@@ -85,6 +86,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
                         <th key={player.player_id} scope="col" className="num">
                           {player.name}
                           <span className="muted small">{player.team}</span>
+                          <span className="muted small">{player.trials.toLocaleString("zh-TW")} {type === "batter" ? "打席" : "對戰打者"}{player.qualified ? "" : "・小樣本"}</span>
                         </th>
                       ))}
                     </tr>
@@ -93,9 +95,21 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
                     {definitions.map((metric) => (
                       <tr key={metric.key}>
                         <th scope="row">{metric.label}</th>
-                        {players.map((player) => (
-                          <td key={player.player_id} className="num">{formatMetric(player.metrics[metric.key], metric.fmt)}</td>
-                        ))}
+                        {players.map((player) => {
+                          const interval = comparisonInterval(player, metric.key);
+                          const show = (value: number | null | undefined) => formatMetric(value, metric.fmt);
+                          return (
+                            <td key={player.player_id} className="num compare-reading">
+                              {interval ? (
+                                <>
+                                  <span><strong>{show(interval.mean)}</strong> 估計</span>
+                                  <span className="muted small">原始 {show(interval.raw)}</span>
+                                  <span className="muted small">80% 區間 {interval.low === null || interval.high === null ? "—" : `${show(interval.low)}–${show(interval.high)}`}</span>
+                                </>
+                              ) : show(player.metrics[metric.key])}
+                            </td>
+                          );
+                        })}
                       </tr>
                     ))}
                   </tbody>

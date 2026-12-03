@@ -47,6 +47,10 @@
   min-width: 5.75em;
 }
 
+.compare-reading > span {
+  display: block;
+}
+
 .compare-card {
   border-top: 4px solid var(--rule);
 }
