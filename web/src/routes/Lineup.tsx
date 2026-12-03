@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, Histogram } from "../components/charts";
 import { downloadText, toCsv } from "../lib/csv";
-import { summarizePairedRuns } from "../lib/pairedLineup";
+import { summarizePairedRuns, type OrderValidation } from "../lib/pairedLineup";
+import { ScrollRegion } from "../components/ScrollRegion";
 import { Gate } from "../components/States";
 import { formatDate, formatPercent, formatSigned } from "../lib/format";
 import {
@@ -54,7 +55,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
   const seed = params.seed ?? DEFAULT_SEED;
   const games = params.games ?? GAME_OPTIONS[1]!;
   const [result, setResult] = useState<SimResult | null>(null);
-  const [search, setSearch] = useState<(OrderSearchResult & { inputKey: string; ids: string[] }) | null>(null);
+  const [search, setSearch] = useState<(OrderSearchResult & { inputKey: string; ids: string[]; validation?: OrderValidation }) | null>(null);
   const { run, cancel, job, progress, error } = useSimWorker();
 
   const byId = useMemo(() => new Map(players.map((p) => [`${p.type}:${p.player_id}`, p])), [players]);
@@ -154,6 +155,18 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
       if (version !== generation.current || currentKey.current !== inputKey) return;
       setSearch({ ...found, inputKey, ids: [...ids] });
     } catch { /* The worker owns error feedback; cancelled work has no result. */ }
+  };
+
+  const revalidate = async () => {
+    if (!search || search.inputKey !== inputKey || job) return;
+    const version = ++generation.current;
+    const original = lineupCdfs(sim, search.ids, pitcher);
+    try {
+      const validation = await run<"validate">({ kind: "validate", original, candidate: search.order.map(i => original[i]!), games: SEARCH_GAMES, seed });
+      if (version === generation.current && currentKey.current === inputKey) {
+        setSearch({ ...search, validation });
+      }
+    } catch { /* Worker errors are displayed with the simulation controls. */ }
   };
 
   const copyCompareUrl = async () => {
@@ -305,7 +318,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
             )}
           </div>
           {job && (
-            <div className="progress" role="progressbar" aria-label={job.kind === "simulate" ? "模擬進度" : "棒次搜尋進度"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+            <div className="progress" role="progressbar" aria-label={job.kind === "simulate" ? "模擬進度" : job.kind === "validate" ? "棒次複驗進度" : "棒次搜尋進度"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
               <span style={{ width: `${progress * 100}%` }} />
             </div>
           )}
@@ -408,6 +421,28 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                   );
                 })()}
                 <p className="muted small">共模擬 {search.evaluations} 組不同的棒次機率排列，每組搜尋 {SEARCH_GAMES.toLocaleString()} 場。上方配對差值使用另一組獨立樣本計算。</p>
+                {search.order.some((index, slot) => index !== slot) && (
+                  <button type="button" className="btn" disabled={job !== null} onClick={revalidate}>
+                    {job?.kind === "validate" ? "正在複驗…" : "用三組新亂數序列複驗"}
+                  </button>
+                )}
+                {search.validation && (
+                  <div data-testid="order-validation">
+                    <p role="status">
+                      三組各 {search.validation.games.toLocaleString("zh-TW")} 場。合併每場得分差 {formatSigned(search.validation.combined.delta, 3)}，
+                      95% 區間 {formatSigned(search.validation.combined.low, 3)} 到 {formatSigned(search.validation.combined.high, 3)}。
+                      {search.validation.batches.filter(batch => batch.delta > 0).length} 組得分差為正。
+                    </p>
+                    <ScrollRegion label="棒次複驗結果">
+                      <table>
+                        <thead><tr><th scope="col">批次</th><th scope="col">每場得分差</th><th scope="col">95% 區間</th></tr></thead>
+                        <tbody>{search.validation.batches.map((batch, i) => (
+                          <tr key={i}><th scope="row">第 {i + 1} 組</th><td className="num">{formatSigned(batch.delta, 3)}</td><td className="num">{formatSigned(batch.low, 3)} 到 {formatSigned(batch.high, 3)}</td></tr>
+                        ))}</tbody>
+                      </table>
+                    </ScrollRegion>
+                  </div>
+                )}
               </div>
             )}
           </div>
