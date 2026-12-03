@@ -1,7 +1,8 @@
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { PercentileBar } from "../components/charts";
+import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
-import { addToComparison, comparisonCsv, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
+import { addToComparison, comparisonCsv, comparisonInterval, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
 import { downloadText } from "../lib/csv";
 import { playerDetailsFile } from "../lib/data";
 import { formatDate, formatMetric } from "../lib/format";
@@ -27,7 +28,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
       <header>
         <span className="eyebrow"><Icon name="compare" size={16} />比較</span>
         <h1>球員並列比較</h1>
-        <p className="lede">最多 {MAX_COMPARE} 名同類型球員並排檢視百分位與真實實力；網址會保存選擇，可以直接分享。</p>
+        <p className="lede">並排比較最多 {MAX_COMPARE} 名同類型球員。</p>
       </header>
 
       <section className="card controls-row">
@@ -71,33 +72,78 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
           <p>從上方選單加入球員，或在球員檔案按「與相似球員比較」。</p>
         </EmptyState>
       ) : (
-        <section className="compare-grid" style={{ ["--cols" as string]: players.length }} data-testid="compare-grid">
-          {players.map((p) => (
-            <article key={p.player_id} className="card compare-card">
-              <header>
-                <h2>
-                  <a href={routeToHash({ name: "player", type, id: p.player_id })}>{p.name}</a>
-                </h2>
-                <p className="muted">
-                  {p.team}・{p.trials} {type === "batter" ? "打席" : "對戰打者"}
-                  {!p.qualified && "・小樣本"}
-                </p>
-                <button type="button" className="btn" onClick={() => {
-                    // The card (and this button) is about to disappear; keep keyboard focus on the page.
-                    document.getElementById("add-player")?.focus();
-                    go(removeFromComparison(ids, p.player_id));
-                  }} aria-label={`從比較中移除 ${p.name}`}>
-                  移除
-                </button>
-              </header>
-              <div className="pbars">
-                {definitions.map((d) => (
-                  <PercentileBar key={d.key} label={`${d.label}：${formatMetric(p.metrics[d.key], d.fmt)}`} value={p.percentiles[d.key] ?? null} />
-                ))}
-              </div>
-            </article>
-          ))}
-        </section>
+        <>
+          {players.length > 1 && (
+            <section className="card compare-summary" aria-labelledby="compare-summary-title">
+              <h2 id="compare-summary-title">同指標並列比較</h2>
+              <ScrollRegion label="球員指標比較表">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">指標</th>
+                      {players.map((player) => (
+                        <th key={player.player_id} scope="col" className="num">
+                          {player.name}
+                          <span className="muted small">{player.team}</span>
+                          <span className="muted small">{player.trials.toLocaleString("zh-TW")} {type === "batter" ? "打席" : "對戰打者"}{player.qualified ? "" : "・小樣本"}</span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {definitions.map((metric) => (
+                      <tr key={metric.key}>
+                        <th scope="row">{metric.label}</th>
+                        {players.map((player) => {
+                          const interval = comparisonInterval(player, metric.key);
+                          const show = (value: number | null | undefined) => formatMetric(value, metric.fmt);
+                          return (
+                            <td key={player.player_id} className="num compare-reading">
+                              {interval ? (
+                                <>
+                                  <span><strong>{show(interval.mean)}</strong> 估計</span>
+                                  <span className="muted small">原始 {show(interval.raw)}</span>
+                                  <span className="muted small">80% 區間 {interval.low === null || interval.high === null ? "—" : `${show(interval.low)}–${show(interval.high)}`}</span>
+                                </>
+                              ) : show(player.metrics[metric.key])}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollRegion>
+            </section>
+          )}
+          <section className="compare-grid" style={{ ["--cols" as string]: players.length }} data-testid="compare-grid" aria-label="各球員的完整百分位">
+            {players.map((p) => (
+              <article key={p.player_id} className="card compare-card">
+                <header>
+                  <h2>
+                    <a href={routeToHash({ name: "player", type, id: p.player_id })}>{p.name}</a>
+                  </h2>
+                  <p className="muted">
+                    {p.team}・{p.trials} {type === "batter" ? "打席" : "對戰打者"}
+                    {!p.qualified && "・小樣本"}
+                  </p>
+                  <button type="button" className="btn" onClick={() => {
+                      // The card (and this button) is about to disappear; keep keyboard focus on the page.
+                      document.getElementById("add-player")?.focus();
+                      go(removeFromComparison(ids, p.player_id));
+                    }} aria-label={`從比較中移除 ${p.name}`}>
+                    移除
+                  </button>
+                </header>
+                <div className="pbars">
+                  {definitions.map((d) => (
+                    <PercentileBar key={d.key} label={`${d.label}：${formatMetric(p.metrics[d.key], d.fmt)}`} value={p.percentiles[d.key] ?? null} />
+                  ))}
+                </div>
+              </article>
+            ))}
+          </section>
+        </>
       )}
     </div>
   );

@@ -14,12 +14,18 @@ export function removeFromComparison(ids: readonly string[], id: string): string
 
 export const COMPARE_COLUMNS = ["player_id", "name", "team", "type", "trials", "qualified", "metric", "label", "value", "percentile", "raw", "posterior", "low", "high"];
 
+const talentKey: Record<string, string> = { obp_post: "obp", k_rate_post: "k_rate", bb_rate_post: "bb_rate", hr_rate_post: "hr_rate" };
+
+export function comparisonInterval(player: PlayerDetail, metric: string) {
+  const key = talentKey[metric];
+  return key ? player.talent[key] : undefined;
+}
+
 /** One row per player × metric so the export opens cleanly in any spreadsheet. */
 export function comparisonRows(players: readonly PlayerDetail[], definitions: readonly MetricDefinition[]) {
-  const talentKey: Record<string, string> = { obp_post: "obp", k_rate_post: "k_rate", bb_rate_post: "bb_rate", hr_rate_post: "hr_rate" };
   return players.flatMap((p) =>
     definitions.map((d) => {
-      const t = talentKey[d.key] ? p.talent[talentKey[d.key] as string] : undefined;
+      const t = comparisonInterval(p, d.key);
       return {
         player_id: p.player_id,
         name: p.name,

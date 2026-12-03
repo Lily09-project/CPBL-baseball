@@ -37,7 +37,10 @@ test("teams that never finish first get no bar sliver and step back visually", a
 test("the qualified-only check box keeps its label on one line on wide screens", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1000, "wide layout only");
   await openRoute(page, "/talent?type=batter");
-  const label = page.locator(".controls > .check");
+  const filters = page.getByRole("region", { name: "篩選條件" });
+  const checkbox = filters.getByRole("checkbox", { name: /只看達比較門檻/ });
+  await expect(checkbox).toBeVisible();
+  const label = filters.locator("label").filter({ has: page.getByRole("checkbox", { name: /只看達比較門檻/ }) });
   const box = await label.boundingBox();
   expect(box!.height).toBeLessThan(48);
 });
