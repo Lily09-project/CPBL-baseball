@@ -28,7 +28,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
       <header>
         <span className="eyebrow"><Icon name="compare" size={16} />比較</span>
         <h1>球員並列比較</h1>
-        <p className="lede">最多 {MAX_COMPARE} 名同類型球員並排檢視百分位與真實實力；網址會保存選擇，可以直接分享。</p>
+        <p className="lede">並排比較最多 {MAX_COMPARE} 名同類型球員。</p>
       </header>
 
       <section className="card controls-row">
@@ -76,7 +76,6 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
           {players.length > 1 && (
             <section className="card compare-summary" aria-labelledby="compare-summary-title">
               <h2 id="compare-summary-title">同指標並列比較</h2>
-              <p className="muted small">有估計區間的指標並列原始值、估計值與 80% 可信區間。其餘指標顯示快照數值。</p>
               <ScrollRegion label="球員指標比較表">
                 <table>
                   <thead>

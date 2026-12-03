@@ -19,7 +19,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "01",
       section: "真實實力",
       title: "真實實力估計",
-      body: "用 Empirical Bayes 把小樣本的運氣成分收縮回聯盟平均，附 80% 可信區間，揪出被數字騙到的「小樣本陷阱」。",
+      body: "看球員的實力估計與 80% 可信區間。",
       tag: "統計推論",
       icon: "scout",
     },
@@ -28,7 +28,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "02",
       section: "打線實驗室",
       title: "打線實驗室",
-      body: "挑 9 名打者對上任一投手，在瀏覽器裡用壘包－出局數馬可夫鏈模擬上千場比賽，並自動搜尋更好的棒次。",
+      body: "排 9 棒、選投手，比較打線得分。",
       tag: "Monte Carlo",
       icon: "diamond",
     },
@@ -37,7 +37,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "03",
       section: "季末模擬",
       title: "季末戰績模擬",
-      body: `從快照當時的戰績出發，以畢氏期望勝率與 log5 對戰機率模擬剩餘賽程 ${league.simulations.toLocaleString()} 次，量化每隊的最終勝場區間與拿下半季第一的機率。`,
+      body: `模擬剩餘賽程 ${league.simulations.toLocaleString()} 次，查看勝場區間與第一名機率。`,
       tag: "情境模擬",
       icon: "trophy",
     },
@@ -46,7 +46,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "04",
       section: "資料可信度",
       title: "可驗證的資料",
-      body: `每個資料檔都以 SHA-256 在瀏覽器端驗證，${provenance.snapshots.length} 份官方快照的時間軸與品質檢查全部公開。`,
+      body: `查看 ${provenance.snapshots.length} 份快照的來源與品質檢查。`,
       tag: "資料工程",
       icon: "shield",
     },
@@ -73,8 +73,7 @@ function LeadStory({ headline, provenance }: { headline: ReturnType<typeof leagu
             <span className="phrase">拿下半季第一</span>
           </h1>
           <p className="lead-deck">
-            {headline.leader.team}在快照當時 <strong>{headline.leader.simulation.current_wins} 勝</strong>，剩 {headline.leader.simulation.games_remaining} 場。
-            以畢氏期望勝率為基準，模擬剩餘賽程 {headline.simulations.toLocaleString()} 次。
+            <strong>{headline.leader.simulation.current_wins} 勝</strong> · 剩 {headline.leader.simulation.games_remaining} 場 · 模擬 {headline.simulations.toLocaleString()} 次
           </p>
           <ul className="lead-facts">
             {headline.runnerUp && (
@@ -112,7 +111,7 @@ function LeadStory({ headline, provenance }: { headline: ReturnType<typeof leagu
       )}
       <div className="lead-byline">
         <p className="lead-source">
-          資料：CPBL 官方公開頁面快照（擷取於 {formatDateTime(provenance.generated_at)} 台北時間，{passed}/{provenance.snapshots.length} 份快照通過品質檢查）。快照之後的比賽沒有納入。非 CPBL 官方服務。
+          CPBL 公開快照 · {formatDateTime(provenance.generated_at)} 台北時間 · {passed}/{provenance.snapshots.length} 份通過檢查。非官方服務。
           {season && (
             <>
               {" "}
@@ -134,7 +133,6 @@ function LeadStory({ headline, provenance }: { headline: ReturnType<typeof leagu
 function FrontActions() {
   return (
     <section className="front-actions" aria-label="分析工具">
-      <p className="muted">用中職公開數據估計球員實力、模擬打線與推演半季戰績。</p>
       <div className="row">
         <a className="btn btn-primary" href={routeToHash({ name: "lineup" })}>
           <Icon name="diamond" size={18} />

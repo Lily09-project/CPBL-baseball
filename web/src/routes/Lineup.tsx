@@ -379,7 +379,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                   <Histogram counts={integerHistogram(result.runs, HIST_CAP)} labels={Array.from({ length: HIST_CAP + 1 }, (_, i) => (i === HIST_CAP ? `${i}+` : String(i)))} highlightFrom={5} />
                 </ChartFrame>
                 <p className="muted small chart-guide">
-                  怎麼讀：橫軸是單場得分，長條高度是場數；黑色長條是得 5 分以上的比賽。中位數 {runsAt(result.runs, 0.5)} 分，80% 的比賽介於 {runsAt(result.runs, 0.1)} 到 {runsAt(result.runs, 0.9)} 分。
+                  中位數 {runsAt(result.runs, 0.5)} 分 · 中間 80%：{runsAt(result.runs, 0.1)}–{runsAt(result.runs, 0.9)} 分
                 </p>
               </div>
             )}
@@ -394,7 +394,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                       <h3>{verdict === "none" ? "沒有找到明顯更好的棒次" : verdict === "clear" ? "建議棒次" : "可能更好的棒次（尚不確定）"}</h3>
                       {changed ? (
                         <p>
-                          以另一組 {SEARCH_GAMES.toLocaleString()} 場未參與搜尋的亂數序列配對評估：原棒次平均每場 {search.baselineMean.toFixed(2)} 分、調整後 {search.bestMean.toFixed(2)} 分，配對差值 <strong>{formatSigned(search.delta, 2)}</strong> 分（95% 區間 {formatSigned(search.deltaLow, 2)} 到 {formatSigned(search.deltaHigh, 2)}）。
+                          獨立配對評估 {SEARCH_GAMES.toLocaleString()} 場：每場 {search.baselineMean.toFixed(2)} → {search.bestMean.toFixed(2)} 分。差值 <strong>{formatSigned(search.delta, 2)}</strong> 分（95% 區間 {formatSigned(search.deltaLow, 2)} 到 {formatSigned(search.deltaHigh, 2)}）。
                           {search.deltaLow <= 0 && search.deltaHigh >= 0 && " 區間包含 0，差異可能只是模擬雜訊。"}
                           {search.deltaHigh < 0 && " 獨立評估顯示調整後得分較低，不建議依此結果調整。"}
                           {verdict === "none" && search.deltaHigh >= 0 && " 獨立評估沒有看到得分提高，維持原棒次即可。"}
@@ -453,7 +453,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
         <h2 id="lineup-scenarios">打線方案 A／B</h2>
         <LineupPresets snapshot={snapshot} current={{ ids, pitcher }} isValid={valid}
           onLoad={(preset) => update({ ids: preset.ids, pitcher: preset.pitcher })} />
-        <p className="muted">把上方打線存成方案，再用相同場數與種子比較。網址會保留兩組設定與快照。</p>
+          <p className="muted small">儲存兩組打線，使用相同場數與種子比較。</p>
         <p className="muted small" data-testid="lineup-comparison-settings">
           資料快照 {formatDate(provenance.generated_at)} · 每組 {games.toLocaleString("zh-TW")} 場 · 種子 {seed}
         </p>
