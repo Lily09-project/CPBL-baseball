@@ -387,7 +387,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                           {verdict === "none" && search.deltaHigh >= 0 && " 獨立評估沒有看到得分提高，維持原棒次即可。"}
                         </p>
                       ) : (
-                        <p>目前的棒次已是局部最佳：任何兩棒對調都沒有讓平均得分提高。</p>
+                        <p>在本次搜尋樣本中，沒有找到能提高平均得分的兩棒對調。</p>
                       )}
                       {verdict !== "none" && (
                         <>
@@ -407,7 +407,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                     </>
                   );
                 })()}
-                <p className="muted small">共評估 {search.evaluations} 種棒次，每種搜尋 {SEARCH_GAMES.toLocaleString()} 場；這裡的平均得分來自獨立評估，因此和上方「模擬」按鈕的結果不會完全相同。</p>
+                <p className="muted small">共模擬 {search.evaluations} 組不同的棒次機率排列，每組搜尋 {SEARCH_GAMES.toLocaleString()} 場。上方配對差值使用另一組獨立樣本計算。</p>
               </div>
             )}
           </div>
