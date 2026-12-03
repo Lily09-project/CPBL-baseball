@@ -44,6 +44,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
   const query = params.q ?? "";
   const [shown, setShown] = useState(PAGE);
   const rankingHeading = useRef<HTMLHeadingElement>(null);
+  const nameFilter = useRef<HTMLInputElement>(null);
   // The qualifier toggle lives in the URL like every other filter, so it survives back/forward and sharing.
   const onlyQualified = !params.all;
   const update = (patch: Partial<typeof params>) => {
@@ -132,7 +133,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
         </div>
         <div className="field talent-query">
           <label htmlFor="q">球員名稱</label>
-          <input id="q" className="input" type="search" value={query} placeholder="輸入名字篩選" onChange={(e) => update({ q: e.target.value || undefined })} />
+          <input ref={nameFilter} id="q" className="input" type="search" value={query} placeholder="輸入名字篩選" onChange={(e) => update({ q: e.target.value || undefined })} />
         </div>
         <label className="check">
           <input type="checkbox" checked={onlyQualified} onChange={(e) => update({ all: e.target.checked ? undefined : true })} />
@@ -140,10 +141,17 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
         </label>
         <div className="talent-filter-results">
           <p className="muted small" role="status">符合篩選條件的球員共 {ranked.length.toLocaleString("zh-TW")} 人</p>
-          {ranked.length > 0 && <button type="button" className="btn" onClick={() => {
-            rankingHeading.current?.scrollIntoView({ block: "start" });
-            rankingHeading.current?.focus({ preventScroll: true });
-          }}>跳到完整排行</button>}
+          {ranked.length > 0 ? (
+            <button type="button" className="btn" onClick={() => {
+              rankingHeading.current?.scrollIntoView({ block: "start" });
+              rankingHeading.current?.focus({ preventScroll: true });
+            }}>跳到完整排行</button>
+          ) : (name || team) && (
+            <button type="button" className="btn" onClick={() => {
+              nameFilter.current?.focus();
+              update({ q: undefined, team: undefined });
+            }}>清除姓名與球隊篩選</button>
+          )}
         </div>
       </section>
 
