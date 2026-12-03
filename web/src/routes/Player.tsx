@@ -99,10 +99,6 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
           ))}
         </dl>
         <div className="row player-actions">
-          <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
-            <Icon name="compare" size={18} />
-            與相似球員比較
-          </a>
           {player.type === "batter" ? (
             <a className="btn btn-primary" href={routeToHash({ name: "lineup", team: player.team, ids: [player.player_id] })}>
               <Icon name="diamond" size={18} />
@@ -114,6 +110,10 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
               在打線實驗室模擬
             </a>
           )}
+          <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
+            <Icon name="compare" size={18} />
+            與相似球員比較
+          </a>
           <ShareLink path={`player/${player.type}/${player.player_id}`} />
         </div>
       </header>
