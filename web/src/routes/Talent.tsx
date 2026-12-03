@@ -9,6 +9,8 @@ import type { LeagueData, PlayerSummary, PlayerType } from "../lib/types";
 import "./Talent.css";
 import { Icon } from "../components/Icon";
 
+export const QUALIFICATION_LABEL: Record<PlayerType, string> = { batter: "50 打席", pitcher: "15 局" };
+
 export interface TalentMetric {
   key: string;
   label: string;
@@ -134,7 +136,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
         </div>
         <label className="check">
           <input type="checkbox" checked={onlyQualified} onChange={(e) => update({ all: e.target.checked ? undefined : true })} />
-          只看達比較門檻的球員（{type === "batter" ? "50 打席" : "15 局"}）
+          只看達比較門檻的球員（{QUALIFICATION_LABEL[type]}）
         </label>
         <div className="talent-filter-results">
           <p className="muted small" role="status">符合篩選條件的球員共 {ranked.length.toLocaleString("zh-TW")} 人</p>

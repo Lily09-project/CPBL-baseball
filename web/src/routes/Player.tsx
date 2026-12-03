@@ -7,7 +7,7 @@ import { playerDetailsFile } from "../lib/data";
 import { formatDate, formatInnings, formatMetric, formatSigned } from "../lib/format";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, PlayerDetail, PlayerType } from "../lib/types";
-import { TALENT_METRICS } from "./Talent";
+import { QUALIFICATION_LABEL, TALENT_METRICS } from "./Talent";
 import "./Player.css";
 import { Icon } from "../components/Icon";
 import { ShareLink } from "../components/ShareLink";
@@ -40,6 +40,19 @@ const PITCHER_STATS: [string, string, "int" | "num2" | "ip"][] = [
   ["whip", "WHIP", "num2"],
 ];
 
+const PROFILE_METRICS = {
+  batter: [
+    { key: "obp", label: "上壘率", format: "rate3" },
+    { key: "slg", label: "長打率", format: "rate3" },
+    { key: "ops", label: "OPS", format: "rate3" },
+  ],
+  pitcher: [
+    { key: "era", label: "ERA", format: "num2" },
+    { key: "fip", label: "FIP", format: "num2" },
+    { key: "whip", label: "WHIP", format: "num2" },
+  ],
+} as const;
+
 function formatStat(value: number | null | undefined, kind: "int" | "rate3" | "num2" | "ip") {
   if (value === null || value === undefined) return "—";
   if (kind === "int") return String(Math.round(value));
@@ -70,12 +83,21 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
           <div className="row profile-meta">
             <span className="profile-sample">{player.trials.toLocaleString("zh-TW")} {unit}</span>
             <span className={player.qualified ? "badge badge-teal" : "badge"}>{player.qualified ? "達比較門檻" : "小樣本"}</span>
+            <span className="muted small">門檻 {QUALIFICATION_LABEL[player.type]}</span>
           </div>
           <p className="profile-snapshot muted small">
             {snapshotDate && <>資料快照 <time dateTime={snapshotDate}>{snapshotDate}</time> · </>}
             快照軌跡 · {TREND_LABEL[trajectory.trend]}
           </p>
         </div>
+        <dl className="profile-key-stats" aria-label="快照主要成績">
+          {PROFILE_METRICS[player.type].map(({ key, label, format }) => (
+            <div key={key}>
+              <dt>{label}</dt>
+              <dd>{formatStat(player.stats[key], format)}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="row player-actions">
           <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
             <Icon name="compare" size={18} />
@@ -95,73 +117,6 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
           <ShareLink path={`player/${player.type}/${player.player_id}`} />
         </div>
       </header>
-
-      <section className="card stat-line">
-        <h2>成績與衍生指標</h2>
-        <ScrollRegion label="成績與衍生指標">
-          <table data-testid="raw-stats">
-            <thead>
-              <tr>
-                {stats.map(([key, label]) => (
-                  <th key={key} scope="col" className="num">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                {stats.map(([key, , kind]) => (
-                  <td key={key} className="num">
-                    {formatStat(player.stats[key], kind)}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </ScrollRegion>
-      </section>
-
-      <section className="grid grid-2">
-        <div className="card notes" data-testid="scouting-notes">
-          <h2>球探摘要</h2>
-          <p className="muted small">由規則自動產生，每一句都標示它依據的數據；沒有使用任何外部語言模型。</p>
-          <ul>
-            {player.notes.map((note, i) => (
-              <li key={i}>
-                <span>{note.text}</span>
-                <span className="evidence">
-                  {note.evidence.map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className="chip"
-                      aria-pressed={focused === key}
-                      onMouseEnter={() => setFocused(key)}
-                      onMouseLeave={() => setFocused(null)}
-                      onFocus={() => setFocused(key)}
-                      onBlur={() => setFocused(null)}
-                    >
-                      依據：{labels[key] ?? (key === "similar" ? "相似球員" : key === "trials" ? "樣本數" : key.toUpperCase())}
-                    </button>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="card">
-          <h2>聯盟百分位</h2>
-          <p className="muted small">與達比較門檻的同類型球員相比（PR 50 = 聯盟中位數）。</p>
-          <div className="pbars">
-            {definitions.map((d) => (
-              <div key={d.key} className={focused === d.key ? "pbar-focus" : undefined} data-metric={d.key}>
-                <PercentileBar label={`${d.label}：${formatMetric(player.metrics[d.key], d.fmt)}`} value={player.percentiles[d.key] ?? null} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="grid grid-2">
         <div className="card">
@@ -241,6 +196,73 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
               期間變化 {formatSigned(trajectory.change, trajectory.metric === "ops" ? 3 : 2)}；變化需超過 {trajectory.metric === "ops" ? "0.030" : "0.50"} 才判讀為上升或下滑。
             </p>
           )}
+        </div>
+      </section>
+
+      <section className="card stat-line">
+        <h2>成績與衍生指標</h2>
+        <ScrollRegion label="成績與衍生指標">
+          <table data-testid="raw-stats">
+            <thead>
+              <tr>
+                {stats.map(([key, label]) => (
+                  <th key={key} scope="col" className="num">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {stats.map(([key, , kind]) => (
+                  <td key={key} className="num">
+                    {formatStat(player.stats[key], kind)}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </ScrollRegion>
+      </section>
+
+      <section className="grid grid-2">
+        <div className="card notes" data-testid="scouting-notes">
+          <h2>球探摘要</h2>
+          <p className="muted small">由規則自動產生，每一句都標示它依據的數據；沒有使用任何外部語言模型。</p>
+          <ul>
+            {player.notes.map((note, i) => (
+              <li key={i}>
+                <span>{note.text}</span>
+                <span className="evidence">
+                  {note.evidence.map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className="chip"
+                      aria-pressed={focused === key}
+                      onMouseEnter={() => setFocused(key)}
+                      onMouseLeave={() => setFocused(null)}
+                      onFocus={() => setFocused(key)}
+                      onBlur={() => setFocused(null)}
+                    >
+                      依據：{labels[key] ?? (key === "similar" ? "相似球員" : key === "trials" ? "樣本數" : key.toUpperCase())}
+                    </button>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="card">
+          <h2>聯盟百分位</h2>
+          <p className="muted small">與達比較門檻的同類型球員相比（PR 50 = 聯盟中位數）。</p>
+          <div className="pbars">
+            {definitions.map((d) => (
+              <div key={d.key} className={focused === d.key ? "pbar-focus" : undefined} data-metric={d.key}>
+                <PercentileBar label={`${d.label}：${formatMetric(player.metrics[d.key], d.fmt)}`} value={player.percentiles[d.key] ?? null} />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

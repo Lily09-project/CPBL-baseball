@@ -1,66 +1,8 @@
 /* ---- Front page ("聯盟脈動") laid out like a sports daily ----
-   banner → lead story + standings box → numbers strip → secondary stories → graphic */
+   lead story + standings → analysis entry points → numbers → secondary stories → graphic */
 
 .front {
   padding-top: var(--space-4);
-}
-
-/* Banner: the issue's theme headline with the deck and calls to action. */
-.banner {
-  display: grid;
-  gap: var(--space-4) var(--space-7);
-  padding: var(--space-6);
-  border-top: 3px solid var(--kicker);
-  border-bottom: 1px solid var(--rule);
-  background:
-    linear-gradient(105deg, var(--paper) 32%, transparent 100%),
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--kicker) 5%, var(--paper)) 0 28px,
-      color-mix(in srgb, var(--kicker) 9%, var(--paper)) 28px 56px
-    );
-}
-
-.banner .eyebrow {
-  margin: 0 0 var(--space-2);
-  color: var(--ink);
-}
-
-.banner h1 {
-  margin: 0;
-  font-size: var(--display-hero);
-  line-height: var(--leading-hero);
-  letter-spacing: -0.01em;
-}
-
-/* Break the headline between phrases, never in the middle of a word. */
-.phrase {
-  display: inline-block;
-}
-
-.banner-deck .lede {
-  margin-bottom: var(--space-4);
-}
-
-@media (min-width: 980px) {
-  .banner {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: end;
-  }
-
-  .banner-deck {
-    position: relative;
-  }
-
-  .banner-deck::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--space-7) / -2);
-    width: 1px;
-    background: var(--rule-hair);
-  }
 }
 
 /* Reserve the first screen while data loads. */
@@ -77,7 +19,22 @@
 .front-top {
   display: grid;
   gap: var(--space-6) var(--space-7);
-  padding-top: var(--space-5);
+  padding-block: var(--space-5);
+  border-block: 3px solid var(--rule);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--kicker) 7%, transparent), transparent 24rem);
+}
+
+.front-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.front-actions p {
+  margin: 0;
 }
 
 @media (min-width: 1100px) {
@@ -129,8 +86,9 @@
 
 .lead-headline {
   margin: 0;
-  font-size: var(--display-lg);
+  font-size: clamp(2.2rem, 1.15rem + 3.4vw, 4.5rem);
   line-height: var(--leading-display);
+  text-wrap: balance;
 }
 
 .lead-figure {
@@ -253,7 +211,7 @@
 /* ---- Numbers strip ---- */
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: var(--space-6);
   border-block: 3px solid var(--rule);
   background: var(--box-fill);
@@ -428,24 +386,6 @@
     padding-top: var(--space-3);
   }
 
-  .banner {
-    padding: var(--space-4);
-  }
-
-  .banner h1 {
-    font-size: clamp(2.3rem, 11vw, 3rem);
-  }
-
-  .banner-deck .lede {
-    font-size: 1rem;
-  }
-
-  .banner-deck .row .btn {
-    flex: 1 1 auto;
-    padding-inline: var(--space-4);
-  }
-
-
   .front-top {
     padding-top: var(--space-4);
   }
@@ -462,9 +402,9 @@
     padding-right: 0;
   }
 
-  /* 2 × 2 numbers grid */
+  /* The lead makes this a strip of three supporting figures. */
   .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     border-width: 3px;
   }
 
@@ -474,12 +414,8 @@
     border-left: 0;
   }
 
-  .kpi:nth-child(2n) {
+  .kpi + .kpi {
     border-left: 1px solid var(--rule-hair);
-  }
-
-  .kpi:nth-child(n + 3) {
-    border-top: 1px solid var(--rule-hair);
   }
 
   .kpi .stat-value {
@@ -504,18 +440,19 @@
   }
 }
 
-/* ---- Tablet edition: four items never leave one orphaned on its own row ---- */
-@media (min-width: 641px) and (max-width: 959px) {
+/* Stack the supporting figures on phones to allow team names to wrap. */
+@media (max-width: 480px) {
   .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
-  .kpi:nth-child(2n + 1) {
+  .kpi + .kpi {
     border-left: 0;
+    border-top: 1px solid var(--rule-hair);
   }
 
-  .kpi:nth-child(n + 3) {
-    border-top: 1px solid var(--rule-hair);
+  .kpi {
+    overflow-wrap: anywhere;
   }
 }
 
