@@ -205,7 +205,14 @@ test(`late search results are discarded after changing ${change}`, async ({ page
   else {
     await page.evaluate(() => { window.location.hash = "/lineup?seed=2027"; });
     await expect(page).toHaveURL(/seed=2027/);
-    if (change === "back") await page.goBack();
+    // Wait until the page itself shows the new seed. The URL changes first; if we go back
+    // before the app has rendered seed 2027, the app never sees a change and rightly keeps
+    // the search, which made this test fail now and then on a busy machine.
+    await expect(page.getByText("亂數種子 2027")).toBeVisible();
+    if (change === "back") {
+      await page.goBack();
+      await expect(page.getByText("亂數種子 2027")).toHaveCount(0);
+    }
   }
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   await page.clock.fastForward(1000);
