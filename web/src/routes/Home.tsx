@@ -67,7 +67,7 @@ function LeadStory({ headline, provenance }: { headline: ReturnType<typeof leagu
         <>
           <h1 id="lead-title" className="lead-headline">
             <span className="phrase">{headline.leader.team}</span>{" "}
-            <span className="phrase">
+            <span className="phrase lead-probability">
               <span className="lead-figure">{formatPercent(headline.leader.simulation.first_place_probability)}</span> 機率
             </span>
             <span className="phrase">拿下半季第一</span>
@@ -148,7 +148,7 @@ function FrontActions() {
 }
 
 /** Standings in a classic newspaper box: tight rows, figures right-aligned. */
-function StandingsBox({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
+function StandingsBox({ league, provenance, focusTeam }: { league: LeagueData; provenance: Provenance; focusTeam?: string }) {
   return (
     <section className="box standings-box" aria-labelledby="standings-title">
       <h2 id="standings-title" className="box-title">
@@ -170,7 +170,7 @@ function StandingsBox({ league, provenance }: { league: LeagueData; provenance: 
           </thead>
           <tbody>
             {league.teams.map((t) => (
-              <tr key={t.team}>
+              <tr key={t.team} className={t.team === focusTeam ? "box-score-featured" : undefined}>
                 <th scope="row">{t.team}</th>
                 <td className="num">
                   {t.wins}-{t.losses}
@@ -186,7 +186,7 @@ function StandingsBox({ league, provenance }: { league: LeagueData; provenance: 
         </table>
       </ScrollRegion>
       <p className="box-note">
-        畢氏期望勝率只看得失分，比勝敗紀錄更能反映球隊真實強度；「實際−期望」是實際勝場減去期望勝場，正值代表比得失分應有的戰績多贏（運氣好）。
+        畢氏勝率由得失分推估。「實際−期望」為實際勝場與推估值的差。
       </p>
     </section>
   );
@@ -200,7 +200,7 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
     <>
       <div className="front-top">
         <LeadStory headline={headline} provenance={provenance} />
-        <StandingsBox league={league} provenance={provenance} />
+        <StandingsBox league={league} provenance={provenance} focusTeam={headline?.leader.team} />
       </div>
       <FrontActions />
 
