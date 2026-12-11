@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, Histogram } from "../components/charts";
 import { downloadText, toCsv } from "../lib/csv";
-import { summarizePairedRuns } from "../lib/pairedLineup";
+import { summarizePairedRuns, type OrderValidation } from "../lib/pairedLineup";
+import { ScrollRegion } from "../components/ScrollRegion";
 import { Gate } from "../components/States";
 import { formatDate, formatPercent, formatSigned } from "../lib/format";
 import {
@@ -54,7 +55,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
   const seed = params.seed ?? DEFAULT_SEED;
   const games = params.games ?? GAME_OPTIONS[1]!;
   const [result, setResult] = useState<SimResult | null>(null);
-  const [search, setSearch] = useState<(OrderSearchResult & { inputKey: string; ids: string[] }) | null>(null);
+  const [search, setSearch] = useState<(OrderSearchResult & { inputKey: string; ids: string[]; validation?: OrderValidation }) | null>(null);
   const { run, cancel, job, progress, error } = useSimWorker();
 
   const byId = useMemo(() => new Map(players.map((p) => [`${p.type}:${p.player_id}`, p])), [players]);
@@ -156,6 +157,18 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
     } catch { /* The worker owns error feedback; cancelled work has no result. */ }
   };
 
+  const revalidate = async () => {
+    if (!search || search.inputKey !== inputKey || job) return;
+    const version = ++generation.current;
+    const original = lineupCdfs(sim, search.ids, pitcher);
+    try {
+      const validation = await run<"validate">({ kind: "validate", original, candidate: search.order.map(i => original[i]!), games: SEARCH_GAMES, seed });
+      if (version === generation.current && currentKey.current === inputKey) {
+        setSearch({ ...search, validation });
+      }
+    } catch { /* Worker errors are displayed with the simulation controls. */ }
+  };
+
   const copyCompareUrl = async () => {
     const url = new URL(routeToHash(params), window.location.href).href;
     try {
@@ -177,6 +190,12 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
     return Number.isInteger(v) ? String(v) : v.toFixed(1);
   };
 
+  function jumpToPanel(id: string) {
+    const panel = document.getElementById(id);
+    panel?.scrollIntoView({ block: "start" });
+    panel?.focus({ preventScroll: true });
+  }
+
   return (
     <div className="stack">
       <section className="lineup-layout">
@@ -190,13 +209,10 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
           <p className="muted small lineup-hint">
             {params.ids?.length ? "" : `預設 9 棒是${team}打席數最多的 9 位打者。`}可以直接執行模擬，或換人、調棒次後再比較。
           </p>
-          <button type="button" className="btn jump-run" onClick={() => {
-            const panel = document.getElementById("run-panel");
-            panel?.scrollIntoView({ block: "start" });
-            panel?.focus({ preventScroll: true });
-          }}>
-            跳到執行模擬
-          </button>
+          <div className="lineup-jumps">
+            <button type="button" className="btn" onClick={() => jumpToPanel("run-panel")}>跳到執行模擬</button>
+            <button type="button" className="btn" onClick={() => jumpToPanel("scenario-panel")}>跳到方案 A／B</button>
+          </div>
           <div className="lineup-controls">
             <div className="field">
               <label htmlFor="team-fill">以球隊預設打線填入</label>
@@ -302,7 +318,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
             )}
           </div>
           {job && (
-            <div className="progress" role="progressbar" aria-label={job.kind === "simulate" ? "模擬進度" : "棒次搜尋進度"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+            <div className="progress" role="progressbar" aria-label={job.kind === "simulate" ? "模擬進度" : job.kind === "validate" ? "棒次複驗進度" : "棒次搜尋進度"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
               <span style={{ width: `${progress * 100}%` }} />
             </div>
           )}
@@ -363,7 +379,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                   <Histogram counts={integerHistogram(result.runs, HIST_CAP)} labels={Array.from({ length: HIST_CAP + 1 }, (_, i) => (i === HIST_CAP ? `${i}+` : String(i)))} highlightFrom={5} />
                 </ChartFrame>
                 <p className="muted small chart-guide">
-                  怎麼讀：橫軸是單場得分，長條高度是場數；黑色長條是得 5 分以上的比賽。中位數 {runsAt(result.runs, 0.5)} 分，80% 的比賽介於 {runsAt(result.runs, 0.1)} 到 {runsAt(result.runs, 0.9)} 分。
+                  中位數 {runsAt(result.runs, 0.5)} 分 · 中間 80%：{runsAt(result.runs, 0.1)}–{runsAt(result.runs, 0.9)} 分
                 </p>
               </div>
             )}
@@ -378,13 +394,13 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                       <h3>{verdict === "none" ? "沒有找到明顯更好的棒次" : verdict === "clear" ? "建議棒次" : "可能更好的棒次（尚不確定）"}</h3>
                       {changed ? (
                         <p>
-                          以另一組 {SEARCH_GAMES.toLocaleString()} 場未參與搜尋的亂數序列配對評估：原棒次平均每場 {search.baselineMean.toFixed(2)} 分、調整後 {search.bestMean.toFixed(2)} 分，配對差值 <strong>{formatSigned(search.delta, 2)}</strong> 分（95% 區間 {formatSigned(search.deltaLow, 2)} 到 {formatSigned(search.deltaHigh, 2)}）。
+                          獨立配對評估 {SEARCH_GAMES.toLocaleString()} 場：每場 {search.baselineMean.toFixed(2)} → {search.bestMean.toFixed(2)} 分。差值 <strong>{formatSigned(search.delta, 2)}</strong> 分（95% 區間 {formatSigned(search.deltaLow, 2)} 到 {formatSigned(search.deltaHigh, 2)}）。
                           {search.deltaLow <= 0 && search.deltaHigh >= 0 && " 區間包含 0，差異可能只是模擬雜訊。"}
                           {search.deltaHigh < 0 && " 獨立評估顯示調整後得分較低，不建議依此結果調整。"}
                           {verdict === "none" && search.deltaHigh >= 0 && " 獨立評估沒有看到得分提高，維持原棒次即可。"}
                         </p>
                       ) : (
-                        <p>目前的棒次已是局部最佳：任何兩棒對調都沒有讓平均得分提高。</p>
+                        <p>在本次搜尋樣本中，沒有找到能提高平均得分的兩棒對調。</p>
                       )}
                       {verdict !== "none" && (
                         <>
@@ -404,18 +420,40 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                     </>
                   );
                 })()}
-                <p className="muted small">共評估 {search.evaluations} 種棒次，每種搜尋 {SEARCH_GAMES.toLocaleString()} 場；這裡的平均得分來自獨立評估，因此和上方「模擬」按鈕的結果不會完全相同。</p>
+                <p className="muted small">共模擬 {search.evaluations} 組不同的棒次機率排列，每組搜尋 {SEARCH_GAMES.toLocaleString()} 場。上方配對差值使用另一組獨立樣本計算。</p>
+                {search.order.some((index, slot) => index !== slot) && (
+                  <button type="button" className="btn" disabled={job !== null} onClick={revalidate}>
+                    {job?.kind === "validate" ? "正在複驗…" : "用三組新亂數序列複驗"}
+                  </button>
+                )}
+                {search.validation && (
+                  <div data-testid="order-validation">
+                    <p role="status">
+                      三組各 {search.validation.games.toLocaleString("zh-TW")} 場。合併每場得分差 {formatSigned(search.validation.combined.delta, 3)}，
+                      95% 區間 {formatSigned(search.validation.combined.low, 3)} 到 {formatSigned(search.validation.combined.high, 3)}。
+                      {search.validation.batches.filter(batch => batch.delta > 0).length} 組得分差為正。
+                    </p>
+                    <ScrollRegion label="棒次複驗結果">
+                      <table>
+                        <thead><tr><th scope="col">批次</th><th scope="col">每場得分差</th><th scope="col">95% 區間</th></tr></thead>
+                        <tbody>{search.validation.batches.map((batch, i) => (
+                          <tr key={i}><th scope="row">第 {i + 1} 組</th><td className="num">{formatSigned(batch.delta, 3)}</td><td className="num">{formatSigned(batch.low, 3)} 到 {formatSigned(batch.high, 3)}</td></tr>
+                        ))}</tbody>
+                      </table>
+                    </ScrollRegion>
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       </section>
 
-      <section className="card" aria-labelledby="lineup-scenarios">
+      <section className="card" id="scenario-panel" tabIndex={-1} aria-labelledby="lineup-scenarios">
         <h2 id="lineup-scenarios">打線方案 A／B</h2>
         <LineupPresets snapshot={snapshot} current={{ ids, pitcher }} isValid={valid}
           onLoad={(preset) => update({ ids: preset.ids, pitcher: preset.pitcher })} />
-        <p className="muted">把上方打線存成方案，再用相同場數與種子比較。網址會保留兩組設定與快照。</p>
+          <p className="muted small">儲存兩組打線，使用相同場數與種子比較。</p>
         <p className="muted small" data-testid="lineup-comparison-settings">
           資料快照 {formatDate(provenance.generated_at)} · 每組 {games.toLocaleString("zh-TW")} 場 · 種子 {seed}
         </p>
@@ -431,11 +469,23 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
             <button className="btn" type="button" disabled={!a} onClick={() => savePair({ b: a })}>複製 A 到 B</button>
             <button className="btn" type="button" disabled={!a || !b} onClick={() => savePair({ a: b, b: a })}>交換 A／B</button>
           </div>
-          {([a, b] as const).map((value, index) => value && <details key={index}>
-            <summary>{index === 0 ? "方案 A" : "方案 B"} · {value.pitcher ? name("pitcher", value.pitcher) : "聯盟平均投手"}</summary>
-            <ol>{value.ids.map((id, slot) => <li key={slot}>{name("batter", id)}</li>)}</ol>
-            <button className="btn" type="button" disabled={!valid(value)} onClick={() => update({ ids: value.ids, pitcher: value.pitcher })}>載入到編輯區</button>
-          </details>)}
+          <div className="ab-scenarios">
+            {([["A", a], ["B", b]] as const).map(([label, value]) => (
+              <div className="ab-scenario" key={label}>
+                <h3>方案 {label}</h3>
+                {value ? (
+                  <>
+                    <p className="muted small">對手投手 · {pitcherName(value.pitcher)}</p>
+                    <details>
+                      <summary>查看棒次</summary>
+                      <ol>{value.ids.map((id, slot) => <li key={slot}>{name("batter", id)}</li>)}</ol>
+                      <button className="btn" type="button" disabled={!valid(value)} onClick={() => update({ ids: value.ids, pitcher: value.pitcher })}>載入到編輯區</button>
+                    </details>
+                  </>
+                ) : <p className="muted small">尚未儲存</p>}
+              </div>
+            ))}
+          </div>
           {((a && !valid(a)) || (b && !valid(b))) && <p role="status">方案含有無法使用的球員，請重新儲存。</p>}
           {canCompare && a && b && <div className="notice" data-testid="lineup-differences">
             <strong>方案差異</strong>
@@ -513,7 +563,7 @@ export default function Lineup() {
         <span className="eyebrow"><Icon name="diamond" size={16} />實驗 02・Monte Carlo</span>
         <h1>打線實驗室</h1>
         <p className="lede">
-          排出你的 9 棒、指定對手投手，瀏覽器會在背景執行緒用壘包－出局數馬可夫鏈模擬整場比賽，告訴你這套打線平均能得幾分，以及換棒次值不值得。
+          排出 9 棒、選擇對手投手，模擬每場得分，或用相同條件比較兩套打線。
         </p>
       </header>
 

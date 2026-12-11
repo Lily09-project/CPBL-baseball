@@ -19,7 +19,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "01",
       section: "真實實力",
       title: "真實實力估計",
-      body: "用 Empirical Bayes 把小樣本的運氣成分收縮回聯盟平均，附 80% 可信區間，揪出被數字騙到的「小樣本陷阱」。",
+      body: "看球員的實力估計與 80% 可信區間。",
       tag: "統計推論",
       icon: "scout",
     },
@@ -28,7 +28,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "02",
       section: "打線實驗室",
       title: "打線實驗室",
-      body: "挑 9 名打者對上任一投手，在瀏覽器裡用壘包－出局數馬可夫鏈模擬上千場比賽，並自動搜尋更好的棒次。",
+      body: "排 9 棒、選投手，比較打線得分。",
       tag: "Monte Carlo",
       icon: "diamond",
     },
@@ -37,7 +37,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "03",
       section: "季末模擬",
       title: "季末戰績模擬",
-      body: `從快照當時的戰績出發，以畢氏期望勝率與 log5 對戰機率模擬剩餘賽程 ${league.simulations.toLocaleString()} 次，量化每隊的最終勝場區間與拿下半季第一的機率。`,
+      body: `模擬剩餘賽程 ${league.simulations.toLocaleString()} 次，查看勝場區間與第一名機率。`,
       tag: "情境模擬",
       icon: "trophy",
     },
@@ -46,7 +46,7 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
       step: "04",
       section: "資料可信度",
       title: "可驗證的資料",
-      body: `每個資料檔都以 SHA-256 在瀏覽器端驗證，${provenance.snapshots.length} 份官方快照的時間軸與品質檢查全部公開。`,
+      body: `查看 ${provenance.snapshots.length} 份快照的來源與品質檢查。`,
       tag: "資料工程",
       icon: "shield",
     },
@@ -54,28 +54,26 @@ function stories(league: LeagueData, provenance: Provenance): { href: string; st
 }
 
 /** The lead story: one sentence a judge can repeat, computed from the snapshot. */
-function LeadStory({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
-  const headline = leagueHeadline(league);
+function LeadStory({ headline, provenance }: { headline: ReturnType<typeof leagueHeadline>; provenance: Provenance }) {
   const passed = provenance.snapshots.filter((s) => s.quality_status === "pass").length;
   const season = seasonSentence(seasonStatus(provenance.generated_at));
   return (
     <article className="lead" aria-labelledby="lead-title" data-testid="headline-insight">
       <p className="lead-kicker">
-        <span className="lead-kicker-tag">快照焦點</span>
-        以 {formatDate(provenance.generated_at)} 快照戰績推演
+        <span className="lead-kicker-tag">快照推演</span>
+        {formatDate(provenance.generated_at)} 戰績
       </p>
       {headline ? (
         <>
-          <h2 id="lead-title" className="lead-headline">
+          <h1 id="lead-title" className="lead-headline">
             <span className="phrase">{headline.leader.team}</span>{" "}
-            <span className="phrase">
+            <span className="phrase lead-probability">
               <span className="lead-figure">{formatPercent(headline.leader.simulation.first_place_probability)}</span> 機率
             </span>
             <span className="phrase">拿下半季第一</span>
-          </h2>
+          </h1>
           <p className="lead-deck">
-            {headline.leader.team}在快照當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場。以畢氏期望勝率作為各隊真實強度、把剩餘賽程模擬{" "}
-            {headline.simulations.toLocaleString()} 次，其中 <strong>{formatPercent(headline.leader.simulation.first_place_probability)}</strong> 的模擬由{headline.leader.team}拿下半季第一。
+            <strong>{headline.leader.simulation.current_wins} 勝</strong> · 剩 {headline.leader.simulation.games_remaining} 場 · 模擬 {headline.simulations.toLocaleString()} 次
           </p>
           <ul className="lead-facts">
             {headline.runnerUp && (
@@ -107,13 +105,13 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
           </ul>
         </>
       ) : (
-        <h2 id="lead-title" className="lead-headline">
+        <h1 id="lead-title" className="lead-headline">
           快照焦點
-        </h2>
+        </h1>
       )}
       <div className="lead-byline">
         <p className="lead-source">
-          資料：CPBL 官方公開頁面快照（擷取於 {formatDateTime(provenance.generated_at)} 台北時間，{passed}/{provenance.snapshots.length} 份快照通過品質檢查）。快照之後的比賽沒有納入。非 CPBL 官方服務。
+          CPBL 公開快照 · {formatDateTime(provenance.generated_at)} 台北時間 · {passed}/{provenance.snapshots.length} 份通過檢查。非官方服務。
           {season && (
             <>
               {" "}
@@ -132,8 +130,25 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
   );
 }
 
+function FrontActions() {
+  return (
+    <section className="front-actions" aria-label="分析工具">
+      <div className="row">
+        <a className="btn btn-primary" href={routeToHash({ name: "lineup" })}>
+          <Icon name="diamond" size={18} />
+          開始模擬打線
+        </a>
+        <a className="btn" href={routeToHash({ name: "talent", type: "batter" })}>
+          <Icon name="scout" size={18} />
+          查看真實實力排行
+        </a>
+      </div>
+    </section>
+  );
+}
+
 /** Standings in a classic newspaper box: tight rows, figures right-aligned. */
-function StandingsBox({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
+function StandingsBox({ league, provenance, focusTeam }: { league: LeagueData; provenance: Provenance; focusTeam?: string }) {
   return (
     <section className="box standings-box" aria-labelledby="standings-title">
       <h2 id="standings-title" className="box-title">
@@ -155,7 +170,7 @@ function StandingsBox({ league, provenance }: { league: LeagueData; provenance: 
           </thead>
           <tbody>
             {league.teams.map((t) => (
-              <tr key={t.team}>
+              <tr key={t.team} className={t.team === focusTeam ? "box-score-featured" : undefined}>
                 <th scope="row">{t.team}</th>
                 <td className="num">
                   {t.wins}-{t.losses}
@@ -171,7 +186,7 @@ function StandingsBox({ league, provenance }: { league: LeagueData; provenance: 
         </table>
       </ScrollRegion>
       <p className="box-note">
-        畢氏期望勝率只看得失分，比勝敗紀錄更能反映球隊真實強度；「實際−期望」是實際勝場減去期望勝場，正值代表比得失分應有的戰績多贏（運氣好）。
+        畢氏勝率由得失分推估。「實際−期望」為實際勝場與推估值的差。
       </p>
     </section>
   );
@@ -179,15 +194,15 @@ function StandingsBox({ league, provenance }: { league: LeagueData; provenance: 
 
 function FrontPage({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
   const headline = leagueHeadline(league);
-  const leader = headline?.leader;
   const luckiest = [...league.teams].sort((a, b) => b.luck_wins - a.luck_wins)[0];
   const unluckiest = [...league.teams].sort((a, b) => a.luck_wins - b.luck_wins)[0];
   return (
     <>
       <div className="front-top">
-        <LeadStory league={league} provenance={provenance} />
-        <StandingsBox league={league} provenance={provenance} />
+        <LeadStory headline={headline} provenance={provenance} />
+        <StandingsBox league={league} provenance={provenance} focusTeam={headline?.leader.team} />
       </div>
+      <FrontActions />
 
       <section aria-label="聯盟重點" className="kpis">
         <div className="kpi">
@@ -195,13 +210,6 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
           <span className="stat-value">{league.runs_per_game.toFixed(2)}</span>
           <span className="muted small">截至 {formatDate(provenance.generated_at)} 的半季戰績</span>
         </div>
-        {leader && (
-          <div className="kpi">
-            <span className="stat-label"><Icon name="trophy" size={15} />半季第一機率最高</span>
-            <span className="stat-value">{formatPercent(leader.simulation.first_place_probability)}</span>
-            <span className="muted small">{leader.team}</span>
-          </div>
-        )}
         {luckiest && (
           <div className="kpi">
             <span className="stat-label"><Icon name="up" size={15} />運氣最好（比期望多贏）</span>
@@ -291,37 +299,13 @@ export default function Home() {
   const failed = league.status === "error" ? league : provenance.status === "error" ? provenance : null;
   return (
     <div className="page front">
-      {/* The banner is static, so the largest headline paints before any data arrives. */}
-      <section className="banner" aria-labelledby="home-title">
-        <div className="banner-head">
-          <p className="eyebrow">中職公開數據・非官方分析實驗室</p>
-          <h1 id="home-title">
-            <span className="phrase">看穿數字背後</span>
-            <span className="phrase">的真實實力</span>
-          </h1>
-        </div>
-        <div className="banner-deck">
-          <p className="lede">用中職公開數據回答三個問題：誰的好成績只是運氣？棒次怎麼排最會得分？從快照當時的戰績推演，誰最可能拿下半季第一？</p>
-          <div className="row">
-            <a className="btn btn-primary" href={routeToHash({ name: "lineup" })}>
-              <Icon name="diamond" size={18} />
-              開始模擬打線
-            </a>
-            <a className="btn" href={routeToHash({ name: "talent", type: "batter" })}>
-              <Icon name="scout" size={18} />
-              查看真實實力排行
-            </a>
-          </div>
-        </div>
-      </section>
-      {failed && failed.status === "error" ? (
-        <ErrorState error={failed.error} />
-      ) : league.status === "ready" && provenance.status === "ready" ? (
+      {league.status === "ready" && provenance.status === "ready" ? (
         <FrontPage league={league.data} provenance={provenance.data} />
       ) : (
-        // Hold the lead story's space so nothing in the first screen moves when the data lands.
         <div className="front-pending">
-          <Loading />
+          <h1>中職數據實驗室</h1>
+          {failed && failed.status === "error" ? <ErrorState error={failed.error} /> : <Loading />}
+          <FrontActions />
         </div>
       )}
     </div>

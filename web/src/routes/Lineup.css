@@ -108,7 +108,7 @@
 }
 
 /* Only useful once the run panel stacks below the nine slots. */
-.jump-run {
+.lineup-jumps {
   display: none;
 }
 
@@ -247,11 +247,16 @@
     position: static;
   }
 
-  /* Phone/tablet: a shortcut past the nine slots straight to the results. */
-  .jump-run {
+  .lineup-jumps {
     display: flex;
-    width: 100%;
+    flex-wrap: wrap;
+    gap: var(--space-2);
     margin: 0 0 var(--space-4);
+  }
+
+  .lineup-jumps .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
   }
 }
 
@@ -294,6 +299,36 @@
 
 .ab-actions {
   margin-block: var(--space-4);
+}
+
+.ab-scenarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: var(--space-2);
+  max-width: 42rem;
+}
+
+.ab-scenario {
+  min-width: 0;
+  padding: var(--space-3);
+  border-top: 2px solid var(--rule);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.ab-scenario h3,
+.ab-scenario p {
+  margin: 0 0 var(--space-1);
+}
+
+.ab-scenario summary {
+  display: list-item;
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+
+#run-panel,
+#scenario-panel {
+  scroll-margin-top: var(--space-4);
 }
 
 .copy-status:empty {
