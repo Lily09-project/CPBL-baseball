@@ -74,8 +74,8 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
             <span className="phrase">拿下半季第一</span>
           </h2>
           <p className="lead-deck">
-            {headline.leader.team}在快照當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場。以畢氏期望勝率作為各隊真實強度、把剩餘賽程模擬{" "}
-            {headline.simulations.toLocaleString()} 次，其中 <strong>{formatPercent(headline.leader.simulation.first_place_probability)}</strong> 的模擬由{headline.leader.team}拿下半季第一。
+            快照當時 <strong>{headline.leader.simulation.current_wins} 勝</strong>，剩 {headline.leader.simulation.games_remaining} 場。
+            以得失分估計各隊強度，模擬剩餘賽程 {headline.simulations.toLocaleString()} 次。
           </p>
           <ul className="lead-facts">
             {headline.runnerUp && (
@@ -133,7 +133,7 @@ function LeadStory({ league, provenance }: { league: LeagueData; provenance: Pro
 }
 
 /** Standings in a classic newspaper box: tight rows, figures right-aligned. */
-function StandingsBox({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
+function StandingsBox({ league, provenance, featuredTeam }: { league: LeagueData; provenance: Provenance; featuredTeam?: string }) {
   return (
     <section className="box standings-box" aria-labelledby="standings-title">
       <h2 id="standings-title" className="box-title">
@@ -155,8 +155,11 @@ function StandingsBox({ league, provenance }: { league: LeagueData; provenance: 
           </thead>
           <tbody>
             {league.teams.map((t) => (
-              <tr key={t.team}>
-                <th scope="row">{t.team}</th>
+              <tr key={t.team} className={t.team === featuredTeam ? "featured-team" : undefined}>
+                <th scope="row">
+                  {t.team}
+                  {t.team === featuredTeam && <span className="visually-hidden">（半季推演焦點）</span>}
+                </th>
                 <td className="num">
                   {t.wins}-{t.losses}
                   {t.ties ? `-${t.ties}` : ""}
@@ -186,7 +189,7 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
     <>
       <div className="front-top">
         <LeadStory league={league} provenance={provenance} />
-        <StandingsBox league={league} provenance={provenance} />
+        <StandingsBox league={league} provenance={provenance} featuredTeam={leader?.team} />
       </div>
 
       <section aria-label="聯盟重點" className="kpis">
@@ -301,7 +304,7 @@ export default function Home() {
           </h1>
         </div>
         <div className="banner-deck">
-          <p className="lede">用中職公開數據回答三個問題：誰的好成績只是運氣？棒次怎麼排最會得分？從快照當時的戰績推演，誰最可能拿下半季第一？</p>
+          <p className="lede">用戰績推演半季結果、比較球員實力，也能試排打線看得分差異。</p>
           <div className="row">
             <a className="btn btn-primary" href={routeToHash({ name: "lineup" })}>
               <Icon name="diamond" size={18} />

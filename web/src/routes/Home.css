@@ -200,6 +200,27 @@
 }
 
 /* ---- Box: standings with a heavy top rule, like an agate page ---- */
+.standings-box .box-score tr.featured-team > * {
+  background: color-mix(in srgb, var(--kicker) 8%, var(--paper));
+}
+
+.standings-box .box-score tr.featured-team > th {
+  box-shadow: inset 3px 0 var(--kicker);
+}
+
+.lead-facts li + li {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--rule-hair);
+}
+
+@media (max-width: 640px) {
+  .lead-facts li + li {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+
+
 .box {
   min-width: 0;
   border-top: 4px solid var(--rule);
