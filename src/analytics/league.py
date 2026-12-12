@@ -75,6 +75,8 @@ def simulate_segment(
     segment_games: int = DEFAULT_SEGMENT_GAMES,
     simulations: int = DEFAULT_SIMULATIONS,
     seed: int = DEFAULT_SEED,
+    *,
+    fixtures: Sequence[tuple[str, str]] | None = None,
 ) -> list[dict[str, float | int | str | list[int]]]:
     """Monte Carlo the rest of the season segment.
 
@@ -90,14 +92,20 @@ def simulate_segment(
     index = {team: i for i, team in enumerate(teams)}
     strength = np.array([pythagorean_win_pct(r.runs_scored, r.runs_allowed) for r in records])
     remaining = {r.team: max(segment_games - r.games, 0) for r in records}
-    schedule = build_remaining_schedule(remaining)
+    if simulations <= 0 or len(teams) != len(index):
+        raise ValueError("Expected positive simulation count and unique teams")
+    schedule = build_remaining_schedule(remaining) if fixtures is None else list(fixtures)
     # Games the pairing cannot match (unbalanced remaining counts, odd totals)
     # are played against a league-average opponent (log5 vs .500 is the team's
     # own strength), so every team plays exactly its remaining games.
     scheduled = dict.fromkeys(teams, 0)
     for home, away in schedule:
+        if home == away or home not in index or away not in index:
+            raise ValueError("Invalid fixture pairing")
         scheduled[home] += 1
         scheduled[away] += 1
+    if fixtures is not None and scheduled != remaining:
+        raise ValueError("Fixture counts must match remaining games for every team")
     unmatched = [(index[t], remaining[t] - scheduled[t]) for t in teams if remaining[t] > scheduled[t]]
     rng = np.random.default_rng(seed)
     wins = np.tile(np.array([r.wins for r in records], dtype=float), (simulations, 1))
@@ -130,6 +138,8 @@ def simulate_segment(
                 "team": record.team,
                 "games_played": record.games,
                 "games_remaining": remaining[record.team],
+                "average_opponent_games": remaining[record.team] - scheduled[record.team],
+                "first_place_mc_se": float(share[:, i].std() / np.sqrt(simulations)),
                 "current_wins": record.wins,
                 "strength": round(float(strength[i]), 4),
                 "projected_wins_mean": round(float(team_wins.mean()), 2),

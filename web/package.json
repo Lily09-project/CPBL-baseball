@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:verified": "cd .. && python -m src.export_web && cd web && npm run build && npm run size",
     "build": "tsc -b && vite build && node scripts/share-pages.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -b --pretty false",
