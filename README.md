@@ -88,6 +88,12 @@
 - **季末模擬**：以畢氏期望勝率（指數 1.83）作為各隊真實強度，log5 計算每場勝率，從快照戰績模擬剩餘賽程 10,000 次；每半季 60 場。
 - **可重現**：所有模擬都用固定種子的亂數產生器；A／B 比較使用相同的逐場種子（common random numbers），差異來自打線本身而非抽樣雜訊。
 
+## 如何核對結果
+
+- 比較頁可限縮到第一位球員的相同守位或投手角色。球員頁可列印報告。快照軌跡以當季、球員 ID 與打投身分對齊，轉隊不以姓名合併。
+- 評分的 K/BB、BB/K 若分母為零且分子為正，以合格群體中可定義的最高比率處理。無事件時採中性值。極小樣本另按打席或投球局數收縮。
+- `simulate_segment(records, fixtures=[("A", "B"), ...])` 可傳入完整剩餘對戰。場數不符、未知隊名或同隊對戰會被拒絕。預設展示使用推估賽程，模擬標準誤只反映有限抽樣，未驗證跨球季校準。
+
 ## 技術架構
 
 | 層 | 技術 |
@@ -184,6 +190,7 @@ npm run dev                                           # 開發伺服器
 | 根目錄 | `python -m src.release_gate` | 發布關卡（資料品質、分析驗證、發布健康度與清單一致性） |
 | 根目錄 | `python -m src.verify_public_release reports/metrics/public_release_manifest.json` | 驗證公開發布清單與檔案雜湊 |
 | 根目錄 | `python -m src.export_web` | 輸出網站資料與 manifest |
+| `web/` | `npm run build:verified` | 啟用 Python 環境後，一次匯出資料、建置分享頁並檢查容量 |
 | `web/` | `npm run dev` | 開發伺服器 |
 | `web/` | `npm run build` | 型別檢查、建置，並產生分享頁 |
 | `web/` | `npm run preview` | 預覽建置結果（port 4173） |

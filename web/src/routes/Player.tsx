@@ -91,6 +91,7 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
               在打線實驗室模擬
             </a>
           )}
+          <button className="btn" type="button" onClick={() => window.print()}>列印球探報告</button>
           <ShareLink path={`player/${player.type}/${player.player_id}`} />
         </div>
       </header>
@@ -151,6 +152,7 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
         </div>
         <div className="card">
           <h2>聯盟百分位</h2>
+          <p className="muted small">本季比較門檻為{player.type === "batter" ? " 50 打席" : " 15 局"}。{!player.qualified && "小樣本的極端成績較不穩定，請優先參考收縮估計與區間。"}</p>
           <p className="muted small">與達比較門檻的同類型球員相比（PR 50 = 聯盟中位數）。</p>
           <div className="pbars">
             {definitions.map((d) => (

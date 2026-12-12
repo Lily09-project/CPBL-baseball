@@ -65,6 +65,8 @@ export interface TeamSimulation {
   projected_wins_p50: number;
   projected_wins_p90: number;
   first_place_probability: number;
+  first_place_mc_se?: number;
+  average_opponent_games?: number;
   additional_wins_histogram: number[];
 }
 

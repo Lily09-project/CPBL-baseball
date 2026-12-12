@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { PercentileBar } from "../components/charts";
 import { EmptyState, Gate } from "../components/States";
@@ -15,8 +16,11 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
   const players = ids.map((id) => details[`${id}:${type}`]).filter((p): p is PlayerDetail => Boolean(p));
   const unknown = ids.length - players.length;
   const definitions = league.metric_definitions[type];
+  const [matching, setMatching] = useState(false);
+  const anchor = players[0];
   const candidates = Object.values(details)
     .filter((p) => p.type === type && p.qualified && !ids.includes(p.player_id))
+    .filter((p) => !matching || !anchor || p.position === anchor.position)
     .sort((a, b) => a.team.localeCompare(b.team, "zh-Hant") || b.trials - a.trials);
   const go = (next: string[], nextType: PlayerType = type) => navigate({ name: "compare", type: nextType, ids: next }, { replace: true });
   // File names carry the snapshot's Taipei calendar date, the date shown everywhere else.
@@ -42,6 +46,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
         </fieldset>
         <div className="field">
           <label htmlFor="add-player">加入球員</label>
+          {anchor?.position && <label className="small"><input type="checkbox" checked={matching} onChange={e => setMatching(e.target.checked)} /> 只看同守位或角色（{anchor.position}）</label>}
           <select id="add-player" className="input" value="" onChange={(e) => e.target.value && go(addToComparison(players.map((p) => p.player_id), e.target.value))} disabled={candidates.length === 0}>
             <option value="">{players.length >= MAX_COMPARE ? `已達 ${MAX_COMPARE} 人（加入會取代最早的）` : "選擇球員…"}</option>
             {candidates.map((p) => (

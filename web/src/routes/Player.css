@@ -149,3 +149,9 @@
 .player-actions .share-status:not(:empty) {
   max-width: 22rem;
 }
+
+@media print {
+  .player-actions, .crumbs, nav, button, [role="toolbar"] { display: none !important; }
+  .profile-head, .card, figure { break-inside: avoid; }
+  .card { box-shadow: none; }
+}
