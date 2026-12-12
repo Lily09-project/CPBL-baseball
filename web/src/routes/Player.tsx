@@ -14,6 +14,11 @@ import { ShareLink } from "../components/ShareLink";
 
 const TREND_LABEL = { improving: "上升", declining: "下滑", steady: "持平", insufficient: "資料不足" } as const;
 
+const PROFILE_METRICS = {
+  batter: ["obp_post", "iso", "bb_rate_post"],
+  pitcher: ["k_rate_post", "bb_rate_post", "fip_post"],
+} as const;
+
 const BATTER_STATS: [string, string, "int" | "rate3"][] = [
   ["pa", "打席", "int"],
   ["hits", "安打", "int"],
@@ -50,6 +55,8 @@ function formatStat(value: number | null | undefined, kind: "int" | "rate3" | "n
 function Profile({ player, league, details }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail> }) {
   const [focused, setFocused] = useState<string | null>(null);
   const definitions = league.metric_definitions[player.type];
+  const featuredMetrics = PROFILE_METRICS[player.type].flatMap((key) => definitions.filter((metric) => metric.key === key));
+  const comparisonMinimum = player.type === "batter" ? "50 打席" : "15 局";
   const labels = Object.fromEntries(definitions.map((d) => [d.key, d.label]));
   const unit = player.type === "batter" ? "打席" : "對戰打者";
   const stats = player.type === "batter" ? BATTER_STATS : PITCHER_STATS;
@@ -67,11 +74,12 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
             {[player.team, player.position, player.type === "batter" ? "打者" : "投手"].filter((part, i, all) => part && all.indexOf(part) === i).join("・")}
           </span>
           <h1>{player.name}</h1>
-          <div className="row">
+          <div className="row profile-facts">
             <span className={player.qualified ? "badge badge-teal" : "badge"}>{player.qualified ? "達比較門檻" : "小樣本"}</span>
             <span className="badge">
               {player.trials} {unit}
             </span>
+            <span className="muted small">比較門檻 {comparisonMinimum}</span>
             <span className="badge">軌跡：{TREND_LABEL[trajectory.trend]}</span>
           </div>
         </div>
@@ -96,31 +104,23 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
         </div>
       </header>
 
-      <section className="card stat-line">
-        <h2>成績與衍生指標</h2>
-        <ScrollRegion label="成績與衍生指標">
-          <table data-testid="raw-stats">
-            <thead>
-              <tr>
-                {stats.map(([key, label]) => (
-                  <th key={key} scope="col" className="num">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                {stats.map(([key, , kind]) => (
-                  <td key={key} className="num">
-                    {formatStat(player.stats[key], kind)}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </ScrollRegion>
-      </section>
+      {featuredMetrics.length > 0 && (
+        <section className="profile-metrics" aria-labelledby="profile-metrics-title">
+          <div className="profile-metrics-head">
+            <h2 id="profile-metrics-title">球探重點</h2>
+            <p className="muted small">PR 50 為合格球員中位數</p>
+          </div>
+          <div className="profile-metrics-grid">
+            {featuredMetrics.map((metric) => (
+              <div key={metric.key} className="profile-metric">
+                <span className="profile-metric-label">{metric.label}</span>
+                <strong className="profile-metric-value">{formatMetric(player.metrics[metric.key], metric.fmt)}</strong>
+                <PercentileBar label="PR" value={player.percentiles[metric.key] ?? null} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="grid grid-2">
         <div className="card notes" data-testid="scouting-notes">
@@ -152,7 +152,7 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
         </div>
         <div className="card">
           <h2>聯盟百分位</h2>
-          <p className="muted small">本季比較門檻為{player.type === "batter" ? " 50 打席" : " 15 局"}。{!player.qualified && "小樣本的極端成績較不穩定，請優先參考收縮估計與區間。"}</p>
+          {!player.qualified && <p className="muted small">小樣本的極端成績較不穩定，請優先參考收縮估計與區間。</p>}
           <p className="muted small">與達比較門檻的同類型球員相比（PR 50 = 聯盟中位數）。</p>
           <div className="pbars">
             {definitions.map((d) => (
@@ -243,6 +243,32 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
             </p>
           )}
         </div>
+      </section>
+
+      <section className="card stat-line">
+        <h2>成績與衍生指標</h2>
+        <ScrollRegion label="成績與衍生指標">
+          <table data-testid="raw-stats">
+            <thead>
+              <tr>
+                {stats.map(([key, label]) => (
+                  <th key={key} scope="col" className="num">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {stats.map(([key, , kind]) => (
+                  <td key={key} className="num">
+                    {formatStat(player.stats[key], kind)}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </ScrollRegion>
       </section>
 
       <section className="card" data-testid="similar-players">

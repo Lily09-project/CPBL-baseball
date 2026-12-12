@@ -137,11 +137,21 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* On phones the two actions share one width so they read as a pair. */
 @media (max-width: 640px) {
   .player-actions {
-    flex-direction: column;
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
     align-items: stretch;
+  }
+
+  .player-actions .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .player-actions .share-link:has(.share-status:not(:empty)) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -154,4 +164,54 @@
   .player-actions, .crumbs, nav, button, [role="toolbar"] { display: none !important; }
   .profile-head, .card, figure { break-inside: avoid; }
   .card { box-shadow: none; }
+}
+
+.profile-facts {
+  align-items: center;
+}
+
+.profile-metrics {
+  border-block: 2px solid var(--ink);
+}
+
+.profile-metrics-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  justify-content: space-between;
+  padding-block: var(--space-2);
+}
+
+.profile-metrics-head > * {
+  margin: 0;
+}
+
+.profile-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.75rem), 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.profile-metric {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  box-shadow: inset 1px 0 var(--line);
+}
+
+.profile-metric-label {
+  font-weight: 600;
+}
+
+.profile-metric-value {
+  font-family: var(--font-serif);
+  font-size: var(--step-3);
+  font-variant-numeric: tabular-nums;
+  color: var(--teal);
+}
+
+.profile-metric .pbar {
+  margin-top: var(--space-2);
 }
