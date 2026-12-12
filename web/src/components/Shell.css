@@ -525,47 +525,32 @@
     display: none;
   }
 
-  /* Boxed section index: three per row, every cell a 48px tap target. */
+  /* Keep the newspaper section index on one row above the lead story. */
   .site-nav {
     overflow-x: visible;
     border-top: 0;
+    border-bottom: 1px solid var(--rule-hair);
   }
 
   .site-nav ul,
   .site-header-front .site-nav ul {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .site-nav li + li {
-    border-left: 0;
-  }
-
-  .site-nav li {
-    border-bottom: 1px solid var(--rule-hair);
-  }
-
-  .site-nav li:not(:nth-child(3n + 1)) {
-    border-left: 1px solid var(--rule-hair);
-  }
-
-  .site-nav li:nth-last-child(-n + 2) {
-    border-bottom: 0;
-  }
-
-  /* Five sections: the last one spans the rest of the second row. */
-  .site-nav li:last-child:nth-child(3n + 2) {
-    grid-column: span 2;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   .site-nav a {
     display: flex;
     justify-content: center;
+    height: 100%;
     min-height: 48px;
-    padding: 4px 2px;
-    font-size: 0.9375rem;
+    padding: 4px;
+    font-size: 0.8125rem;
+    line-height: 1.25;
     white-space: normal;
+    overflow-wrap: anywhere;
     text-align: center;
+    text-wrap: balance;
   }
 
   .site-nav a[aria-current="page"] {
