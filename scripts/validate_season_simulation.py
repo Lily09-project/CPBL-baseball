@@ -1,4 +1,4 @@
-"""Backtest full-season first-place probabilities from local Rebas game files."""
+"""Backtest full- and half-season first-place probabilities from local Rebas games."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +14,8 @@ from src.analytics.league import TeamRecord, simulate_segment
 
 GAMES_PER_TEAM = 120
 CHECKPOINTS = (60, 120, 180, 240, 300)
+HALF_CHECKPOINTS = (30, 60, 90, 120, 150)
+GAME_NUMBERS_PER_HALF = 180
 
 
 @dataclass(frozen=True)
@@ -81,7 +83,7 @@ def leader_share(records: list[TeamRecord]) -> dict[str, float]:
     return {team: 1 / len(leaders) if team in leaders else 0.0 for team in win_pct}
 
 
-def backtest(games: list[Game], simulations: int) -> dict:
+def backtest(games: list[Game], simulations: int, *, games_per_team: int, checkpoints: tuple[int, ...]) -> dict:
     teams = sorted({game.home for game in games} | {game.away for game in games})
     observed = leader_share(records_at(teams, games))
     day_ends = []
@@ -90,7 +92,7 @@ def backtest(games: list[Game], simulations: int) -> dict:
         total += sum(1 for _ in day_games)
         day_ends.append(total)
     snapshots = []
-    for cut in sorted({next(end for end in day_ends if end >= checkpoint) for checkpoint in CHECKPOINTS}):
+    for cut in sorted({next(end for end in day_ends if end >= checkpoint) for checkpoint in checkpoints}):
         records = records_at(teams, games[:cut])
         opponents = [(game.home, game.away) for game in games[cut:]]
         forecasts = {
@@ -98,7 +100,7 @@ def backtest(games: list[Game], simulations: int) -> dict:
             "uniform": dict.fromkeys(teams, 1 / len(teams)),
         }
         for label, schedule in (("estimated_schedule", None), ("historical_opponents", opponents)):
-            simulation = simulate_segment(records, GAMES_PER_TEAM, simulations, fixtures=schedule)
+            simulation = simulate_segment(records, games_per_team, simulations, fixtures=schedule)
             forecasts[label] = {str(row["team"]): float(row["first_place_probability"]) for row in simulation}
         snapshots.append({
             "date": games[cut - 1].date.isoformat(),
@@ -118,18 +120,38 @@ def main() -> None:
     args = parser.parse_args()
     if args.simulations < 1:
         parser.error("--simulations must be positive")
-    seasons = [backtest(load_games(path), args.simulations) for path in args.directories]
-    if len({season["season"] for season in seasons}) != len(seasons):
+    complete = [load_games(path) for path in args.directories]
+    if len({games[0].date.year for games in complete}) != len(complete):
         parser.error("provide each season at most once")
-    averaged = {
-        method: mean(snapshot["brier"][method] for season in seasons for snapshot in season["snapshots"])
-        for method in seasons[0]["snapshots"][0]["brier"]
-    }
+    seasons = [
+        backtest(games, args.simulations, games_per_team=GAMES_PER_TEAM, checkpoints=CHECKPOINTS)
+        for games in complete
+    ]
+    halves = []
+    for games in complete:
+        if sorted(game.sequence for game in games) != list(range(1, 2 * GAME_NUMBERS_PER_HALF + 1)):
+            raise ValueError(f"Unexpected regular-season game numbers for {games[0].date.year}")
+        for half, start in enumerate((1, GAME_NUMBERS_PER_HALF + 1), start=1):
+            segment = [game for game in games if start <= game.sequence < start + GAME_NUMBERS_PER_HALF]
+            appearances = Counter(team for game in segment for team in (game.home, game.away))
+            if len(appearances) != 6 or set(appearances.values()) != {GAMES_PER_TEAM // 2}:
+                raise ValueError(f"Unexpected half-season game counts for {games[0].date.year} half {half}")
+            halves.append({"half": half, **backtest(
+                segment, args.simulations, games_per_team=GAMES_PER_TEAM // 2, checkpoints=HALF_CHECKPOINTS,
+            )})
+
+    def average(periods):
+        return {
+            method: mean(snapshot["brier"][method] for period in periods for snapshot in period["snapshots"])
+            for method in periods[0]["snapshots"][0]["brier"]
+        }
     print(json.dumps({
         "historical_opponents_use_final_schedule": True,
         "simulations_per_snapshot": args.simulations,
-        "mean_brier": averaged,
+        "mean_brier": average(seasons),
+        "half_season_mean_brier": average(halves),
         "seasons": seasons,
+        "half_seasons": halves,
     }, indent=2, allow_nan=False))
 
 
