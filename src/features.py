@@ -31,11 +31,10 @@ def _norm(series: pd.Series, higher_is_better: bool = True, weight: pd.Series | 
     move a qualified player's score nor reach 0 or 100 itself.
     """
     numeric = pd.to_numeric(series, errors="coerce")
+    numeric = numeric.where(np.isfinite(numeric))
     if numeric.empty:
         return pd.Series(dtype=float)
-    reference = numeric
-    if weight is not None and numeric[weight >= 1].notna().any():
-        reference = numeric[weight >= 1]
+    reference = numeric if weight is None else numeric[weight.ge(1)]
     min_v = reference.min()
     max_v = reference.max()
     if pd.isna(min_v) or pd.isna(max_v) or max_v == min_v:
@@ -58,12 +57,13 @@ def _ratio_for_scoring(df: pd.DataFrame, ratio: str, numerator: str, denominator
     counts, not the stored value, decide.
     """
     values = pd.to_numeric(df[ratio], errors="coerce")
+    values = values.where(np.isfinite(values))
     if numerator not in df.columns or denominator not in df.columns:
         return values
     zero_denominator = pd.to_numeric(df[denominator], errors="coerce").eq(0)
     unbounded = zero_denominator & pd.to_numeric(df[numerator], errors="coerce").gt(0)
     reference = ~zero_denominator
-    if weight is not None and weight.ge(1).any():
+    if weight is not None:
         reference &= weight.ge(1)
     best = values[reference].max()
     return values.mask(zero_denominator, float("nan")).mask(unbounded, best)

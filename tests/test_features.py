@@ -89,3 +89,11 @@ def test_unbounded_qualified_ratio_does_not_import_a_cameo_record():
         k_rate=.2, bb_rate=[.1,.1,0,.1], k_bb_ratio=[1,3,0,10],
         strikeouts=[10,30,20,10], walks=[10,10,0,1]))
     pd.testing.assert_frame_equal(score_pitchers(df.iloc[:3]), score_pitchers(df).iloc[:3])
+
+def test_unqualified_metrics_use_neutral_scores_without_a_valid_reference():
+    staff = _staff()
+    staff.loc[0, ["era", "whip"]] = [float("inf"), float("nan")]
+    staff.loc[1:, "innings_pitched"] = 3
+    assert score_pitchers(staff)["run_prevention_score"].eq(50).all()
+    staff["innings_pitched"] = 3
+    assert score_pitchers(staff)["player_value_score"].eq(50).all()
