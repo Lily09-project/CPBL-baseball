@@ -6,6 +6,7 @@
  * transparent: every rule below is covered by a unit test.
  */
 import { gameSeed, mulberry32, type Rng } from "./rng";
+import { mean } from "./stats";
 
 export const EVENTS = ["single", "double", "triple", "home_run", "walk", "strikeout", "out"] as const;
 export type GameEvent = (typeof EVENTS)[number];
@@ -193,27 +194,34 @@ export function optimiseOrder(
   maxRounds = 4,
   onProgress?: (round: number) => void,
 ): OrderSearchResult {
-  const evaluate = (order: readonly number[]) => simulateMany(order.map((i) => lineup[i] as readonly number[]), games, seed);
-  const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  // Equal outcome distributions are interchangeable in this model. Cache
+  // search scores only; held-out games are always evaluated separately.
+  const signatures = lineup.map((cdf) => cdf.join(","));
+  const scores = new Map<string, number>();
+  const evaluate = (order: readonly number[]) => {
+    const key = order.map((i) => signatures[i]).join(";");
+    const cached = scores.get(key);
+    if (cached !== undefined) return cached;
+    const score = mean(simulateMany(order.map((i) => lineup[i]!), games, seed));
+    scores.set(key, score);
+    return score;
+  };
   let order = lineup.map((_, i) => i);
-  const baseline = evaluate(order);
-  let best = baseline;
-  let evaluations = 1;
+  let best = evaluate(order);
   for (let round = 0; round < maxRounds; round += 1) {
-    let improved: { order: number[]; runs: number[] } | null = null;
+    let improved: { order: number[]; score: number } | null = null;
     for (let i = 0; i < order.length; i += 1) {
       for (let j = i + 1; j < order.length; j += 1) {
         const candidate = [...order];
         [candidate[i], candidate[j]] = [candidate[j] as number, candidate[i] as number];
-        const runs = evaluate(candidate);
-        evaluations += 1;
-        if (mean(runs) > mean(improved?.runs ?? best) + 1e-9) improved = { order: candidate, runs };
+        const score = evaluate(candidate);
+        if (score > (improved?.score ?? best) + 1e-9) improved = { order: candidate, score };
       }
     }
     onProgress?.(round + 1);
     if (!improved) break;
     order = improved.order;
-    best = improved.runs;
+    best = improved.score;
   }
   // Selection uses games [0, games); inference uses disjoint held-out streams.
   const evaluatedBaseline = simulateMany(lineup, games, seed, undefined, games);
@@ -229,6 +237,6 @@ export function optimiseOrder(
     delta,
     deltaLow: delta - half,
     deltaHigh: delta + half,
-    evaluations,
+    evaluations: scores.size,
   };
 }

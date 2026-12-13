@@ -4,10 +4,10 @@ import { ChartFrame, ContributionBars, IntervalPlot, PercentileBar, TrendLine } 
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { playerDetailsFile } from "../lib/data";
-import { formatInnings, formatMetric, formatSigned } from "../lib/format";
+import { formatDate, formatInnings, formatMetric, formatSigned } from "../lib/format";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, PlayerDetail, PlayerType } from "../lib/types";
-import { TALENT_METRICS } from "./Talent";
+import { QUALIFICATION_LABEL, TALENT_METRICS } from "./Talent";
 import "./Player.css";
 import { Icon } from "../components/Icon";
 import { ShareLink } from "../components/ShareLink";
@@ -45,6 +45,19 @@ const PITCHER_STATS: [string, string, "int" | "num2" | "ip"][] = [
   ["whip", "WHIP", "num2"],
 ];
 
+const KEY_STATS = {
+  batter: [
+    { key: "obp", label: "上壘率", format: "rate3" },
+    { key: "slg", label: "長打率", format: "rate3" },
+    { key: "ops", label: "OPS", format: "rate3" },
+  ],
+  pitcher: [
+    { key: "era", label: "ERA", format: "num2" },
+    { key: "fip", label: "FIP", format: "num2" },
+    { key: "whip", label: "WHIP", format: "num2" },
+  ],
+} as const;
+
 function formatStat(value: number | null | undefined, kind: "int" | "rate3" | "num2" | "ip") {
   if (value === null || value === undefined) return "—";
   if (kind === "int") return String(Math.round(value));
@@ -52,11 +65,10 @@ function formatStat(value: number | null | undefined, kind: "int" | "rate3" | "n
   return kind === "rate3" ? formatMetric(value, "rate3") : value.toFixed(2);
 }
 
-function Profile({ player, league, details }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail> }) {
+function Profile({ player, league, details, snapshotDate }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail>; snapshotDate?: string }) {
   const [focused, setFocused] = useState<string | null>(null);
   const definitions = league.metric_definitions[player.type];
   const featuredMetrics = PROFILE_METRICS[player.type].flatMap((key) => definitions.filter((metric) => metric.key === key));
-  const comparisonMinimum = player.type === "batter" ? "50 打席" : "15 局";
   const labels = Object.fromEntries(definitions.map((d) => [d.key, d.label]));
   const unit = player.type === "batter" ? "打席" : "對戰打者";
   const stats = player.type === "batter" ? BATTER_STATS : PITCHER_STATS;
@@ -79,15 +91,22 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
             <span className="badge">
               {player.trials} {unit}
             </span>
-            <span className="muted small">比較門檻 {comparisonMinimum}</span>
-            <span className="badge">軌跡：{TREND_LABEL[trajectory.trend]}</span>
+            <span className="muted small">比較門檻 {QUALIFICATION_LABEL[player.type]}</span>
           </div>
+          <p className="profile-snapshot muted small">
+            {snapshotDate && <>資料快照 <time dateTime={snapshotDate}>{snapshotDate}</time> · </>}
+            快照軌跡 · {TREND_LABEL[trajectory.trend]}
+          </p>
         </div>
+        <dl className="profile-key-stats" aria-label="快照主要成績">
+          {KEY_STATS[player.type].map(({ key, label, format }) => (
+            <div key={key}>
+              <dt>{label}</dt>
+              <dd>{formatStat(player.stats[key], format)}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="row player-actions">
-          <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
-            <Icon name="compare" size={18} />
-            與相似球員比較
-          </a>
           {player.type === "batter" ? (
             <a className="btn btn-primary" href={routeToHash({ name: "lineup", team: player.team, ids: [player.player_id] })}>
               <Icon name="diamond" size={18} />
@@ -99,6 +118,10 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
               在打線實驗室模擬
             </a>
           )}
+          <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
+            <Icon name="compare" size={18} />
+            與相似球員比較
+          </a>
           <button className="btn" type="button" onClick={() => window.print()}>列印球探報告</button>
           <ShareLink path={`player/${player.type}/${player.player_id}`} />
         </div>
@@ -303,6 +326,8 @@ function Profile({ player, league, details }: { player: PlayerDetail; league: Le
 export default function Player({ type, id }: { type: PlayerType; id: string }) {
   const details = useDataset(playerDetailsFile(type));
   const league = useDataset("league.json");
+  const provenance = useDataset("provenance.json");
+  const snapshotDate = provenance.status === "ready" ? formatDate(provenance.data.generated_at) : undefined;
   const player = details.status === "ready" ? details.data[`${id}:${type}`] : undefined;
   useDocumentTitle(player ? player.name : "球員檔案");
   return (
@@ -310,7 +335,7 @@ export default function Player({ type, id }: { type: PlayerType; id: string }) {
       <Gate<[Record<string, PlayerDetail>, LeagueData]> states={[details, league]} heading="球員檔案">
         {(d, l) =>
           player ? (
-            <Profile player={player} league={l} details={d} />
+            <Profile player={player} league={l} details={d} snapshotDate={snapshotDate} />
           ) : (
             <div className="stack">
               <header>

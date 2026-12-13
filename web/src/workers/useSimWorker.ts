@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OrderSearchResult } from "../lib/sim";
+import type { OrderValidation } from "../lib/pairedLineup";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 
-type Job = { kind: "simulate" | "optimise" } | null;
+type Kind = WorkerRequest["kind"];
+type RequestByKind = { [K in Kind]: Omit<Extract<WorkerRequest, { kind: K }>, "id"> };
+type Job = { kind: Kind } | null;
 
 /** Every run owns its worker, listeners and one settled promise. */
 export function useSimWorker() {
@@ -19,13 +22,13 @@ export function useSimWorker() {
   }, []);
   useEffect(() => () => pending.current?.(), []);
 
-  const run = useCallback(<T extends WorkerRequest["kind"]>(request: Omit<Extract<WorkerRequest, { kind: T }>, "id">) => {
+  const run = useCallback(<T extends Kind>(request: RequestByKind[T]) => {
     pending.current?.();
     const id = nextId.current++;
     setJob({ kind: request.kind });
     setProgress(0);
     setError(null);
-    return new Promise<T extends "simulate" ? number[] : OrderSearchResult>((resolve, reject) => {
+    return new Promise<T extends "simulate" ? number[] : T extends "optimise" ? OrderSearchResult : OrderValidation>((resolve, reject) => {
       let target: Worker | null = null;
       const owns = () => pending.current === abort;
       const dispose = () => {
@@ -69,7 +72,8 @@ export function useSimWorker() {
         setJob(null);
         setProgress(1);
         if (message.type === "simulated") resolve(message.runs as never);
-        else resolve(message.search as never);
+        else if (message.type === "optimised") resolve(message.search as never);
+        else resolve(message.validation as never);
       };
       pending.current = abort;
       try {
@@ -77,7 +81,7 @@ export function useSimWorker() {
         target.addEventListener("message", onMessage);
         target.addEventListener("error", onFailure);
         target.addEventListener("messageerror", onFailure);
-        target.postMessage({ ...request, id } as WorkerRequest);
+        target.postMessage({ ...request, id });
       } catch (cause) {
         fail(cause);
       }

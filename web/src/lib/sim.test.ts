@@ -178,10 +178,11 @@ describe("batting order search", () => {
   });
 
   it("stops immediately when no swap helps", () => {
-    const identical = Array(9).fill(cumulative(LEAGUE));
+    const identical = Array.from({ length: 9 }, () => cumulative(LEAGUE));
     const result = optimiseOrder(identical, 50, 1, 2);
     expect(result.order).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     expect(result.delta).toBe(0);
+    expect(result.evaluations).toBe(1);
   });
 });
 
