@@ -1,12 +1,11 @@
-/* ---- Masthead: a sports daily's nameplate, dateline and section index ----
-   Front page: full-width nameplate between rules. Inside pages: a compact
-   one-line flag. Phones: nameplate + search, dateline, then a boxed 3-column
-   section index so every section stays visible without scrolling sideways. */
+/* ---- Masthead: one ruled row (nameplate, section index, search) over a
+   full-width ink status bar carrying the edition (snapshot) date and the freeze
+   notice. Same on every page. Phones: nameplate + search, the status bar, then a
+   boxed 3-column section index so every section stays visible. */
 
 .site-header {
   position: static;
   background: var(--paper);
-  border-bottom: 1px solid var(--rule);
 }
 
 .site-header-inner {
@@ -14,41 +13,54 @@
   margin: 0 auto;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "dateline dateline dateline"
-    "brand nav tools";
+  grid-template-areas: "brand nav tools";
   column-gap: var(--space-5);
   align-items: center;
 }
 
-/* Dateline: the ears of the front page plus the edition (snapshot) date. */
+/* Status bar: ink, full width. */
+.dateline-bar {
+  background: var(--ink);
+  color: var(--accent-ink);
+}
+
 .dateline {
-  grid-area: dateline;
+  width: min(var(--content), 100% - 2 * var(--space-4));
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 0 var(--space-4);
   max-width: none;
-  margin: 0;
-  padding: 6px 0;
   min-height: 2.25rem;
-  border-bottom: 1px solid var(--rule-hair);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--kicker) 6%, var(--paper)), transparent);
+  margin: 0 auto;
+  padding: 4px 0;
   font-family: var(--font-meta);
   font-size: var(--meta-size);
   line-height: 1.8;
-  letter-spacing: 0.02em;
-  color: var(--meta);
+  letter-spacing: var(--meta-tracking);
+  color: var(--line);
 }
 
 .dateline-edition {
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent-ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
+.dateline-mark {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-ink);
+}
+
 .dateline-frozen {
-  color: var(--gold);
+  margin-left: calc(var(--space-2) * -1);
+  font-weight: 400;
+  color: var(--line);
 }
 
 .brand {
@@ -66,13 +78,13 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 40px;
+  width: 46px;
+  height: 34px;
   background: var(--ink);
   color: var(--accent-ink);
   font-family: var(--font-serif);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }
 
@@ -84,7 +96,7 @@
 
 .brand-text strong {
   font-family: var(--font-serif);
-  font-size: 1.6rem;
+  font-size: 1.45rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: normal;
@@ -92,7 +104,7 @@
 }
 
 .brand-text span {
-  font-size: var(--step--1);
+  font-size: 0.75rem;
   color: var(--muted);
   letter-spacing: 0.2em;
 }
@@ -106,9 +118,15 @@
 
 .tool-search {
   min-height: 44px;
+  min-width: 200px;
+  justify-content: flex-start;
+  border-color: var(--line-strong);
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .tool-search kbd {
+  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 11px;
   padding: 1px 6px;
@@ -120,6 +138,7 @@
 /* Section index */
 .site-nav {
   grid-area: nav;
+  justify-self: end;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
@@ -132,15 +151,11 @@
   list-style: none;
 }
 
-.site-nav li + li {
-  border-left: 1px solid var(--rule-hair);
-}
-
 .site-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 var(--space-4);
+  min-height: 64px;
+  padding: 0 var(--space-3);
   color: var(--ink-soft);
   font-family: var(--font-meta);
   font-size: 0.9375rem;
@@ -164,60 +179,6 @@
 .site-nav a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: -3px;
-}
-
-/* ---- Front page: centred nameplate between a thin and a thick rule ---- */
-.site-header-front .site-header-inner {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "dateline tools"
-    "brand brand"
-    "nav nav";
-}
-
-.site-header-front .dateline {
-  border-bottom: 0;
-  align-self: stretch;
-  align-items: center;
-}
-
-.site-header-front .site-tools {
-  padding: 6px 0;
-}
-
-.site-header-front .brand {
-  justify-self: stretch;
-  justify-content: center;
-  padding: var(--space-4) 0 var(--space-3);
-  border-top: 1px solid var(--rule);
-  border-bottom: 4px solid var(--rule);
-}
-
-.site-header-front .brand-mark {
-  width: 76px;
-  height: 58px;
-  font-size: 17px;
-}
-
-.site-header-front .brand-text strong {
-  font-size: clamp(2.2rem, 1.2rem + 3.4vw, 4.4rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-
-.site-header-front .brand-text {
-  justify-items: center;
-}
-
-/* Tracked subtitle, centred under the wordmark (trailing tracking trimmed). */
-.site-header-front .brand-text span {
-  margin: 6px -0.5em 0 0;
-  font-size: var(--step-0);
-  letter-spacing: 0.5em;
-}
-
-.site-header-front .site-nav ul {
-  justify-content: center;
 }
 
 /* ---- Footer: the colophon ---- */
@@ -435,13 +396,26 @@
   .site-header-inner {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "dateline dateline"
       "brand tools"
       "nav nav";
   }
 
   .site-nav {
+    justify-self: stretch;
     border-top: 1px solid var(--rule-hair);
+  }
+
+  .site-nav li + li {
+    border-left: 1px solid var(--rule-hair);
+  }
+
+  .site-nav a {
+    min-height: 48px;
+    padding: 0 var(--space-4);
+  }
+
+  .tool-search {
+    min-width: 0;
   }
 
   .tool-search kbd {
@@ -451,50 +425,36 @@
 
 /* ---- Phone edition ---- */
 @media (max-width: 640px) {
-  .site-header-inner,
-  .site-header-front .site-header-inner {
+  .site-header-inner {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "brand tools"
-      "dateline dateline"
       "nav nav";
     column-gap: var(--space-3);
   }
 
-  .brand,
-  .site-header-front .brand {
+  .brand {
     justify-content: flex-start;
     min-height: 60px;
     padding: var(--space-2) 0;
     border: 0;
   }
 
-  .brand-mark,
-  .site-header-front .brand-mark {
+  .brand-mark {
     width: 44px;
     height: 34px;
     font-size: 11px;
   }
 
-  .brand-text strong,
-  .site-header-front .brand-text strong {
+  .brand-text strong {
     font-size: 1.45rem;
     letter-spacing: -0.01em;
   }
 
-  .site-header-front .brand-text {
-    justify-items: start;
-  }
-
-  .brand-text span,
-  .site-header-front .brand-text span {
+  .brand-text span {
     margin: 2px 0 0;
     font-size: 0.75rem;
     letter-spacing: 0.3em;
-  }
-
-  .site-header-front .site-tools {
-    padding: 0;
   }
 
   .tool-search {
@@ -511,14 +471,9 @@
     white-space: nowrap;
   }
 
-  .dateline,
-  .site-header-front .dateline {
+  .dateline {
     justify-content: center;
     text-align: center;
-    min-height: 0;
-    padding: 4px 0;
-    border-block: 1px solid var(--rule);
-    border-bottom-width: 3px;
   }
 
   .dateline-ear {
@@ -531,8 +486,7 @@
     border-top: 0;
   }
 
-  .site-nav ul,
-  .site-header-front .site-nav ul {
+  .site-nav ul {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

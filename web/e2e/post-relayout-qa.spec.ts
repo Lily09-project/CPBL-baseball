@@ -87,12 +87,12 @@ test.describe("post-relayout QA: talent filters and boundary players", () => {
     await expect(page.getByText("找不到這位球員")).toBeVisible();
   });
 
-  test("four-up front-page rows never leave a single orphan on a tablet", async ({ page }) => {
+  test("front-page card rows never leave a single orphan on a tablet", async ({ page }) => {
     for (const width of [768, 1024]) {
       await page.setViewportSize({ width, height: 900 });
       await openRoute(page, "/");
       await expect(page.getByTestId("standings")).toBeVisible();
-      for (const selector of [".kpis > .kpi", ".story-list > li"]) {
+      for (const selector of [".question-list > li", ".trust-list > li"]) {
         const tops = await page.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
         const rows = [...new Set(tops)].map((top) => tops.filter((value) => value === top).length);
         expect(rows.every((count) => count === rows[0]), `${selector} at ${width}px: ${rows.join("+")}`).toBe(true);
