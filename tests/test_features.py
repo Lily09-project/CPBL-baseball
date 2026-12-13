@@ -82,3 +82,18 @@ def test_small_sample_batter_shrinks_toward_neutral() -> None:
     # Half the 50-PA qualifier: halfway from 50 to the clipped 100.
     assert scored.loc[2, "contact_score"] == 75.0
     assert scored.loc[1, "contact_score"] == 100.0
+
+
+def test_unbounded_qualified_ratio_does_not_import_a_cameo_record():
+    df = pd.DataFrame(dict(innings_pitched=[20,20,20,3], era=3, whip=1,
+        k_rate=.2, bb_rate=[.1,.1,0,.1], k_bb_ratio=[1,3,0,10],
+        strikeouts=[10,30,20,10], walks=[10,10,0,1]))
+    pd.testing.assert_frame_equal(score_pitchers(df.iloc[:3]), score_pitchers(df).iloc[:3])
+
+def test_unqualified_metrics_use_neutral_scores_without_a_valid_reference():
+    staff = _staff()
+    staff.loc[0, ["era", "whip"]] = [float("inf"), float("nan")]
+    staff.loc[1:, "innings_pitched"] = 3
+    assert score_pitchers(staff)["run_prevention_score"].eq(50).all()
+    staff["innings_pitched"] = 3
+    assert score_pitchers(staff)["player_value_score"].eq(50).all()

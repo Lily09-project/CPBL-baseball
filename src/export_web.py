@@ -209,11 +209,13 @@ def attach_trajectories(records: list[dict[str, Any]], history: pd.DataFrame) ->
     # Snapshot dates are labelled in Taipei time, like every date on the site.
     history["captured"] = pd.to_datetime(history["captured_at"], utc=True).dt.tz_convert("Asia/Taipei")
     history = history.sort_values(["captured", "snapshot_id"])
+    groups = history.groupby(["player_id", "player_type"], sort=False).indices
     type_map = {"batter": "打者", "pitcher": "投手"}
     for record in records:
         metric = "ops" if record["type"] == "batter" else "era"
         workload = "pa" if record["type"] == "batter" else "innings_pitched"
-        rows = history[(history["player_id"] == record["player_id"]) & (history["player_type"] == type_map[record["type"]])]
+        key = (record["player_id"], type_map[record["type"]])
+        rows = history.iloc[groups.get(key, [])]
         series = [
             {"t": row["captured"].strftime("%Y-%m-%d"), "v": _num(row[metric], 3), "w": _num(row[workload], 1)}
             for row in rows.to_dict("records")
@@ -369,7 +371,10 @@ def export(out_dir: Path, segment_games: int = league.DEFAULT_SEGMENT_GAMES) -> 
     attach_percentiles_and_similarity(batter_records, players.BATTER_METRICS)
     attach_percentiles_and_similarity(pitcher_records, players.PITCHER_METRICS)
     all_records = batter_records + pitcher_records
-    attach_trajectories(all_records, history)
+    seasons = set(batters["season"]) | set(pitchers["season"]) | set(teams["season"])
+    if len(seasons) != 1:
+        raise ValueError("Mixed seasons in current player/team snapshots")
+    attach_trajectories(all_records, history[history["season"].isin(seasons)])
     attach_notes(batter_records, players.BATTER_METRICS)
     attach_notes(pitcher_records, players.PITCHER_METRICS)
 

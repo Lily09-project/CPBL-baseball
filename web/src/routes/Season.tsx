@@ -28,6 +28,9 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
           以每隊的畢氏期望勝率作為真實強度，用 log5 計算每場對戰勝率，從快照當時的戰績出發，把剩下的比賽模擬 {league.simulations.toLocaleString()} 次，看看誰最可能拿下這個半季。
         </p>
         <div className="spread-notes">
+          {headline?.leader.simulation.first_place_mc_se != null && (
+            <p className="muted small">領先隊第一名機率的模擬標準誤約 {(100 * headline.leader.simulation.first_place_mc_se).toFixed(2)} 個百分點，僅衡量隨機抽樣誤差，未含賽程與實力估計的不確定性。</p>
+          )}
           <SnapshotNotice provenance={provenance} />
           <p className="notice">
             假設：每個半季每隊共 {league.segment_games} 場（中職半季制）；官方剩餘賽程不在公開快照中，因此依剩餘場數平均配對對手，配不到的場次以聯盟平均對手計算。結果是情境分析，不是官方預測。

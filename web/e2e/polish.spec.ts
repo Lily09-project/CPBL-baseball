@@ -51,8 +51,8 @@ test("icons decorate the front page without changing what assistive tech reads",
   expect(await icons.count()).toBeGreaterThanOrEqual(10);
   for (const icon of await icons.all()) await expect(icon).toHaveAttribute("aria-hidden", "true");
   await expect(page.getByRole("button", { name: "搜尋球員" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "開始模擬打線" })).toBeVisible();
-  await expect(page.locator(".story-icon")).toHaveCount(4);
+  await expect(page.getByRole("link", { name: "自己排一次打線" })).toBeVisible();
+  await expect(page.locator(".question-icon")).toHaveCount(3);
 });
 
 test("on phones, player-name links in lists are full 44px tap targets", async ({ page }) => {

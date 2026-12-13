@@ -1,523 +1,573 @@
-/* ---- Front page ("聯盟脈動") laid out like a sports daily ----
-   lead story + standings → analysis entry points → numbers → secondary stories → graphic */
+/* ---- Front page ("聯盟脈動"), v3 ----
+   The computed conclusion is the headline; then the three questions the lab
+   answers, the standings with luck drawn in the table, and a one-line trust strip.
+   Colours come only from tokens.css. */
 
 .front {
-  padding-top: var(--space-4);
+  padding-top: 0;
 }
 
-/* Reserve the first screen while data loads. */
-.front-pending {
-  min-height: 34rem;
-  padding-top: var(--space-5);
-}
-
-.front-pending .state {
-  border-top: 0;
-}
-
-/* ---- Lead story + standings box ---- */
-.front-top {
-  display: grid;
-  gap: var(--space-6) var(--space-7);
-  padding-block: var(--space-5);
-  border-block: 3px solid var(--rule);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--kicker) 9%, transparent), transparent 22rem);
-}
-
-.front-actions {
-  margin-top: var(--space-4);
-}
-
-@media (min-width: 1100px) {
-  .front-top {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-  }
-
-  .standings-box {
-    position: relative;
-  }
-
-  .standings-box::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--space-7) / -2);
-    width: 1px;
-    background: var(--rule-hair);
-  }
-}
-
-.lead {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.lead-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin: 0;
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--meta);
-}
-
-.lead-kicker-tag {
-  padding: 1px var(--space-2);
-  background: var(--ink);
-  color: var(--accent-ink);
-  letter-spacing: var(--meta-tracking);
-}
-
-.lead-headline {
-  margin: 0;
-  font-size: clamp(2.2rem, 1.15rem + 3.4vw, 4.5rem);
-  line-height: var(--leading-display);
-  text-wrap: balance;
-}
-
-.lead-figure {
-  font-family: var(--font-display);
-  font-variant-numeric: lining-nums;
-  color: var(--kicker);
-  /* Georgia's figures stand about a fifth shorter than the CJK characters around
-     them; lift them so 62% reads as the headline's key word, not a footnote. */
-  font-size: 1.18em;
-  line-height: 1;
-}
-
-.lead-probability {
+/* Break headlines between phrases, never in the middle of a word. */
+.phrase {
   display: inline-block;
 }
 
-.lead-deck {
-  text-wrap: pretty;
+/* Section heading row: serif headline left, small sans note or link right. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.section-head h2 {
   margin: 0;
-  max-width: 40em;
-  font-size: var(--step-1);
-  line-height: 1.5;
-  border-inline-start: 3px solid var(--kicker);
-  padding-inline-start: var(--space-3);
-  color: var(--ink-soft);
+  font-size: var(--display-md);
+  line-height: var(--leading-display);
 }
 
-.lead-deck strong {
-  color: var(--ink);
-}
-
-.lead-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--rule);
-}
-
-.lead-facts li {
-  text-wrap: balance;
-  display: grid;
-  gap: 2px;
-  padding: var(--space-3) var(--space-4) var(--space-3) 0;
-  border-bottom: 1px solid var(--rule-hair);
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.lead-fact-label {
+.section-note {
   font-family: var(--font-meta);
   font-size: var(--meta-size);
-  font-weight: 700;
   letter-spacing: var(--meta-tracking);
   color: var(--meta);
 }
 
-/* Byline: source line plus a metadata row of links, 8px under the facts. */
-.lead-byline {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
+a.section-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
 }
 
-.lead-source {
-  margin: 0;
-  max-width: 60em;
+/* ---- Hero ---- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-6) 0 var(--space-6);
+  border-bottom: var(--rule-major) solid var(--rule);
+}
+
+.hero-story {
+  min-width: 0;
+}
+
+.hero-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  margin: 0 0 var(--space-3);
   font-family: var(--font-meta);
   font-size: var(--meta-size);
-  line-height: 1.6;
+  letter-spacing: var(--meta-tracking);
   color: var(--meta);
 }
 
-/* ---- Box: standings with a heavy top rule, like an agate page ---- */
-.box {
-  min-width: 0;
-  border-top: 4px solid var(--rule);
+.hero-kicker-tag {
+  font-weight: 700;
+  color: var(--kicker);
 }
 
-.box-title {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+.hero-title {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--kicker) 7%, var(--paper));
-  font-size: var(--display-sm);
-  line-height: var(--leading-display-sm);
+  font-family: var(--font-display);
+  font-size: var(--display-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-.box-title-note {
+/* The probability is the story: the largest figure on the page, in the data colour. */
+.hero-figure {
+  display: block;
+  margin-bottom: var(--space-2);
+  /* Capped by the viewport so the figure never forces a phone to scroll sideways. */
+  font-size: min(1.5em, 24vw);
+  line-height: 0.95;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--good);
+}
+
+.hero-deck {
+  max-width: 36em;
+  margin: var(--space-4) 0 0;
+  font-size: var(--step-1);
+  line-height: var(--leading-body);
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.hero-actions {
+  margin-top: var(--space-5);
+}
+
+.hero-odds {
+  align-self: end;
+  min-width: 0;
+  padding-top: var(--space-4);
+  border-top: var(--rule-minor) solid var(--rule);
+}
+
+.odds-bar {
+  display: flex;
+  height: 56px;
+  border: 1px solid var(--rule);
+  background: var(--bg-sunken);
+}
+
+.odds-seg {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--space-3);
+  font-family: var(--font-meta);
+  font-size: var(--step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--accent-ink);
+}
+
+.odds-seg-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-odds .chart-title {
+  margin: 0 0 var(--space-3);
   font-family: var(--font-meta);
   font-size: var(--meta-size);
   font-weight: 400;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--meta-tracking);
   color: var(--meta);
 }
 
-.box-score thead th {
-  border-top-width: 1px;
+.hero-odds .data-table {
+  margin-top: var(--space-1);
 }
 
-.box-score th,
-.box-score td {
-  padding-inline: 6px;
-}
-
-.box-score tbody th {
-  font-weight: 700;
-}
-
-.box-score tbody tr:nth-child(even) {
-  background: var(--box-fill);
-}
-
-.box-score tbody .box-score-featured {
-  background: color-mix(in srgb, var(--kicker) 12%, var(--paper));
-}
-
-.box-score-featured th {
-  box-shadow: inset 3px 0 0 var(--kicker);
-}
-
-.box-note {
-  text-wrap: pretty;
-  margin: var(--space-3) 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.75;
-}
-
-/* ---- Numbers strip ---- */
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--space-6);
-  border-block: 3px solid var(--rule);
-  background: var(--box-fill);
-}
-
-.kpi {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-4);
-}
-
-.kpi + .kpi {
-  border-left: 1px solid var(--rule-hair);
-}
-
-.kpi .stat-value {
-  font-size: clamp(2.1rem, 1.5rem + 1.5vw, 2.9rem);
-  /* Neutral ink: "-2.3, the unluckiest team" must not read as good news in green. */
-  color: var(--ink);
-}
-
-/* ---- Secondary stories: four columns with column rules ---- */
-.stories {
-  margin-top: var(--space-6);
-}
-
-.stories-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--rule);
-}
-
-.stories-head h2 {
-  margin: 0;
-  font-size: var(--display-sm);
-  line-height: var(--leading-display-sm);
-}
-
-.stories-head p {
-  margin: 0;
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-}
-
-.story-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+.odds-list {
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.story-list > li {
+.odds-list li {
   display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.odds-swatch {
+  width: 14px;
+  height: 14px;
+}
+
+.odds-swatch-empty {
+  border: 1px solid var(--line-strong);
+}
+
+.odds-value {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.odds-zero {
+  color: var(--meta);
+}
+
+.hero-source {
+  margin: var(--space-3) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.hero-odds .meta-row {
+  margin-top: var(--space-1);
+  gap: 0 var(--space-4);
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+}
+
+.hero-odds .meta-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---- Three questions ---- */
+.questions {
+  padding: var(--space-6) 0;
+  border-bottom: var(--rule-minor) solid var(--rule);
+}
+
+.question-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-minor) solid var(--rule);
+}
+
+.question-list > li {
+  display: flex;
   min-width: 0;
 }
 
-.story {
-  display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5) var(--space-4);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background var(--duration) var(--ease);
-}
-
-.story-list > li + li .story {
-  border-left: 1px solid var(--rule-hair);
-}
-
-.story:hover {
-  background: var(--box-fill);
-}
-
-/* Story card: kicker, serif headline, deck, then a metadata line on a hairline. */
-.story-kicker {
+.question {
   display: flex;
-  align-items: baseline;
+  flex: 1;
+  flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-5) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.question-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.question-step {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.question-icon {
+  color: var(--ink-soft);
+}
+
+.question-tag {
   font-family: var(--font-meta);
   font-size: var(--meta-size);
   font-weight: 700;
   letter-spacing: var(--meta-tracking);
-  color: var(--ink-soft);
+  color: var(--kicker);
 }
 
-/* Step number: a serif figure inside the kicker, never larger than the headline. */
-.story-step {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  line-height: 1;
-  letter-spacing: 0;
-  color: var(--ink);
-}
-
-.story h3 {
+.question h3 {
   margin: 0;
   font-size: var(--display-sm);
   line-height: var(--leading-display-sm);
 }
 
-.story p {
-  text-wrap: pretty;
+.question p {
   margin: 0;
   font-size: 0.9375rem;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--ink-soft);
 }
 
-.story-cta {
-  margin-top: var(--space-1);
-  padding-top: var(--space-2);
-  border-top: var(--rule-minor) solid var(--rule-hair);
+.question-answer {
+  margin-top: auto;
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--rule-major) solid var(--rule);
+  background: var(--box-fill);
+  font-size: var(--step--1);
+  line-height: 1.6;
+}
+
+.question-answer strong {
+  font-family: var(--font-display);
+  font-size: 1.15em;
+}
+
+.question-cta {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--rule-hair);
   font-family: var(--font-meta);
-  font-size: var(--meta-size);
+  font-size: var(--step--1);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
-.story:hover h3,
-.story:focus-visible h3 {
+.question:hover h3,
+.question:focus-visible h3 {
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 0.18em;
 }
 
-@media (min-width: 1100px) {
-  .story-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .story-list > li:first-child .story {
-    padding-left: 0;
-  }
-}
-
-/* ---- Graphic ---- */
-.front-chart {
+/* ---- Standings with luck ---- */
+.board {
   display: grid;
-  gap: var(--space-4) var(--space-7);
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 4px solid var(--rule);
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-6) 0;
+  border-bottom: var(--rule-minor) solid var(--rule);
 }
 
-.front-chart-copy h2 {
-  font-size: var(--display-md);
-}
-
-.front-chart-figure {
+.board-main {
   min-width: 0;
 }
 
-.front-chart-figure .chart-frame {
-  max-width: 640px;
+.board-table tbody th {
+  font-weight: 700;
 }
 
-@media (min-width: 980px) {
-  .front-chart {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
+.board-rank {
+  display: inline-block;
+  min-width: 1.4em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--meta);
 }
 
-/* ---- Phone edition ---- */
-@media (max-width: 640px) {
-  .front {
-    padding-top: var(--space-3);
-  }
+.board-table td,
+.board-table tbody th {
+  padding-block: 11px;
+}
 
-  .front-top {
-    padding-top: var(--space-4);
-  }
+.board-luck {
+  width: 30%;
+  min-width: 140px;
+}
 
-  .lead-headline {
-    font-size: clamp(1.9rem, 9vw, 2.4rem);
-  }
+th.board-luck {
+  font-weight: 400;
+  color: var(--meta);
+}
 
-  .lead-deck {
-    font-size: 1rem;
-  }
+th.board-luck span {
+  display: inline-block;
+  width: 50%;
+}
 
-  .lead-facts li {
-    padding-right: 0;
-  }
+th.board-luck span + span {
+  text-align: right;
+}
 
-  /* The lead makes this a strip of three supporting figures. */
-  .kpis {
+.luck-track {
+  position: relative;
+  display: block;
+  height: 14px;
+}
+
+/* The zero line. */
+.luck-track::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 50%;
+  width: 1px;
+  background: var(--rule);
+}
+
+.luck-bar {
+  position: absolute;
+  top: 1px;
+  height: 12px;
+}
+
+.luck-pos {
+  left: 50%;
+  background: var(--good);
+}
+
+.luck-neg {
+  right: 50%;
+  background: var(--ink);
+}
+
+.luck-value {
+  font-weight: 700;
+}
+
+.luck-value-pos {
+  color: var(--good);
+}
+
+.board-note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.board-side {
+  align-self: start;
+  padding: var(--space-5);
+  border-top: var(--rule-major) solid var(--rule);
+  background: var(--box-fill);
+}
+
+.board-side h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--display-sm);
+  line-height: var(--leading-display-sm);
+}
+
+.board-side p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.board-facts {
+  margin: var(--space-4) 0 0;
+}
+
+.board-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.board-facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9375rem;
+}
+
+.board-facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--display-md);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-facts .fact-pos {
+  color: var(--good);
+}
+
+/* ---- Trust strip ---- */
+.trust {
+  padding: var(--space-5) 0 0;
+}
+
+.trust-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-minor) solid var(--rule);
+}
+
+.trust-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.trust-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-tracking);
+  color: var(--meta);
+}
+
+.trust-list strong {
+  font-family: var(--font-display);
+  font-size: var(--display-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.trust-note {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+/* Data loading: keep the hero's height so the first screen does not jump. */
+.front-pending {
+  min-height: 70vh;
+  padding-top: var(--space-6);
+}
+
+/* ---- Tablet and up ---- */
+@media (min-width: 641px) {
+  .question-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-width: 3px;
   }
 
-  .kpi,
-  .kpi + .kpi {
-    padding: var(--space-3);
-    border-left: 0;
+  .question-list > li + li .question {
+    padding-left: var(--space-5);
   }
 
-  .kpi + .kpi {
+  .question-list > li {
+    padding-right: var(--space-5);
+  }
+
+  .question-list > li + li {
     border-left: 1px solid var(--rule-hair);
   }
 
-  .kpi .stat-value {
-    font-size: 2rem;
+  .question-list > li:last-child {
+    padding-right: 0;
   }
 
-  .story,
-  .story-list > li:first-child .story {
-    padding: var(--space-3) 0;
-  }
-
-  .story-list > li + li .story {
-    border-left: 0;
-    border-top: 1px solid var(--rule-hair);
-  }
-
-  /* Story rows: the hairline between rows is the only divider. */
-  .story-cta {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
+  .hero {
+    padding: var(--space-7) 0 var(--space-6);
   }
 }
 
-/* Stack the supporting figures on phones to allow team names to wrap. */
-@media (max-width: 480px) {
-  .kpis {
-    grid-template-columns: 1fr;
+@media (min-width: 1100px) {
+  .hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
   }
 
-  .kpi + .kpi {
-    border-left: 0;
-    border-top: 1px solid var(--rule-hair);
+  .board {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   }
 
-  .kpi {
-    overflow-wrap: anywhere;
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1099px) {
-  .story-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .trust-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .story-list > li:nth-child(2n + 1) .story {
-    padding-left: 0;
-    border-left: 0;
+  .trust-list li {
+    border-bottom: 0;
   }
 
-  .story-list > li:nth-child(n + 3) .story {
-    border-top: 1px solid var(--rule-hair);
+  .trust-list li + li {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--rule-hair);
   }
 }
 
-/* Phones: let long team names wrap so the 實際−期望 column fits on screen. */
-@media (max-width: 480px) {
-  .box-score tbody th {
-    white-space: normal;
-    min-width: 4.5em;
-  }
-
-  .box-score thead th {
-    white-space: normal;
-  }
-}
-
-/* Story cards open with the experiment's icon; it lifts slightly on hover
-   (the global reduced-motion rule turns the movement off). */
-.story-icon {
-  color: var(--ink);
-  transition: transform var(--duration) var(--ease);
-}
-
-.story:hover .story-icon,
-.story:focus-visible .story-icon {
-  transform: translateY(-2px);
-}
-
-/* Phones: story rows stay compact, so the icon sits at the top right of the
-   row instead of taking a line of its own. */
+/* ---- Phones ---- */
 @media (max-width: 640px) {
-  .story {
-    position: relative;
-    grid-template-rows: auto auto 1fr auto;
+  .hero-actions .btn {
+    flex: 1 1 auto;
   }
 
-  .story,
-  .story-list > li:first-child .story {
-    padding-right: 40px;
+  .question-list > li + li {
+    border-top: 1px solid var(--rule-hair);
   }
 
-  .story-icon {
-    position: absolute;
-    top: var(--space-3);
-    right: 0;
-    width: 26px;
-    height: 26px;
+  .board-wide,
+  .board-luck {
+    display: none;
   }
 }

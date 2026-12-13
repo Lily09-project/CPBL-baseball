@@ -114,3 +114,13 @@ def test_first_place_is_decided_by_winning_percentage_not_raw_wins() -> None:
     rows = {r["team"]: r for r in league.simulate_segment(records, segment_games=60, simulations=50)}
     assert rows["B"]["first_place_probability"] == pytest.approx(1.0)
     assert rows["A"]["first_place_probability"] == pytest.approx(0.0)
+
+
+def test_supplied_schedule_cannot_silently_use_average_opponents():
+    teams = [league.TeamRecord(t, 59, 30, 29, 0, 240, 235) for t in "AB"]
+    for invalid in ([], [("A", "A")], [("A", "X")], [("A", "B")] * 2):
+        with pytest.raises(ValueError):
+            league.simulate_segment(teams, fixtures=invalid)
+    rows = league.simulate_segment(teams, fixtures=[("A", "B")])
+    assert sum(r["first_place_probability"] for r in rows) == pytest.approx(1)
+    assert all(r["average_opponent_games"] == 0 and r["first_place_mc_se"] <= .00501 for r in rows)
