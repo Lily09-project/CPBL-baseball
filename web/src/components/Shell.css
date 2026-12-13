@@ -1,7 +1,7 @@
 /* ---- Masthead: one ruled row (nameplate, section index, search) over a
    full-width ink status bar carrying the edition (snapshot) date and the freeze
-   notice. Same on every page. Phones: nameplate + search, the status bar, then a
-   boxed 3-column section index so every section stays visible. */
+   notice. Same on every page. Phones: nameplate + search, then all five sections
+   on one row of 48px cells, then the status bar. */
 
 .site-header {
   position: static;
