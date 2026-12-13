@@ -1,602 +1,582 @@
-/* ---- Front page ("聯盟脈動") laid out like a sports daily ----
-   banner → lead story + standings box → numbers strip → secondary stories → graphic */
+/* ---- Front page ("聯盟脈動"), v3 ----
+   The computed conclusion is the headline; then the three questions the lab
+   answers, the standings with luck drawn in the table, and a one-line trust strip.
+   Colours come only from tokens.css. */
 
 .front {
-  padding-top: var(--space-4);
+  padding-top: 0;
 }
 
-/* Banner: the issue's theme headline with the deck and calls to action. */
-.banner {
-  display: grid;
-  gap: var(--space-4) var(--space-7);
-  padding: var(--space-6);
-  border-top: 3px solid var(--kicker);
-  border-bottom: 1px solid var(--rule);
-  background:
-    linear-gradient(105deg, var(--paper) 32%, transparent 100%),
-    repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--kicker) 5%, var(--paper)) 0 28px,
-      color-mix(in srgb, var(--kicker) 9%, var(--paper)) 28px 56px
-    );
-}
-
-.banner .eyebrow {
-  margin: 0 0 var(--space-2);
-  color: var(--ink);
-}
-
-.banner h1 {
-  margin: 0;
-  font-size: var(--display-hero);
-  line-height: var(--leading-hero);
-  letter-spacing: -0.01em;
-}
-
-/* Break the headline between phrases, never in the middle of a word. */
+/* Break headlines between phrases, never in the middle of a word. */
 .phrase {
   display: inline-block;
 }
 
-.banner-deck .lede {
+/* Section heading row: serif headline left, small sans note or link right. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-4);
 }
 
-@media (min-width: 980px) {
-  .banner {
+.section-head h2 {
+  margin: 0;
+  font-size: var(--display-md);
+  line-height: var(--leading-display);
+}
+
+.section-note {
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-tracking);
+  color: var(--meta);
+}
+
+a.section-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+
+/* ---- Hero ---- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-6) 0 var(--space-6);
+  border-bottom: var(--rule-major) solid var(--rule);
+}
+
+.hero-story {
+  min-width: 0;
+}
+
+.hero-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-tracking);
+  color: var(--meta);
+}
+
+.hero-kicker-tag {
+  font-weight: 700;
+  color: var(--kicker);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--display-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The probability is the story: the largest figure on the page, in the data colour. */
+.hero-figure {
+  display: block;
+  margin-bottom: var(--space-2);
+  /* Capped by the viewport so the figure never forces a phone to scroll sideways. */
+  font-size: min(1.5em, 24vw);
+  line-height: 0.95;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--good);
+}
+
+.hero-deck {
+  max-width: 36em;
+  margin: var(--space-4) 0 0;
+  font-size: var(--step-1);
+  line-height: var(--leading-body);
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.hero-actions {
+  margin-top: var(--space-5);
+}
+
+.hero-odds {
+  align-self: end;
+  min-width: 0;
+  padding-top: var(--space-4);
+  border-top: var(--rule-minor) solid var(--rule);
+}
+
+.odds-bar {
+  display: flex;
+  height: 56px;
+  border: 1px solid var(--rule);
+  background: var(--bg-sunken);
+}
+
+.odds-seg {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--space-3);
+  font-family: var(--font-meta);
+  font-size: var(--step--1);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--accent-ink);
+}
+
+.odds-seg-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-odds .chart-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+  font-weight: 400;
+  letter-spacing: var(--meta-tracking);
+  color: var(--meta);
+}
+
+.hero-odds .data-table {
+  margin-top: var(--space-1);
+}
+
+.odds-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odds-list li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.odds-swatch {
+  width: 14px;
+  height: 14px;
+}
+
+.odds-swatch-empty {
+  border: 1px solid var(--line-strong);
+}
+
+.odds-value {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.odds-zero {
+  color: var(--meta);
+}
+
+.hero-source {
+  margin: var(--space-3) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.hero-odds .meta-row {
+  margin-top: var(--space-1);
+  gap: 0 var(--space-4);
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+}
+
+.hero-odds .meta-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---- Three questions ---- */
+.questions {
+  padding: var(--space-6) 0;
+  border-bottom: var(--rule-minor) solid var(--rule);
+}
+
+.question-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-minor) solid var(--rule);
+}
+
+.question-list > li {
+  display: flex;
+  min-width: 0;
+}
+
+.question {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.question-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.question-step {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.question-icon {
+  color: var(--ink-soft);
+}
+
+.question-tag {
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+  font-weight: 700;
+  letter-spacing: var(--meta-tracking);
+  color: var(--kicker);
+}
+
+.question h3 {
+  margin: 0;
+  font-size: var(--display-sm);
+  line-height: var(--leading-display-sm);
+}
+
+.question p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.question-answer {
+  margin-top: auto;
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--rule-major) solid var(--rule);
+  background: var(--box-fill);
+  font-size: var(--step--1);
+  line-height: 1.6;
+}
+
+.question-answer strong {
+  font-family: var(--font-display);
+  font-size: 1.15em;
+}
+
+.question-cta {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--rule-hair);
+  font-family: var(--font-meta);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.question:hover h3,
+.question:focus-visible h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* ---- Standings with luck ---- */
+.board {
+  display: grid;
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-6) 0;
+  border-bottom: var(--rule-minor) solid var(--rule);
+}
+
+.board-main {
+  min-width: 0;
+}
+
+.board-table tbody th {
+  font-weight: 700;
+}
+
+/* The hero's team, picked out in the standings. */
+.board-table tr.featured-team > * {
+  background: color-mix(in srgb, var(--kicker) 8%, var(--paper));
+}
+
+.board-table tr.featured-team > th {
+  box-shadow: inset 3px 0 var(--kicker);
+}
+
+.board-rank {
+  display: inline-block;
+  min-width: 1.4em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--meta);
+}
+
+.board-table td,
+.board-table tbody th {
+  padding-block: 11px;
+}
+
+.board-luck {
+  width: 30%;
+  min-width: 140px;
+}
+
+th.board-luck {
+  font-weight: 400;
+  color: var(--meta);
+}
+
+th.board-luck span {
+  display: inline-block;
+  width: 50%;
+}
+
+th.board-luck span + span {
+  text-align: right;
+}
+
+.luck-track {
+  position: relative;
+  display: block;
+  height: 14px;
+}
+
+/* The zero line. */
+.luck-track::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 50%;
+  width: 1px;
+  background: var(--rule);
+}
+
+.luck-bar {
+  position: absolute;
+  top: 1px;
+  height: 12px;
+}
+
+.luck-pos {
+  left: 50%;
+  background: var(--good);
+}
+
+.luck-neg {
+  right: 50%;
+  background: var(--ink);
+}
+
+.luck-value {
+  font-weight: 700;
+}
+
+.luck-value-pos {
+  color: var(--good);
+}
+
+.board-note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.board-side {
+  align-self: start;
+  padding: var(--space-5);
+  border-top: var(--rule-major) solid var(--rule);
+  background: var(--box-fill);
+}
+
+.board-side h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--display-sm);
+  line-height: var(--leading-display-sm);
+}
+
+.board-side p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.board-facts {
+  margin: var(--space-4) 0 0;
+}
+
+.board-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.board-facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9375rem;
+}
+
+.board-facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--display-md);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-facts .fact-pos {
+  color: var(--good);
+}
+
+/* ---- Trust strip ---- */
+.trust {
+  padding: var(--space-5) 0 0;
+}
+
+.trust-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-minor) solid var(--rule);
+}
+
+.trust-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.trust-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-meta);
+  font-size: var(--meta-size);
+  letter-spacing: var(--meta-tracking);
+  color: var(--meta);
+}
+
+.trust-list strong {
+  font-family: var(--font-display);
+  font-size: var(--display-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.trust-note {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+/* Data loading: keep the hero's height so the first screen does not jump. */
+.front-pending {
+  min-height: 70vh;
+  padding-top: var(--space-6);
+}
+
+/* ---- Tablet and up ---- */
+@media (min-width: 641px) {
+  .question-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .question-list > li + li .question {
+    padding-left: var(--space-5);
+  }
+
+  .question-list > li {
+    padding-right: var(--space-5);
+  }
+
+  .question-list > li + li {
+    border-left: 1px solid var(--rule-hair);
+  }
+
+  .question-list > li:last-child {
+    padding-right: 0;
+  }
+
+  .hero {
+    padding: var(--space-7) 0 var(--space-6);
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: end;
   }
 
-  .banner-deck {
-    position: relative;
+  .board {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   }
 
-  .banner-deck::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--space-7) / -2);
-    width: 1px;
-    background: var(--rule-hair);
-  }
-}
-
-/* Reserve the first screen while data loads. */
-.front-pending {
-  min-height: 34rem;
-  padding-top: var(--space-5);
-}
-
-.front-pending .state {
-  border-top: 0;
-}
-
-/* ---- Lead story + standings box ---- */
-.front-top {
-  display: grid;
-  gap: var(--space-6) var(--space-7);
-  padding-top: var(--space-5);
-}
-
-@media (min-width: 1100px) {
-  .front-top {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-  }
-
-  .standings-box {
-    position: relative;
-  }
-
-  .standings-box::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--space-7) / -2);
-    width: 1px;
-    background: var(--rule-hair);
-  }
-}
-
-.lead {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.lead-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin: 0;
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--meta);
-}
-
-.lead-kicker-tag {
-  padding: 1px var(--space-2);
-  background: var(--ink);
-  color: var(--accent-ink);
-  letter-spacing: var(--meta-tracking);
-}
-
-.lead-headline {
-  margin: 0;
-  font-size: var(--display-lg);
-  line-height: var(--leading-display);
-}
-
-.lead-figure {
-  font-family: var(--font-display);
-  font-variant-numeric: lining-nums;
-  color: var(--kicker);
-  /* Georgia's figures stand about a fifth shorter than the CJK characters around
-     them; lift them so 62% reads as the headline's key word, not a footnote. */
-  font-size: 1.18em;
-  line-height: 1;
-}
-
-.lead-deck {
-  text-wrap: pretty;
-  margin: 0;
-  max-width: 40em;
-  font-size: var(--step-1);
-  line-height: 1.7;
-  color: var(--ink-soft);
-}
-
-.lead-deck strong {
-  color: var(--ink);
-}
-
-.lead-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--rule);
-}
-
-.lead-facts li {
-  text-wrap: balance;
-  display: grid;
-  gap: 2px;
-  padding: var(--space-3) var(--space-4) var(--space-3) 0;
-  border-bottom: 1px solid var(--rule-hair);
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.lead-fact-label {
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  font-weight: 700;
-  letter-spacing: var(--meta-tracking);
-  color: var(--meta);
-}
-
-/* Byline: source line plus a metadata row of links, 8px under the facts. */
-.lead-byline {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-}
-
-.lead-source {
-  margin: 0;
-  max-width: 60em;
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  line-height: 1.6;
-  color: var(--meta);
-}
-
-/* ---- Box: standings with a heavy top rule, like an agate page ---- */
-.standings-box .box-score tr.featured-team > * {
-  background: color-mix(in srgb, var(--kicker) 8%, var(--paper));
-}
-
-.standings-box .box-score tr.featured-team > th {
-  box-shadow: inset 3px 0 var(--kicker);
-}
-
-.lead-facts li + li {
-  padding-inline-start: var(--space-3);
-  border-inline-start: 1px solid var(--rule-hair);
-}
-
-@media (max-width: 640px) {
-  .lead-facts li + li {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-  }
-}
-
-
-.box {
-  min-width: 0;
-  border-top: 4px solid var(--rule);
-}
-
-.box-title {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--kicker) 7%, var(--paper));
-  font-size: var(--display-sm);
-  line-height: var(--leading-display-sm);
-}
-
-.box-title-note {
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--meta);
-}
-
-.box-score thead th {
-  border-top-width: 1px;
-}
-
-.box-score th,
-.box-score td {
-  padding-inline: 6px;
-}
-
-.box-score tbody th {
-  font-weight: 700;
-}
-
-.box-score tbody tr:nth-child(even) {
-  background: var(--box-fill);
-}
-
-.box-note {
-  text-wrap: pretty;
-  margin: var(--space-3) 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.75;
-}
-
-/* ---- Numbers strip ---- */
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: var(--space-6);
-  border-block: 3px solid var(--rule);
-  background: var(--box-fill);
-}
-
-.kpi {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-4);
-}
-
-.kpi + .kpi {
-  border-left: 1px solid var(--rule-hair);
-}
-
-.kpi .stat-value {
-  font-size: clamp(2.1rem, 1.5rem + 1.5vw, 2.9rem);
-  /* Neutral ink: "-2.3, the unluckiest team" must not read as good news in green. */
-  color: var(--ink);
-}
-
-/* ---- Secondary stories: four columns with column rules ---- */
-.stories {
-  margin-top: var(--space-6);
-}
-
-.stories-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--rule);
-}
-
-.stories-head h2 {
-  margin: 0;
-  font-size: var(--display-sm);
-  line-height: var(--leading-display-sm);
-}
-
-.stories-head p {
-  margin: 0;
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-}
-
-.story-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.story-list > li {
-  display: grid;
-  min-width: 0;
-}
-
-.story {
-  display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5) var(--space-4);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background var(--duration) var(--ease);
-}
-
-.story-list > li + li .story {
-  border-left: 1px solid var(--rule-hair);
-}
-
-.story:hover {
-  background: var(--box-fill);
-}
-
-/* Story card: kicker, serif headline, deck, then a metadata line on a hairline. */
-.story-kicker {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  font-weight: 700;
-  letter-spacing: var(--meta-tracking);
-  color: var(--ink-soft);
-}
-
-/* Step number: a serif figure inside the kicker, never larger than the headline. */
-.story-step {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  line-height: 1;
-  letter-spacing: 0;
-  color: var(--ink);
-}
-
-.story h3 {
-  margin: 0;
-  font-size: var(--display-sm);
-  line-height: var(--leading-display-sm);
-}
-
-.story p {
-  text-wrap: pretty;
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  color: var(--ink-soft);
-}
-
-.story-cta {
-  margin-top: var(--space-1);
-  padding-top: var(--space-2);
-  border-top: var(--rule-minor) solid var(--rule-hair);
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.story:hover h3,
-.story:focus-visible h3 {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@media (min-width: 1100px) {
-  .story-list {
+  .trust-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .story-list > li:first-child .story {
-    padding-left: 0;
-  }
-}
-
-/* ---- Graphic ---- */
-.front-chart {
-  display: grid;
-  gap: var(--space-4) var(--space-7);
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 4px solid var(--rule);
-}
-
-.front-chart-copy h2 {
-  font-size: var(--display-md);
-}
-
-.front-chart-figure {
-  min-width: 0;
-}
-
-.front-chart-figure .chart-frame {
-  max-width: 640px;
-}
-
-@media (min-width: 980px) {
-  .front-chart {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-}
-
-/* ---- Phone edition ---- */
-@media (max-width: 640px) {
-  .front {
-    padding-top: var(--space-3);
+  .trust-list li {
+    border-bottom: 0;
   }
 
-  .banner {
-    padding: var(--space-4);
-  }
-
-  .banner h1 {
-    font-size: clamp(2.3rem, 11vw, 3rem);
-  }
-
-  .banner-deck .lede {
-    font-size: 1rem;
-  }
-
-  .banner-deck .row .btn {
-    flex: 1 1 auto;
-    padding-inline: var(--space-4);
-  }
-
-
-  .front-top {
-    padding-top: var(--space-4);
-  }
-
-  .lead-headline {
-    font-size: clamp(1.9rem, 9vw, 2.4rem);
-  }
-
-  .lead-deck {
-    font-size: 1rem;
-  }
-
-  .lead-facts li {
-    padding-right: 0;
-  }
-
-  /* 2 × 2 numbers grid */
-  .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-width: 3px;
-  }
-
-  .kpi,
-  .kpi + .kpi {
-    padding: var(--space-3);
-    border-left: 0;
-  }
-
-  .kpi:nth-child(2n) {
+  .trust-list li + li {
+    padding-left: var(--space-4);
     border-left: 1px solid var(--rule-hair);
   }
-
-  .kpi:nth-child(n + 3) {
-    border-top: 1px solid var(--rule-hair);
-  }
-
-  .kpi .stat-value {
-    font-size: 2rem;
-  }
-
-  .story,
-  .story-list > li:first-child .story {
-    padding: var(--space-3) 0;
-  }
-
-  .story-list > li + li .story {
-    border-left: 0;
-    border-top: 1px solid var(--rule-hair);
-  }
-
-  /* Story rows: the hairline between rows is the only divider. */
-  .story-cta {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
 }
 
-/* ---- Tablet edition: four items never leave one orphaned on its own row ---- */
-@media (min-width: 641px) and (max-width: 959px) {
-  .kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .kpi:nth-child(2n + 1) {
-    border-left: 0;
-  }
-
-  .kpi:nth-child(n + 3) {
-    border-top: 1px solid var(--rule-hair);
-  }
-}
-
-@media (min-width: 641px) and (max-width: 1099px) {
-  .story-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .story-list > li:nth-child(2n + 1) .story {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .story-list > li:nth-child(n + 3) .story {
-    border-top: 1px solid var(--rule-hair);
-  }
-}
-
-/* Phones: let long team names wrap so the 實際−期望 column fits on screen. */
-@media (max-width: 480px) {
-  .box-score tbody th {
-    white-space: normal;
-    min-width: 4.5em;
-  }
-
-  .box-score thead th {
-    white-space: normal;
-  }
-}
-
-/* Story cards open with the experiment's icon; it lifts slightly on hover
-   (the global reduced-motion rule turns the movement off). */
-.story-icon {
-  color: var(--ink);
-  transition: transform var(--duration) var(--ease);
-}
-
-.story:hover .story-icon,
-.story:focus-visible .story-icon {
-  transform: translateY(-2px);
-}
-
-/* Phones: story rows stay compact, so the icon sits at the top right of the
-   row instead of taking a line of its own. */
+/* ---- Phones ---- */
 @media (max-width: 640px) {
-  .story {
-    position: relative;
-    grid-template-rows: auto auto 1fr auto;
+  .hero-actions .btn {
+    flex: 1 1 auto;
   }
 
-  .story,
-  .story-list > li:first-child .story {
-    padding-right: 40px;
+  .question-list > li + li {
+    border-top: 1px solid var(--rule-hair);
   }
 
-  .story-icon {
-    position: absolute;
-    top: var(--space-3);
-    right: 0;
-    width: 26px;
-    height: 26px;
+  .board-wide,
+  .board-luck {
+    display: none;
   }
 }

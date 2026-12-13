@@ -6,8 +6,8 @@ References: [nike design analysis](https://github.com/VoltAgent/awesome-design-m
 
 The site reads like a monochrome sports newspaper. The snapshot date is the edition date, the computed headline insight is the lead story, the experiments are secondary stories, and every table is a box score.
 
-- **Masthead.** A dateline row carries the edition date from `provenance.json` and says the data is frozen. The front page gets a centred nameplate between a thin and a thick rule; inside pages use a one-line flag. Phones get the nameplate with search, the dateline, and a boxed three-column section index whose cells are 48px tall.
-- **Front page.** Static banner headline with deck and actions, then lead story + standings box, a numbers strip, four secondary stories with column rules, and one data graphic.
+- **Masthead.** One ruled row on every page: nameplate, section index, search. Under it a full-width ink status bar carries the edition date from `provenance.json` and says the data is frozen. Phones get the nameplate with search, a boxed three-column section index whose cells are 48px tall, then the status bar.
+- **Front page.** The computed conclusion is the headline (the leader's first-place probability as the largest figure), with a title-odds bar and list beside it as the evidence; then three question cards (question, method, a preview of the answer), the standings with the luck bar drawn in its own column plus a how-to-read sidebar, and a one-line trust strip.
 - **Feature spreads.** Lineup lab and season simulation open with an oversized headline beside the deck; editor's notes (freeze notice, assumptions) run underneath. The lineup editor is a scorecard of nine ruled rows; the method note is a boxed sidebar.
 - **Box scores.** Tables use 14px tabular figures, a 2px rule above the head and below the body, and 1px hairlines between rows.
 - **Rules, not boxes.** Sections start with a 1px ink rule (4px for major sections); columns are separated by hairlines drawn inside the page.
@@ -25,10 +25,10 @@ Platform CJK faces only (`PingFang TC`, `Microsoft JhengHei`, `Noto Sans CJK TC`
 - **Rhythm.** Kicker 8px above the headline, headline 12px above the deck, metadata 8px under the deck.
 - **Story cards.** Kicker (serif step figure + sans tag), serif headline, deck, then a metadata line on a hairline. On phones cards become story rows divided by one hairline each.
 - **Metadata rows.** `.meta-row`: small sans items split by a short 1px divider drawn inside the item, so 44px tap targets don't stretch the rule. Used for the lead story's byline links.
-- **Magazine grid.** Phone (≤640px): every grid is one column, story rows stack. Tablet (641–1099px): two-up stories and numbers. Desktop (≥1100px): lead + standings 7:5, four-up stories with column rules. The banner headline stays full width at every size.
+- **Magazine grid.** Phone (≤640px): every grid is one column, question cards stack, the standings drop win%, run differential and the luck bar. Tablet (641–1099px): three-up question cards, two-up trust strip. Desktop (≥1100px): hero 7:5, standings + sidebar 8:4, four-up trust strip, column rules between cards.
 - **Rules and radius.** 4px ink rule opens a major section, 1px ink rule a minor one, hairlines separate rows and columns. Every shape is square (`--radius-none`); only the loading spinner is round (`--radius-full`).
 - **Elevation.** Flat; hairlines and ink rules carry hierarchy. No drop shadows (`--shadow: none`), including the search dialog.
-- **Masthead.** Dateline and nav in the metadata face; the front page keeps the centred nameplate between a thin and a thick rule.
+- **Masthead.** Status bar and nav in the metadata face; the same one-row masthead on every page.
 
 ## Contracts
 
