@@ -24,7 +24,7 @@ test.describe("F1 聯盟脈動", () => {
     const leader = [...league.teams].sort((a, b) => b.simulation.first_place_probability - a.simulation.first_place_probability)[0]!;
     const focus = page.getByTestId("headline-insight");
     await expect(focus).toContainText(leader.team);
-    await expect(focus).toContainText(`${(leader.simulation.first_place_probability * 100).toFixed(0)}%`);
+    await expect(focus).toContainText(`${(leader.simulation.first_place_probability * 100).toFixed(1)}%`);
   });
 });
 

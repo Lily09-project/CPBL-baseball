@@ -44,22 +44,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>
         跳到主要內容
       </a>
-      <header className={route.name === "home" ? "site-header site-header-front" : "site-header"}>
+      <header className="site-header">
         <div className="site-header-inner">
-          <p className="dateline">
-            <span className="dateline-ear">非官方分析示範・不是即時戰績</span>
-            {/* The edition date is the snapshot date; the slot keeps its height while provenance loads. */}
-            <span className="dateline-edition" data-testid="edition-date">
-              {provenance.status === "ready" ? (
-                <>
-                  <time dateTime={provenance.data.generated_at}>{formatDate(provenance.data.generated_at)}</time> 快照版
-                  {DATA_FROZEN && <span className="dateline-frozen">・資料已凍結</span>}
-                </>
-              ) : (
-                <span aria-hidden="true">&nbsp;</span>
-              )}
-            </span>
-          </p>
           <a className="brand" href={routeToHash({ name: "home" })}>
             <span className="brand-mark" aria-hidden="true">CPBL</span>
             <span className="brand-text">
@@ -67,11 +53,6 @@ export function Shell({ children }: { children: ReactNode }) {
               <span>中職數據實驗室</span>
             </span>
           </a>
-          <div className="site-tools">
-            <button type="button" className="btn tool-search" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K /">
-              <Icon name="search" size={17} /> <span className="tool-search-text">搜尋球員</span> <kbd aria-hidden="true">{SHORTCUT_HINT}</kbd>
-            </button>
-          </div>
           <nav aria-label="主要頁面" className="site-nav">
             <ul>
               {NAV.map((item) => (
@@ -83,6 +64,29 @@ export function Shell({ children }: { children: ReactNode }) {
               ))}
             </ul>
           </nav>
+          <div className="site-tools">
+            <button type="button" className="btn tool-search" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K /">
+              <Icon name="search" size={17} /> <span className="tool-search-text">搜尋球員</span> <kbd aria-hidden="true">{SHORTCUT_HINT}</kbd>
+            </button>
+          </div>
+        </div>
+        {/* Status bar: the edition (snapshot) date and the freeze notice, full width. */}
+        <div className="dateline-bar">
+          <p className="dateline">
+            {/* The slot keeps its height while provenance loads. */}
+            <span className="dateline-edition" data-testid="edition-date">
+              {provenance.status === "ready" ? (
+                <>
+                  <span className="dateline-mark" aria-hidden="true" />
+                  <time dateTime={provenance.data.generated_at}>{formatDate(provenance.data.generated_at)}</time> 快照版
+                  {DATA_FROZEN && <span className="dateline-frozen">・資料已凍結</span>}
+                </>
+              ) : (
+                <span aria-hidden="true">&nbsp;</span>
+              )}
+            </span>
+            <span className="dateline-ear">非官方分析示範・不是即時戰績</span>
+          </p>
         </div>
       </header>
       <main id="main" tabIndex={-1}>
