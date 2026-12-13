@@ -88,9 +88,8 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
         )}
         {headline && (
           <p className="hero-deck">
-            {headline.leader.team}在快照當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場。以畢氏期望勝率作為各隊真實強度，把剩餘賽程模擬{" "}
-            {league.simulations.toLocaleString("zh-TW")} 次
-            {headline.runnerUp ? `，最大威脅是${headline.runnerUp.team}。` : "。"}
+            快照當時 <strong>{headline.leader.simulation.current_wins} 勝</strong>，剩 {headline.leader.simulation.games_remaining} 場。以得失分估計各隊強度，模擬剩餘賽程{" "}
+            {league.simulations.toLocaleString("zh-TW")} 次{headline.runnerUp ? `，最大威脅是${headline.runnerUp.team}。` : "。"}
           </p>
         )}
         <div className="row hero-actions">
@@ -176,7 +175,7 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
 }
 
 /** Standings and luck in one box score: the luck bar is drawn in its own column. */
-function StandingsBoard({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
+function StandingsBoard({ league, provenance, featuredTeam }: { league: LeagueData; provenance: Provenance; featuredTeam?: string }) {
   const scale = Math.max(...league.teams.map((t) => Math.abs(t.luck_wins)), 0.1);
   const byLuck = [...league.teams].sort((a, b) => b.luck_wins - a.luck_wins);
   const luckiest = byLuck[0];
@@ -209,10 +208,11 @@ function StandingsBoard({ league, provenance }: { league: LeagueData; provenance
               {league.teams.map((t, i) => {
                 const width = (Math.abs(t.luck_wins) / scale) * 50;
                 return (
-                  <tr key={t.team}>
+                  <tr key={t.team} className={t.team === featuredTeam ? "featured-team" : undefined}>
                     <th scope="row">
                       <span className="board-rank" aria-hidden="true">{i + 1}</span>
                       {t.team}
+                      {t.team === featuredTeam && <span className="visually-hidden">（半季推演焦點）</span>}
                     </th>
                     <td className="num">
                       {t.wins}-{t.losses}
@@ -292,7 +292,7 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
         </ol>
       </section>
 
-      <StandingsBoard league={league} provenance={provenance} />
+      <StandingsBoard league={league} provenance={provenance} featuredTeam={headline?.leader.team} />
 
       <section aria-label="資料可信度" className="trust">
         <ul className="trust-list">

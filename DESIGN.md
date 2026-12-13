@@ -6,7 +6,7 @@ References: [nike design analysis](https://github.com/VoltAgent/awesome-design-m
 
 The site reads like a monochrome sports newspaper. The snapshot date is the edition date, the computed headline insight is the lead story, the experiments are secondary stories, and every table is a box score.
 
-- **Masthead.** One ruled row on every page: nameplate, section index, search. Under it a full-width ink status bar carries the edition date from `provenance.json` and says the data is frozen. Phones get the nameplate with search, a boxed three-column section index whose cells are 48px tall, then the status bar.
+- **Masthead.** One ruled row on every page: nameplate, section index, search. Under it a full-width ink status bar carries the edition date from `provenance.json` and says the data is frozen. Phones get the nameplate with search, a one-row section index of five 48px cells, then the status bar.
 - **Front page.** The computed conclusion is the headline (the leader's first-place probability as the largest figure), with a title-odds bar and list beside it as the evidence; then three question cards (question, method, a preview of the answer), the standings with the luck bar drawn in its own column plus a how-to-read sidebar, and a one-line trust strip.
 - **Feature spreads.** Lineup lab and season simulation open with an oversized headline beside the deck; editor's notes (freeze notice, assumptions) run underneath. The lineup editor is a scorecard of nine ruled rows; the method note is a boxed sidebar.
 - **Box scores.** Tables use 14px tabular figures, a 2px rule above the head and below the body, and 1px hairlines between rows.

@@ -320,6 +320,15 @@ a.section-note {
   font-weight: 700;
 }
 
+/* The hero's team, picked out in the standings. */
+.board-table tr.featured-team > * {
+  background: color-mix(in srgb, var(--kicker) 8%, var(--paper));
+}
+
+.board-table tr.featured-team > th {
+  box-shadow: inset 3px 0 var(--kicker);
+}
+
 .board-rank {
   display: inline-block;
   min-width: 1.4em;
