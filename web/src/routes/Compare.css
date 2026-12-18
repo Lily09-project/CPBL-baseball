@@ -81,6 +81,9 @@
 
 /* ---- Percentile dot plot ---- */
 .compare-dots {
+  /* Shared by the rows and the axis so PR 0 / 50 / 100 line up on every row. */
+  --dots-label-w: min(8rem, 22%);
+  --dots-values-w: min(16rem, 34%);
   border-top: 4px solid var(--rule);
 }
 
@@ -135,7 +138,8 @@
 
 .dots-rows li {
   display: grid;
-  grid-template-columns: 8em minmax(0, 1fr) auto;
+  /* A fixed values column keeps every track, and its PR 50 line, the same width. */
+  grid-template-columns: var(--dots-label-w) minmax(0, 1fr) var(--dots-values-w);
   gap: var(--space-3);
   align-items: center;
   min-height: 46px;
@@ -180,7 +184,9 @@
 
 .dots-values {
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-3);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -196,7 +202,7 @@
   justify-content: space-between;
   max-width: none;
   margin: var(--space-1) 0 0;
-  padding: 0 calc(var(--space-3) + 8px) 0 calc(8em + var(--space-3) + 8px);
+  padding: 0 calc(var(--dots-values-w) + var(--space-3) + 8px) 0 calc(var(--dots-label-w) + var(--space-3) + 8px);
   font-size: 0.75rem;
   color: var(--muted);
 }

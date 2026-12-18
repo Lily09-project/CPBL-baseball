@@ -48,6 +48,22 @@
         "width": 1440,
         "height": 1100
       }
+    },
+    {
+      "file": "compare.png",
+      "route": "/compare?type=batter&ids=0000002707,0000001804,0000006888",
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      }
+    },
+    {
+      "file": "data-trust.png",
+      "route": "/data",
+      "viewport": {
+        "width": 1440,
+        "height": 1340
+      }
     }
   ]
 }
