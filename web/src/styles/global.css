@@ -440,9 +440,11 @@ p.small {
   overflow-x: auto;
 }
 
-/* The table fits: let the page scroll it so the header can stick to the top. */
+/* The table fits: let the page scroll it so the header can stick to the top.
+   clip (not visible) is not a scroll box, so sticky still works, yet a table
+   that grows before the next size check (text zoom) is cut, never widening the page. */
 .table-sticky {
-  overflow: visible;
+  overflow-x: clip;
 }
 
 .table-sticky thead th {
