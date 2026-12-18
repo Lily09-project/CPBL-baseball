@@ -11,6 +11,91 @@ import type { DataFiles, LeagueData, Manifest, Provenance, SimInputs } from "../
 import "./DataTrust.css";
 import { Icon } from "../components/Icon";
 
+type Snapshot = Provenance["snapshots"][number];
+
+/**
+ * Every snapshot as a dot on a time axis (same Taipei day stacks upward), so how
+ * fresh and how dense the data is reads at a glance. Green passed the quality
+ * checks; the last one is ink. The list text and the table carry the same facts.
+ */
+function SnapshotTimeline({ snapshots }: { snapshots: Snapshot[] }) {
+  if (snapshots.length === 0) return null;
+  const times = snapshots.map((s) => Date.parse(s.captured_at));
+  const start = Math.min(...times);
+  const last = Math.max(...times);
+  // Leave room after the last snapshot for the freeze marker.
+  const end = last + Math.max((last - start) * 0.06, 86_400_000);
+  const pos = (t: number) => ((t - start) / (end - start)) * 100;
+  const days = new Map<string, Snapshot[]>();
+  for (const s of snapshots) days.set(formatDate(s.captured_at), [...(days.get(formatDate(s.captured_at)) ?? []), s]);
+  const passed = snapshots.filter((s) => s.quality_status === "pass").length;
+  const lastSnapshot = snapshots.find((s) => Date.parse(s.captured_at) === last)!;
+  const labelEvery = Math.max(1, Math.ceil(days.size / 6));
+  return (
+    <section className="card timeline-card" aria-labelledby="timeline-title">
+      <figure className="chart-frame" aria-labelledby="timeline-title">
+        <figcaption>
+          <h2 id="timeline-title">快照時間軸</h2>
+          <p className="muted small">
+            {snapshots.length} 份官方快照，{passed} 份通過品質檢查；同一天的快照往上疊。時間為台北時間。
+          </p>
+        </figcaption>
+        <div className="timeline">
+          <ol className="timeline-days">
+            {[...days.entries()].map(([day, list], i) => (
+              <li key={day} style={{ left: `${pos(Date.parse(list[0]!.captured_at))}%` }}>
+                {list.map((s) => (
+                  <span
+                    key={s.snapshot_id}
+                    className={`timeline-dot${s === lastSnapshot ? " timeline-last" : ""}${s.quality_status === "pass" ? "" : " timeline-fail"}`}
+                    title={`${formatDateTime(s.captured_at)}・${s.quality_status === "pass" ? "通過" : s.quality_status}・${s.total_rows.toLocaleString("zh-TW")} 列`}
+                  >
+                    <span className="visually-hidden">
+                      {formatDateTime(s.captured_at)}，{s.quality_status === "pass" ? "通過品質檢查" : s.quality_status}，{s.total_rows.toLocaleString("zh-TW")} 列
+                    </span>
+                  </span>
+                ))}
+                {(i % labelEvery === 0 || i === days.size - 1) && <span className="timeline-label" aria-hidden="true">{day.slice(5)}</span>}
+              </li>
+            ))}
+          </ol>
+          {DATA_FROZEN && (
+            <span className="timeline-freeze" style={{ left: `${pos(end)}%` }}>
+              <span>之後停止更新</span>
+            </span>
+          )}
+        </div>
+        <p className="timeline-last-note">
+          最後一份：{formatDateTime(lastSnapshot.captured_at)}・{lastSnapshot.total_rows.toLocaleString("zh-TW")} 列（新增 {lastSnapshot.added_rows}、異動 {lastSnapshot.changed_rows}、移除 {lastSnapshot.removed_rows}）
+        </p>
+        <details className="data-table">
+          <summary>以表格檢視資料</summary>
+          <ScrollRegion label="快照時間軸（資料表）">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">擷取時間（台北）</th>
+                  <th scope="col">品質</th>
+                  <th scope="col" className="num">總列數</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snapshots.map((s) => (
+                  <tr key={s.snapshot_id}>
+                    <th scope="row">{formatDateTime(s.captured_at)}</th>
+                    <td>{s.quality_status}</td>
+                    <td className="num">{s.total_rows}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollRegion>
+        </details>
+      </figure>
+    </section>
+  );
+}
+
 const FILES: (keyof DataFiles)[] = [
   "league.json",
   "players.json",
@@ -113,6 +198,8 @@ function Trust({ provenance, league, sim }: { provenance: Provenance; league: Le
           </table>
         </ScrollRegion>
       </section>
+
+      <SnapshotTimeline snapshots={snapshots} />
 
       <section className="grid grid-2">
         <div className="card">

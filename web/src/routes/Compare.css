@@ -78,3 +78,143 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Percentile dot plot ---- */
+.compare-dots {
+  border-top: 4px solid var(--rule);
+}
+
+.dots-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  max-width: none;
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+
+.dots-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dot {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+}
+
+.dot-circle {
+  border-radius: var(--radius-full);
+}
+
+.dot-diamond {
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+}
+
+.dot-small {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+}
+
+.dot-diamond.dot-small {
+  width: 7px;
+  height: 7px;
+}
+
+.dots-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--rule);
+}
+
+.dots-rows li {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.dots-label {
+  font-weight: 700;
+  font-size: var(--step--1);
+}
+
+.dots-track {
+  position: relative;
+  height: 30px;
+  margin: 0 8px;
+}
+
+.dots-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 2px;
+  background: var(--line);
+}
+
+.dots-mid {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  border-left: 1px dashed var(--line-strong);
+}
+
+.dots-track .dot {
+  position: absolute;
+  top: 9px;
+  margin-left: -6px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.dots-values {
+  display: flex;
+  gap: var(--space-3);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dots-values span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dots-axis {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  margin: var(--space-1) 0 0;
+  padding: 0 calc(var(--space-3) + 8px) 0 calc(8em + var(--space-3) + 8px);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .dots-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-2);
+    padding-bottom: var(--space-1);
+  }
+
+  .dots-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .dots-axis {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}

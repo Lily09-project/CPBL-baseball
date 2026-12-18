@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
-import { ChartFrame, IntervalPlot } from "../components/charts";
+import { ChartFrame } from "../components/charts";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { Gate } from "../components/States";
 import { formatMetric } from "../lib/format";
@@ -84,10 +84,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
     .slice(0, 5);
 
   const visible = ranked.slice(0, shown);
-  const plotRows = visible.slice(0, 12).map((p) => {
-    const t = p.talent[metric.key];
-    return { key: p.player_id, label: p.name, raw: t?.raw ?? null, mean: t?.mean ?? 0, low: t?.low ?? 0, high: t?.high ?? 0 };
-  });
+  const plotCount = Math.min(visible.length, 12);
 
   return (
     <div className="stack">
@@ -157,15 +154,23 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
 
       <section className="grid grid-2">
         <div className="card">
-          <ChartFrame
-            title={plotRows.length > 0 ? `前 ${plotRows.length} 名的${metric.label}（◆ 原始值 ● 收縮後）` : `${metric.label}：沒有符合條件的球員`}
-            summary={plotRows.map((r) => `${r.label} 原始 ${r.raw === null ? "無" : fmt(r.raw)}、收縮後 ${fmt(r.mean)}`).join("；")}
-            table={<TalentTable rows={visible.slice(0, 12)} metric={metric} />}
-          >
-            {plotRows.length > 0 ? <IntervalPlot data={plotRows} reference={prior?.mean ?? 0} format={fmt} /> : <p className="muted">沒有符合條件的球員。</p>}
-          </ChartFrame>
+          {plotCount > 0 ? (
+            <IntervalList
+              title={`前 ${plotCount} 名的${metric.label}`}
+              rows={visible.slice(0, 12)}
+              metric={metric}
+              reference={prior?.mean ?? 0}
+              format={fmt}
+              unit={type === "batter" ? "打席" : "對戰打者"}
+              table={<TalentTable rows={visible.slice(0, 12)} metric={metric} />}
+            />
+          ) : (
+            <ChartFrame title={`${metric.label}：沒有符合條件的球員`} summary="沒有符合條件的球員" table={<TalentTable rows={[]} metric={metric} />}>
+              <p className="muted">沒有符合條件的球員。</p>
+            </ChartFrame>
+          )}
           <p className="muted small chart-guide">
-            怎麼讀：◆ 是帳面上的原始數據，● 是收縮後的真實實力估計，綠色長條是 80% 可信區間，虛線是聯盟平均。◆ 離 ● 越遠，代表原始數據裡的運氣成分越大；樣本越多，長條越短。
+            怎麼讀：◆ 離 ● 越遠，代表原始數據裡的運氣成分越大；樣本越多，長條越短。點名字可看球員檔案。
           </p>
           <p className="muted small">
             先驗：Beta(α={prior?.alpha.toFixed(1)}, β={prior?.beta.toFixed(1)})，相當於先看過約 {prior ? Math.round(prior.alpha + prior.beta) : "—"} 次聯盟平均的{type === "batter" ? "打席" : "對戰打者"}。
@@ -204,7 +209,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
           )}
         </div>
         {ranked.length > 0 ? (
-          <ScrollRegion label="完整排行">
+          <ScrollRegion label="完整排行" stickyHead>
             <TalentTable rows={visible} metric={metric} withRank />
           </ScrollRegion>
         ) : (
@@ -217,6 +222,85 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * The top of the ranking as an interval chart built from HTML rows, so each
+ * name is a real link. Every row also states its numbers in text; the shapes are
+ * decoration (aria-hidden). Hover or keyboard focus shows the row's details.
+ */
+function IntervalList({
+  title,
+  rows,
+  metric,
+  reference,
+  format,
+  unit,
+  table,
+}: {
+  title: string;
+  rows: PlayerSummary[];
+  metric: TalentMetric;
+  reference: number;
+  format: (v: number) => string;
+  unit: string;
+  table: ReactNode;
+}) {
+  // Rows without an estimate (no interval) are left out of the chart; the table keeps them.
+  const plotted = rows.flatMap((p) => {
+    const t = p.talent[metric.key];
+    return t && t.mean !== null && t.low !== null && t.high !== null ? [{ p, raw: t.raw, mean: t.mean, low: t.low, high: t.high }] : [];
+  });
+  const values = plotted.flatMap((d) => [d.low, d.high, d.raw ?? d.mean]);
+  values.push(reference);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const pad = (max - min) * 0.06 || 0.01;
+  const pos = (v: number) => `${((v - (min - pad)) / (max - min + 2 * pad)) * 100}%`;
+  return (
+    <figure className="chart-frame interval-list" aria-labelledby="interval-title">
+      <figcaption id="interval-title" className="chart-title">{title}</figcaption>
+      <p className="interval-legend" aria-hidden="true">
+        <span><i className="lg-band" />80% 可信區間</span>
+        <span><i className="lg-mean" />收縮後估計</span>
+        <span><i className="lg-raw" />原始數據</span>
+        <span><i className="lg-ref" />聯盟平均 {format(reference)}</span>
+      </p>
+      <ol className="interval-rows">
+        {plotted.map(({ p, ...t }) => {
+          const tipId = `interval-tip-${p.player_id}`;
+          return (
+            <li key={p.player_id}>
+              <a className="interval-name" href={routeToHash({ name: "player", type: p.type, id: p.player_id })} aria-describedby={tipId}>
+                <span className="interval-player">{p.name}</span>
+                <span className="interval-meta">{p.team}・{p.trials} {unit}</span>
+              </a>
+              <span className="interval-track" aria-hidden="true">
+                <span className="interval-ref" style={{ left: pos(reference) }} />
+                <span className="interval-band" style={{ left: pos(t.low), width: `calc(${pos(t.high)} - ${pos(t.low)})` }} />
+                {t.raw !== null && <span className="interval-raw" style={{ left: pos(t.raw) }} />}
+                <span className="interval-mean" style={{ left: pos(t.mean) }} />
+              </span>
+              <span className="interval-value">
+                {t.raw !== null ? formatMetric(t.raw, metric.fmt) : "—"} → <strong>{formatMetric(t.mean, metric.fmt)}</strong>
+              </span>
+              <span className="interval-tip" id={tipId} role="tooltip">
+                原始 {formatMetric(t.raw, metric.fmt)}，收縮後 {formatMetric(t.mean, metric.fmt)}，80% 區間 {formatMetric(t.low, metric.fmt)}–{formatMetric(t.high, metric.fmt)}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="interval-axis" aria-hidden="true">
+        <span>{format(min - pad)}</span>
+        <span>{format(max + pad)}</span>
+      </p>
+      <details className="data-table">
+        <summary>以表格檢視資料</summary>
+        <ScrollRegion label={`${title}（資料表）`}>{table}</ScrollRegion>
+      </details>
+    </figure>
   );
 }
 

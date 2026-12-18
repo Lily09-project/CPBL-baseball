@@ -29,6 +29,10 @@ Platform CJK faces only (`PingFang TC`, `Microsoft JhengHei`, `Noto Sans CJK TC`
 - **Rules and radius.** 4px ink rule opens a major section, 1px ink rule a minor one, hairlines separate rows and columns. Every shape is square (`--radius-none`); only the loading spinner is round (`--radius-full`).
 - **Elevation.** Flat; hairlines and ink rules carry hierarchy. No drop shadows (`--shadow: none`), including the search dialog.
 - **Masthead.** Status bar and nav in the metadata face; the same one-row masthead on every page.
+- **One colour rule for ranked data.** Every chart that ranks teams or players uses `rankColour()` (`web/src/lib/palette.ts`): the focus or first place is green (`--chart-2`), then ink (`--chart-1`), brown (`--chart-3`), blue (`--chart-4`); a zero or not-applicable value is grey. In the comparison plot each player also gets a shape (● ■ ◆) so the colours are never the only cue.
+- **Answer first.** An inside page leads with its answer as the largest figure (e.g. the season page's title probability), then the evidence; method notes and limits go in one closed 「方法與限制」 disclosure whose chips (data frozen, scenario analysis) stay visible when it is closed.
+- **Before a run.** Panels that fill after a simulation show a grey outline of the result (empty figures, placeholder bars) in the same place, so nothing jumps when the numbers arrive.
+- **Share images.** `npm run og-images` reads the published data files and prints the answer figure (title odds, the biggest small-sample shrinkage, snapshots passed) on the season, talent and data cards; pages without one fixed answer keep their question.
 
 ## Contracts
 

@@ -8,12 +8,11 @@ import { formatDate, formatDateTime, formatPercent, formatSigned } from "../lib/
 import { leagueHeadline, type LeagueHeadline } from "../lib/insights";
 import { seasonSentence, seasonStatus } from "../lib/season";
 import { MODEL_CARD_URL } from "../lib/links";
+import { rankColour } from "../lib/palette";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, Provenance } from "../lib/types";
 import "./Home.css";
 
-/** Segment colours for the title-odds bar, in rank order (data colours from tokens.css). */
-const ODDS_COLOURS = ["var(--chart-2)", "var(--chart-1)", "var(--chart-3)", "var(--chart-4)"];
 
 /** The three experiments, each told as the question it answers plus a preview of the answer. */
 function questions(headline: LeagueHeadline | null, simulations: number): {
@@ -68,7 +67,7 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
   const ranked = [...league.teams].sort((a, b) => b.simulation.first_place_probability - a.simulation.first_place_probability);
   const contenders = ranked.filter((t) => t.simulation.first_place_probability > 0);
   const shutOut = ranked.filter((t) => t.simulation.first_place_probability === 0);
-  const colour = (i: number) => ODDS_COLOURS[i % ODDS_COLOURS.length];
+  const colour = (i: number) => rankColour(i);
   return (
     <section className="hero" aria-labelledby="home-title" data-testid="headline-insight">
       <div className="hero-story">

@@ -4,7 +4,9 @@ import { ChartFrame, Histogram, RangeBars } from "../components/charts";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { SnapshotNotice } from "../components/SnapshotNotice";
 import { Gate } from "../components/States";
+import { DATA_FROZEN } from "../lib/dataPolicy";
 import { formatPercent } from "../lib/format";
+import { rankColour } from "../lib/palette";
 import { leagueHeadline, rankByFirstPlace } from "../lib/insights";
 import type { LeagueData, Provenance } from "../lib/types";
 import "./Season.css";
@@ -25,21 +27,18 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
         <span className="eyebrow"><Icon name="trophy" size={16} />實驗 03・情境模擬</span>
         <h1>季末戰績模擬</h1>
         <p className="lede">
-          以每隊的畢氏期望勝率作為真實強度，用 log5 計算每場對戰勝率，從快照當時的戰績出發，把剩下的比賽模擬 {league.simulations.toLocaleString()} 次，看看誰最可能拿下這個半季。
+          以畢氏期望勝率作為各隊真實強度、用 log5 計算每場對戰勝率，從快照當時的戰績出發，把剩下的比賽模擬 {league.simulations.toLocaleString()} 次。
         </p>
-        <div className="spread-notes">
-          {headline?.leader.simulation.first_place_mc_se != null && (
-            <p className="muted small">領先隊第一名機率的模擬標準誤約 {(100 * headline.leader.simulation.first_place_mc_se).toFixed(2)} 個百分點，僅衡量隨機抽樣誤差，未含賽程與實力估計的不確定性。</p>
-          )}
-          <SnapshotNotice provenance={provenance} />
-          <p className="notice">
-            假設：每個半季每隊共 {league.segment_games} 場（中職半季制）；官方剩餘賽程不在公開快照中，因此依剩餘場數平均配對對手，配不到的場次以聯盟平均對手計算。結果是情境分析，不是官方預測。
-          </p>
-        </div>
       </header>
 
-      <section className="card odds">
-        <h2>拿下半季第一的機率</h2>
+      <section className="card odds" aria-labelledby="odds-title">
+        <h2 id="odds-title" className="visually-hidden">拿下半季第一的機率</h2>
+        {headline && (
+          <p className="odds-answer">
+            <span className="odds-figure">{formatPercent(headline.leader.simulation.first_place_probability, 1)}</span>
+            <span className="odds-claim">{headline.leader.team}拿下半季第一</span>
+          </p>
+        )}
         {headline && (
           <p className="takeaway" data-testid="season-takeaway">
             <strong>{headline.leader.team}</strong>在快照當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場，在 {headline.simulations.toLocaleString()} 次模擬中有{" "}
@@ -56,7 +55,7 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
               </span>
               <span className="prob-team">{t.team}</span>
               <span className="prob-track" aria-hidden="true">
-                <span style={{ width: `${t.simulation.first_place_probability * 100}%` }} />
+                <span style={{ width: `${t.simulation.first_place_probability * 100}%`, background: rankColour(rank, t.simulation.first_place_probability) }} />
               </span>
               <strong className="prob-value">{formatPercent(t.simulation.first_place_probability, 1)}</strong>
             </li>
@@ -65,6 +64,30 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
         <p className="muted small">依勝率排名（和局不計），同勝率並列第一時平分機率，因此全部加總恰好為 100%。種子 {league.seed}，可完全重現。</p>
         <ShareLink path="season" />
       </section>
+
+      <details className="method-notes" data-testid="method-notes">
+        <summary>
+          <span className="method-title">方法與限制</span>
+          <span className="method-chips">
+            {DATA_FROZEN && <span className="method-chip method-chip-frozen">資料已凍結</span>}
+            <span className="method-chip">情境分析</span>
+            {headline?.leader.simulation.first_place_mc_se != null && (
+              <span className="method-chip">標準誤 {(100 * headline.leader.simulation.first_place_mc_se).toFixed(2)} 個百分點</span>
+            )}
+          </span>
+        </summary>
+        <div className="method-body">
+          <SnapshotNotice provenance={provenance} />
+          <p className="notice">
+            <strong>假設：</strong>每個半季每隊共 {league.segment_games} 場（中職半季制）；官方剩餘賽程不在公開快照中，因此依剩餘場數平均配對對手，配不到的場次以聯盟平均對手計算。結果是情境分析，不是官方預測。
+          </p>
+          {headline?.leader.simulation.first_place_mc_se != null && (
+            <p className="notice">
+              <strong>模擬誤差：</strong>領先隊第一名機率的模擬標準誤約 {(100 * headline.leader.simulation.first_place_mc_se).toFixed(2)} 個百分點，僅衡量隨機抽樣誤差，未含賽程與實力估計的不確定性。
+            </p>
+          )}
+        </div>
+      </details>
 
       <section className="grid grid-2">
         <div className="card">
@@ -75,17 +98,24 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
           >
             <RangeBars
               domain={[lo, hi]}
-              rows={teams.map((t) => ({
+              rows={teams.map((t, rank) => ({
                 key: t.team,
                 label: t.team,
                 low: t.simulation.projected_wins_p10,
                 high: t.simulation.projected_wins_p90,
                 mid: t.simulation.projected_wins_p50,
                 current: t.simulation.current_wins,
+                colour: rankColour(rank, t.simulation.first_place_probability),
+                muted: t.simulation.first_place_probability === 0,
               }))}
             />
           </ChartFrame>
-          <p className="muted small chart-guide">怎麼讀：直線是快照當時的勝場，圓點是模擬的中位數，綠色長條涵蓋 80% 的模擬結果；長條越短，代表剩餘場次越少、結局越確定。</p>
+          {headline && (
+            <p className="range-lead" data-testid="range-lead">
+              <strong>{headline.leader.team}</strong>：中位數 {headline.leader.simulation.projected_wins_p50} 勝，80% 的模擬落在 {headline.leader.simulation.projected_wins_p10}–{headline.leader.simulation.projected_wins_p90} 勝
+            </p>
+          )}
+          <p className="muted small chart-guide">怎麼讀：直線是快照當時的勝場，圓點是模擬的中位數，長條涵蓋 80% 的模擬結果（顏色與上方機率相同，無緣第一的球隊為灰色）；長條越短，代表剩餘場次越少、結局越確定。</p>
         </div>
         <div className="card">
           <div className="field">
