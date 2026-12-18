@@ -379,3 +379,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Before the first run: a grey outline of the result ---- */
+.run-preview {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.run-preview .stat-value {
+  color: var(--line-strong);
+}
+
+.run-preview-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 110px;
+  padding: 0 var(--space-1);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.run-preview-bars span {
+  flex: 1;
+  background: var(--line);
+}
+
+.run-preview .run-empty {
+  margin: 0;
+}

@@ -193,7 +193,7 @@ export function RangeBars({
   domain,
   height = 34,
 }: {
-  rows: { key: string; label: string; low: number; high: number; mid: number; current: number }[];
+  rows: { key: string; label: string; low: number; high: number; mid: number; current: number; colour?: string; muted?: boolean }[];
   domain: [number, number];
   height?: number;
 }) {
@@ -214,11 +214,11 @@ export function RangeBars({
       {rows.map((r, i) => {
         const y = i * height + height / 2;
         return (
-          <g key={r.key}>
+          <g key={r.key} className={r.muted ? "range-muted" : undefined}>
             <text x={0} y={y + 4} className="row-label">
               {r.label}
             </text>
-            <rect className="range" x={x(r.low)} y={y - 7} width={Math.max(x(r.high) - x(r.low), 2)} height={14} />
+            <rect className="range" style={r.colour ? { fill: r.colour } : undefined} x={x(r.low)} y={y - 7} width={Math.max(x(r.high) - x(r.low), 2)} height={14} />
             <line className="current" x1={x(r.current)} x2={x(r.current)} y1={y - 11} y2={y + 11} />
             <circle className="mid" cx={x(r.mid)} cy={y} r={5}>
               <title>

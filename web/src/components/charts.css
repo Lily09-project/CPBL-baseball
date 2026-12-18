@@ -113,7 +113,10 @@
 }
 
 .range-bars .mid {
-  fill: var(--teal);
+  /* Paper dot with an ink ring: visible on every row colour, ink included. */
+  fill: var(--bg-raised);
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 
 .range-bars .current {
@@ -177,4 +180,8 @@
   font-variant-numeric: tabular-nums;
   min-width: 3.5em;
   text-align: right;
+}
+
+.range-bars .range-muted .row-label {
+  fill: var(--muted);
 }

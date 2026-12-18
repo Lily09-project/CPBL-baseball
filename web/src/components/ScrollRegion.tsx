@@ -5,14 +5,21 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * scroll. When the table is wider than the screen and there is more to the
  * right, a short visible hint says so (phones show no scrollbar until you swipe).
  */
-export function ScrollRegion({ label, children }: { label: string; children: ReactNode }) {
+export function ScrollRegion({ label, children, stickyHead = false }: { label: string; children: ReactNode; stickyHead?: boolean }) {
   const region = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  // A sideways scroll box would trap a sticky header, so the header only sticks
+  // to the page while the whole table fits (wide screens, normal text size).
+  const [fits, setFits] = useState(false);
 
   useEffect(() => {
     const node = region.current;
     if (!node) return;
-    const check = () => setMore(node.scrollWidth - node.clientWidth - node.scrollLeft > 1);
+    const check = () => {
+      setMore(node.scrollWidth - node.clientWidth - node.scrollLeft > 1);
+      const table = node.firstElementChild as HTMLElement | null;
+      setFits(table ? table.scrollWidth <= node.clientWidth + 1 : false);
+    };
     check();
     node.addEventListener("scroll", check, { passive: true });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
@@ -26,7 +33,7 @@ export function ScrollRegion({ label, children }: { label: string; children: Rea
 
   return (
     <div className="scroll-wrap">
-      <div ref={region} className="table-scroll" role="region" aria-label={label} tabIndex={0}>
+      <div ref={region} className={stickyHead && fits ? "table-scroll table-sticky" : "table-scroll"} role="region" aria-label={label} tabIndex={0}>
         {children}
       </div>
       {more && (

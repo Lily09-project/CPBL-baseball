@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
-import { PercentileBar } from "../components/charts";
+import { ChartFrame, PercentileBar } from "../components/charts";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { addToComparison, comparisonCsv, comparisonInterval, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
 import { downloadText } from "../lib/csv";
 import { playerDetailsFile } from "../lib/data";
 import { formatDate, formatMetric } from "../lib/format";
+import { rankColour } from "../lib/palette";
 import { routeToHash } from "../lib/router";
-import type { LeagueData, PlayerDetail, PlayerType, Provenance } from "../lib/types";
+import type { LeagueData, MetricDefinition, PlayerDetail, PlayerType, Provenance } from "../lib/types";
 import "./Compare.css";
 import { Icon } from "../components/Icon";
 
@@ -78,6 +79,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
         </EmptyState>
       ) : (
         <>
+          {players.length > 1 && <PercentileDots players={players} definitions={definitions} />}
           {players.length > 1 && (
             <section className="card compare-summary" aria-labelledby="compare-summary-title">
               <h2 id="compare-summary-title">同指標並列比較</h2>
@@ -151,6 +153,88 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
         </>
       )}
     </div>
+  );
+}
+
+const SHAPES = ["circle", "square", "diamond"] as const;
+
+/**
+ * One 0–100 percentile track per metric with one marker per player, so who is
+ * higher reads at a glance. Percentiles already point "better is right" (a low
+ * strikeout rate ranks high). Markers that would overlap are nudged apart.
+ */
+function PercentileDots({ players, definitions }: { players: PlayerDetail[]; definitions: MetricDefinition[] }) {
+  const mark = (i: number) => ({ shape: SHAPES[i % SHAPES.length]!, colour: rankColour(i) });
+  return (
+    <section className="card compare-dots" aria-labelledby="compare-dots-title">
+      <h2 id="compare-dots-title">聯盟百分位一覽</h2>
+      <p className="dots-legend" aria-hidden="true">
+        {players.map((p, i) => (
+          <span key={p.player_id}>
+            <i className={`dot dot-${mark(i).shape}`} style={{ background: mark(i).colour }} />
+            {p.name}
+          </span>
+        ))}
+      </p>
+      <ChartFrame
+        title="越右越好（PR 50＝聯盟中位數）"
+        summary={definitions.map((d) => `${d.label}：${players.map((p) => `${p.name} PR ${p.percentiles[d.key] === undefined ? "無" : Math.round(p.percentiles[d.key]!)}`).join("、")}`).join("；")}
+        table={
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">指標</th>
+                {players.map((p) => <th key={p.player_id} scope="col" className="num">{p.name}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {definitions.map((d) => (
+                <tr key={d.key}>
+                  <th scope="row">{d.label}</th>
+                  {players.map((p) => (
+                    <td key={p.player_id} className="num">
+                      {formatMetric(p.metrics[d.key], d.fmt)}（PR {p.percentiles[d.key] === undefined ? "—" : Math.round(p.percentiles[d.key]!)}）
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        }
+      >
+        <ul className="dots-rows">
+          {definitions.map((d) => {
+            const placed = players.map((p, i) => ({ i, v: p.percentiles[d.key] })).filter((m): m is { i: number; v: number } => typeof m.v === "number");
+            const sorted = [...placed].sort((a, b) => a.v - b.v);
+            const offset = new Map<number, number>();
+            sorted.forEach((m, k) => {
+              const close = sorted.some((o, j) => j !== k && Math.abs(o.v - m.v) < 4);
+              offset.set(m.i, close ? [0, -9, 9][k % 3]! : 0);
+            });
+            return (
+              <li key={d.key}>
+                <span className="dots-label">{d.label}</span>
+                <span className="dots-track">
+                  <span className="dots-mid" />
+                  {placed.map((m) => (
+                    <i key={m.i} className={`dot dot-${mark(m.i).shape}`} style={{ left: `${m.v}%`, background: mark(m.i).colour, marginTop: offset.get(m.i) }} />
+                  ))}
+                </span>
+                <span className="dots-values">
+                  {players.map((p, i) => (
+                    <span key={p.player_id} style={{ color: mark(i).colour }}>
+                      <i className={`dot dot-${mark(i).shape} dot-small`} style={{ background: mark(i).colour }} />
+                      {formatMetric(p.metrics[d.key], d.fmt)}
+                    </span>
+                  ))}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="dots-axis"><span>PR 0</span><span>50</span><span>100</span></p>
+      </ChartFrame>
+    </section>
   );
 }
 

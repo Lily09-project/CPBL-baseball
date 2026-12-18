@@ -106,7 +106,8 @@ a.section-note {
 }
 
 .hero-odds {
-  align-self: end;
+  /* Start level with the headline's kicker: no empty block above the odds. */
+  align-self: start;
   min-width: 0;
   padding-top: var(--space-4);
   border-top: var(--rule-minor) solid var(--rule);
@@ -544,7 +545,7 @@ th.board-luck span + span {
 @media (min-width: 1100px) {
   .hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: end;
+    align-items: start;
   }
 
   .board {

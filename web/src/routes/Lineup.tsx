@@ -41,6 +41,9 @@ interface SimResult {
   games: number;
 }
 
+/** Shape of the placeholder bars before a run: decoration only, not data. */
+const PREVIEW_SHAPE = [12, 34, 58, 80, 92, 84, 66, 48, 32, 20, 12, 6];
+
 function LineupLab({ players, sim, league, provenance }: { players: PlayerSummary[]; sim: SimInputs; league: LeagueData; provenance: Provenance }) {
   const snapshot = provenance.snapshot_id;
   const [route, navigate] = useRoute();
@@ -330,9 +333,32 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
 
           <div aria-live="polite">
             {!result && !job && (
-              <p className="run-empty muted">
-                按下「模擬 {games.toLocaleString()} 場」後，這裡會顯示平均每場得分、得 5 分以上與被完封的機率，以及每場得分的分布；「搜尋更好的棒次」會嘗試兩兩對調棒次並檢查改善是否只是雜訊。
-              </p>
+              // A grey outline of the result, so the reader sees what the run will produce
+              // and the panel keeps its size when real numbers arrive.
+              <div className="run-preview" data-testid="run-preview">
+                <div className="result-kpis" aria-hidden="true">
+                  <div>
+                    <span className="stat-label">平均每場得分</span>
+                    <span className="stat-value">–.––</span>
+                  </div>
+                  <div>
+                    <span className="stat-label">得 5 分以上</span>
+                    <span className="stat-value">––%</span>
+                  </div>
+                  <div>
+                    <span className="stat-label">被完封</span>
+                    <span className="stat-value">––%</span>
+                  </div>
+                </div>
+                <div className="run-preview-bars" aria-hidden="true">
+                  {PREVIEW_SHAPE.map((h, i) => (
+                    <span key={i} style={{ height: `${h}%` }} />
+                  ))}
+                </div>
+                <p className="run-empty muted">
+                  按下「模擬 {games.toLocaleString()} 場」後，這裡會顯示平均每場得分、得 5 分以上與被完封的機率，以及每場得分的分布；「搜尋更好的棒次」會嘗試兩兩對調棒次並檢查改善是否只是雜訊。
+                </p>
+              </div>
             )}
             {result && runsPerGame !== null && (
               <div className="results" data-testid="sim-results">

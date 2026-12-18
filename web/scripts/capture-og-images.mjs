@@ -5,12 +5,28 @@
 // browser. Same look as the site: white paper, ink rules, square shapes, the fixed palette
 // from src/styles/tokens.css, and the line icons from src/components/Icon.tsx.
 import { chromium } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(here, "..", "public", "og");
+const dataDir = path.resolve(here, "..", "public", "data");
+const read = (name) => JSON.parse(readFileSync(path.join(dataDir, name), "utf8"));
+
+// Headline figures come from the published data files, never typed in here.
+const league = read("league.json");
+const players = read("players.json");
+const provenance = read("provenance.json");
+const pct = (v) => `${(v * 100).toFixed(1)}%`;
+const rate3 = (v) => v.toFixed(3).replace(/^0/, "");
+const leader = [...league.teams].sort((a, b) => b.simulation.first_place_probability - a.simulation.first_place_probability)[0];
+const trap = players
+  // Same rule as the site's small-sample list: at least 10 plate appearances.
+  .filter((p) => p.type === "batter" && p.trials >= 10 && p.talent?.obp && p.talent.obp.raw !== null)
+  .sort((a, b) => Math.abs(b.talent.obp.raw - b.talent.obp.mean) - Math.abs(a.talent.obp.raw - a.talent.obp.mean))[0];
+const passed = provenance.snapshots.filter((s) => s.quality_status === "pass").length;
+const snapshotDate = new Date(Date.parse(provenance.generated_at) + 8 * 3600e3).toISOString().slice(0, 10);
 
 const ICONS = {
   scout: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
@@ -21,10 +37,15 @@ const ICONS = {
 };
 
 const CARDS = [
-  { name: "talent", kicker: "實驗 01・Empirical Bayes", title: "真實實力估計", deck: "小樣本的好成績是實力還是運氣？", icon: "scout" },
+  { name: "talent", kicker: "實驗 01・真實實力", title: "真實實力估計", deck: "小樣本的好成績是實力還是運氣？", icon: "scout",
+    figure: `${rate3(trap.talent.obp.raw)}<span class="arrow">→</span>${rate3(trap.talent.obp.mean)}`, claim: `${trap.name}・${trap.trials} 打席的上壘率，收縮後的真實實力`,
+    foot: "小樣本陷阱：原始數據 → 收縮後估計" },
   { name: "lineup", kicker: "實驗 02・Monte Carlo", title: "打線實驗室", deck: "棒次怎麼排最會得分？", icon: "diamond" },
-  { name: "season", kicker: "實驗 03・情境模擬", title: "季末戰績模擬", deck: "從快照當時的戰績，誰最可能拿下半季第一？", icon: "trophy" },
-  { name: "data", kicker: "資料工程", title: "資料可信度", deck: "每個數字都能追溯到官方快照，並在瀏覽器重新驗證。", icon: "shield" },
+  { name: "season", kicker: "實驗 03・季末模擬", title: "季末戰績模擬", deck: "從快照當時的戰績，誰最可能拿下半季第一？", icon: "trophy",
+    figure: pct(leader.simulation.first_place_probability), claim: `${leader.team}拿下半季第一`,
+    foot: `模擬 ${league.simulations.toLocaleString("en-US")} 次・非官方分析` },
+  { name: "data", kicker: "資料可信度", title: "資料可信度", deck: "每個數字都能追溯到官方快照，並在瀏覽器重新驗證。", icon: "shield",
+    figure: `${passed}/${provenance.snapshots.length}`, claim: "份官方快照通過品質檢查・SHA-256 驗證" },
   { name: "batter", kicker: "球員檔案・打者", title: "打者真實實力", deck: "收縮後估計、80% 可信區間、快照軌跡與相似球員。", icon: "scout" },
   { name: "pitcher", kicker: "球員檔案・投手", title: "投手真實實力", deck: "收縮後估計、80% 可信區間、快照軌跡與相似球員。", icon: "ball" },
 ];
@@ -34,22 +55,30 @@ const page = (card) => `<!doctype html><html lang="zh-Hant-TW"><head><meta chars
   body { width: 1200px; height: 630px; background: #ffffff; color: #111111;
     font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; }
   .frame { position: absolute; inset: 48px 64px; border-top: 8px solid #111111; display: grid;
-    grid-template-rows: auto 1fr auto; }
+    grid-template-rows: auto auto 1fr auto; }
   .flag { display: flex; align-items: center; gap: 16px; padding: 20px 0 18px; border-bottom: 1px solid #e5e5e5; }
   .mark { background: #111111; color: #ffffff; font: 700 22px Georgia, serif; padding: 8px 12px; letter-spacing: .04em; }
   .name { font: 700 40px Georgia, serif; }
-  .body { display: grid; grid-template-columns: 1fr 220px; align-items: center; gap: 40px; }
+  .body.solo { grid-template-columns: minmax(0, 1fr); }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: center; gap: 40px; }
   .kicker { color: #006b40; font-weight: 700; font-size: 26px; letter-spacing: .06em; margin-bottom: 12px; }
   h1 { font-family: Georgia, "Songti TC", "Noto Serif CJK TC", "Microsoft JhengHei", serif; font-size: 92px; line-height: 1.05; }
   .deck { margin-top: 20px; font-size: 32px; color: #39393b; line-height: 1.45; }
   svg { width: 220px; height: 220px; }
-  .foot { border-top: 1px solid #111111; padding-top: 14px; font-size: 22px; color: #59595b; letter-spacing: .04em;
+  .status { background: #111111; color: #ffffff; font-size: 20px; letter-spacing: .06em; padding: 6px 16px; margin-top: -1px; }
+  .figure .arrow { font-size: .5em; vertical-align: .35em; margin: 0 .25em; }
+  .figure { white-space: nowrap; font: 700 150px/0.95 Georgia, serif; color: #006b40; font-variant-numeric: lining-nums tabular-nums; }
+  .claim { margin-top: 14px; white-space: nowrap; font-family: Georgia, "Songti TC", "Noto Serif CJK TC", "Microsoft JhengHei", serif; font-weight: 700; font-size: 48px; line-height: 1.15; }
+  .foot { border-top: 4px solid #111111; padding-top: 14px; font-size: 22px; color: #59595b; letter-spacing: .04em;
     display: flex; justify-content: space-between; }
 </style></head><body><div class="frame">
   <div class="flag"><span class="mark">CPBL</span><span class="name">Scouting Lab</span></div>
-  <div class="body"><div><p class="kicker">${card.kicker}</p><h1>${card.title}</h1><p class="deck">${card.deck}</p></div>
-    <svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">${ICONS[card.icon]}</svg></div>
-  <div class="foot"><span>中職公開數據・非官方分析實驗室</span><span>2026-09-30 快照</span></div>
+  <div class="status">■ ${snapshotDate} 快照版・資料已凍結</div>
+  <div class="body${card.figure ? " solo" : ""}"><div><p class="kicker">${card.kicker}</p>${card.figure
+    ? `<p class="figure">${card.figure}</p><p class="claim">${card.claim}</p>`
+    : `<h1>${card.title}</h1><p class="deck">${card.deck}</p>`}</div>
+    ${card.figure ? "" : `<svg viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">${ICONS[card.icon]}</svg>`}</div>
+  <div class="foot"><span>${card.foot ?? "中職公開數據・非官方分析實驗室"}</span><span>CPBL Scouting Lab</span></div>
 </div></body></html>`;
 
 mkdirSync(outDir, { recursive: true });

@@ -42,3 +42,94 @@
   display: grid;
   gap: 0;
 }
+
+/* ---- Snapshot timeline ---- */
+.timeline-card {
+  border-top: 4px solid var(--rule);
+}
+
+.timeline-card figcaption h2 {
+  margin: 0;
+}
+
+.timeline {
+  position: relative;
+  height: 130px;
+  margin: var(--space-5) var(--space-4) 0 var(--space-3);
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  height: 2px;
+  background: var(--ink);
+}
+
+.timeline-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-days li {
+  position: absolute;
+  bottom: 37px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+
+.timeline-dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--good);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.timeline-fail {
+  background: var(--bad);
+}
+
+.timeline-last {
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+}
+
+.timeline-label {
+  position: absolute;
+  top: calc(100% + 12px);
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.timeline-freeze {
+  position: absolute;
+  top: 0;
+  bottom: 22px;
+  border-left: 2px solid var(--gold);
+}
+
+.timeline-freeze span {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.timeline-last-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
