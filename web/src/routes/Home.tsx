@@ -86,10 +86,14 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
           <h1 id="home-title" className="hero-title">聯盟脈動</h1>
         )}
         {headline && (
-          <p className="hero-deck">
-            快照當時 <strong>{headline.leader.simulation.current_wins} 勝</strong>，剩 {headline.leader.simulation.games_remaining} 場。以得失分估計各隊強度，模擬剩餘賽程{" "}
-            {league.simulations.toLocaleString("zh-TW")} 次{headline.runnerUp ? `，最大威脅是${headline.runnerUp.team}。` : "。"}
-          </p>
+          <>
+            <dl className="hero-scoreboard" aria-label={`${headline.leader.team}半季快照`}>
+              <div><dt>已拿下</dt><dd>{headline.leader.simulation.current_wins} 勝</dd></div>
+              <div><dt>剩餘賽程</dt><dd>{headline.leader.simulation.games_remaining} 場</dd></div>
+              {headline.runnerUp && <div><dt>最接近的對手</dt><dd>{headline.runnerUp.team}</dd></div>}
+            </dl>
+            <p className="hero-deck">依各隊得失分估計強度，推演剩餘賽程。</p>
+          </>
         )}
         <div className="row hero-actions">
           <a className="btn btn-primary" href={routeToHash({ name: "season" })}>

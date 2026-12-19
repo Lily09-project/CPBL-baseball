@@ -605,3 +605,42 @@ th.board-luck span + span {
     display: none;
   }
 }
+
+.hero-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 1px;
+  margin: var(--space-4) 0 0;
+  border-block: 2px solid var(--rule);
+  background: var(--rule-hair);
+}
+
+.hero-scoreboard > div {
+  display: grid;
+  align-content: space-between;
+  gap: 4px;
+  padding: var(--space-3) var(--space-2);
+  background: var(--bg-sunken);
+  text-align: center;
+}
+
+.hero-scoreboard dt {
+  font: 600 var(--meta-size)/1.5 var(--font-meta);
+  color: var(--meta);
+}
+
+.hero-scoreboard dd {
+  margin: 0;
+  font: 700 clamp(1.125rem, 2vw, 1.55rem)/1.25 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.hero-scoreboard:not(:has(> :nth-child(3))) {
+  grid-template-columns: 1fr 1fr;
+}
+
+.hero-story .hero-deck {
+  margin-top: var(--space-2);
+  font-size: var(--step--1);
+}
