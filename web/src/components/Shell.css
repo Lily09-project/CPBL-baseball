@@ -513,3 +513,84 @@
     box-shadow: none;
   }
 }
+
+/* ---- v5.2 ballpark masthead: a stitched ball, a pill index, a light status line ---- */
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  background: none;
+}
+
+.brand-mark .ball {
+  fill: var(--bg-raised);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.brand-mark .seam,
+.brand-mark .stitches {
+  fill: none;
+  stroke: var(--clay);
+  stroke-width: 1.5;
+}
+
+.brand-text span {
+  letter-spacing: 0.42em;
+}
+
+.site-nav a {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--accent-ink);
+  background: var(--ink);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+.dateline-bar {
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.dateline,
+.dateline-frozen {
+  color: var(--muted);
+}
+
+.dateline-edition {
+  color: var(--ink);
+}
+
+.dateline-mark {
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+/* Four lab colours across the top of the colophon. */
+.site-footer {
+  border-top: 10px solid transparent;
+  border-image: linear-gradient(90deg, var(--teal) 0 25%, var(--navy) 25% 50%, var(--clay) 50% 75%, var(--gold) 75%) 1;
+}
+
+@media (min-width: 1081px) {
+  .site-nav a {
+    min-height: 44px;
+    margin: 10px 2px;
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-text strong {
+    font-size: 1.2rem;
+  }
+}

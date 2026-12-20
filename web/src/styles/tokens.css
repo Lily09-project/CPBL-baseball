@@ -40,6 +40,12 @@
   --chart-3: #a54800;
   --chart-4: #354f9d;
   --chart-grid: #e5e5e5;
+  /* v5.2 "ballpark" additions: a warm programme paper, and soft tints of the
+     green, clay and navy hues already used for data. Contrast checked at AA:
+     ink, muted, teal, clay and navy text on these surfaces, white on the solid hues. */
+  --paper-warm: #faf7f0;
+  --clay-soft: #f6e9df;
+  --navy-soft: #e7ebf5;
   --focus: #1151ff;
   --shadow: none;
 
@@ -83,11 +89,13 @@
   --rule-minor: 1px;
 
   /* Newspaper aliases: every one points at an existing colour token. */
-  --paper: var(--bg);
+  --paper: var(--paper-warm);
   --rule: var(--ink);
   --rule-hair: var(--line);
   --rule-mid: var(--line-strong);
   --kicker: var(--teal);
+  --clay: var(--chart-3);
+  --navy: var(--chart-4);
   --box-fill: var(--bg-sunken);
   --meta: var(--muted);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

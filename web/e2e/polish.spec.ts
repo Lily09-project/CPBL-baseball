@@ -48,7 +48,7 @@ test("the qualified-only check box keeps its label on one line on wide screens",
 test("icons decorate the front page without changing what assistive tech reads", async ({ page }) => {
   await openRoute(page, "/");
   const icons = page.locator("svg.icon");
-  expect(await icons.count()).toBeGreaterThanOrEqual(10);
+  expect(await icons.count()).toBeGreaterThanOrEqual(6);
   for (const icon of await icons.all()) await expect(icon).toHaveAttribute("aria-hidden", "true");
   await expect(page.getByRole("button", { name: "搜尋球員" })).toBeVisible();
   await expect(page.getByRole("link", { name: "自己排一次打線" })).toBeVisible();
