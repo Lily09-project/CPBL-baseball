@@ -47,7 +47,7 @@ a.section-note {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6) var(--space-7);
-  padding: var(--space-6) 0 var(--space-6);
+  padding: var(--space-5) 0 var(--space-6);
   border-bottom: var(--rule-major) solid var(--rule);
 }
 
@@ -68,8 +68,10 @@ a.section-note {
 }
 
 .hero-kicker-tag {
+  padding: 3px 8px;
+  background: var(--kicker);
+  color: var(--accent-ink);
   font-weight: 700;
-  color: var(--kicker);
 }
 
 .hero-title {
@@ -121,11 +123,12 @@ a.section-note {
 }
 
 .odds-seg {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   min-width: 0;
   overflow: hidden;
-  padding: 0 var(--space-3);
+  justify-content: center;
   font-family: var(--font-meta);
   font-size: var(--step--1);
   font-weight: 700;
@@ -134,9 +137,13 @@ a.section-note {
 }
 
 .odds-seg-label {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: none;
+}
+
+@container (min-width: 9em) {
+  .odds-seg-label {
+    display: block;
+  }
 }
 
 .hero-odds .chart-title {
@@ -568,6 +575,23 @@ th.board-luck span + span {
 
 /* ---- Phones ---- */
 @media (max-width: 640px) {
+  .hero {
+    gap: var(--space-4);
+  }
+
+  .hero-title {
+    font-size: clamp(1.6rem, 7.8vw, 2.5rem);
+  }
+
+  .hero-figure {
+    font-size: min(2.5em, 21vw);
+  }
+
+  .hero-deck {
+    font-size: var(--step-0);
+    margin-top: var(--space-3);
+  }
+
   .hero-actions .btn {
     flex: 1 1 auto;
   }
@@ -580,4 +604,43 @@ th.board-luck span + span {
   .board-luck {
     display: none;
   }
+}
+
+.hero-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 1px;
+  margin: var(--space-4) 0 0;
+  border-block: 2px solid var(--rule);
+  background: var(--rule-hair);
+}
+
+.hero-scoreboard > div {
+  display: grid;
+  align-content: space-between;
+  gap: 4px;
+  padding: var(--space-3) var(--space-2);
+  background: var(--bg-sunken);
+  text-align: center;
+}
+
+.hero-scoreboard dt {
+  font: 600 var(--meta-size)/1.5 var(--font-meta);
+  color: var(--meta);
+}
+
+.hero-scoreboard dd {
+  margin: 0;
+  font: 700 clamp(1.125rem, 2vw, 1.55rem)/1.25 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.hero-scoreboard:not(:has(> :nth-child(3))) {
+  grid-template-columns: 1fr 1fr;
+}
+
+.hero-story .hero-deck {
+  margin-top: var(--space-2);
+  font-size: var(--step--1);
 }
