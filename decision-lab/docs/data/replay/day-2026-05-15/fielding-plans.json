@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "training_version": 5,
+  "engine_contract": 5,
+  "batch_id": "ca3bb63f9f0d391fb1b2f67c53902f4b29110e9f50597fd813f24d161c3a5e27",
+  "date": "2026-05-15",
+  "status": "conditional_only",
+  "source": "2023–2024 ldkrsi fielding history; cutoff-safe catcher pitch history",
+  "source_hashes": {
+    "ldkrsi:2024": "90082a8296f44f88998778b18fcd3b684b23472494e09eadbff0e4b690860e62",
+    "ldkrsi:2023": "a045636f01cd523d2dfd8a2064f744d2a9232dbef89808cd21341def4cd187fd"
+  },
+  "replay_index_sha256": "9beb219f6f81c5181b245ff24a4c795dd9715b7f4acaebb0da755e608ba63ac0",
+  "counts": {
+    "unknown_pas": 25,
+    "unknown_late_pas": 14,
+    "pas_with_plan": 0,
+    "late_pas_with_plan": 0,
+    "candidate_plans": 0
+  },
+  "plans": {}
+}

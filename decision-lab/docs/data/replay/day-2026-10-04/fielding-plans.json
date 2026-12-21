@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "training_version": 5,
+  "engine_contract": 5,
+  "batch_id": "3b970badf058ecd54d8244df403e9466b30168c36b253e834bdca5bbfd7c464b",
+  "date": "2026-10-04",
+  "status": "conditional_only",
+  "source": "2023–2024 ldkrsi fielding history; cutoff-safe catcher pitch history",
+  "source_hashes": {
+    "ldkrsi:2024": "90082a8296f44f88998778b18fcd3b684b23472494e09eadbff0e4b690860e62",
+    "ldkrsi:2023": "a045636f01cd523d2dfd8a2064f744d2a9232dbef89808cd21341def4cd187fd"
+  },
+  "replay_index_sha256": "5aa56b6fed17c43f2aaf077f5f3161e9ee5bcee6278c9b586536ce0cfd2e5849",
+  "counts": {
+    "unknown_pas": 15,
+    "unknown_late_pas": 9,
+    "pas_with_plan": 5,
+    "late_pas_with_plan": 2,
+    "candidate_plans": 10
+  },
+  "plans": {
+    "2026-270-h005": {
+      "rebas:CPBL:yDdjY": {
+        "incoming": "rebas:CPBL:yDdjY",
+        "incoming_position": "RF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      },
+      "rebas:CPBL:0uRxO": {
+        "incoming": "rebas:CPBL:0uRxO",
+        "incoming_position": "LF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          },
+          {
+            "player": "rebas:CPBL:b3UAW",
+            "from_position": "LF",
+            "to_position": "RF"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      }
+    },
+    "2026-270-h014": {
+      "rebas:CPBL:0uRxO": {
+        "incoming": "rebas:CPBL:0uRxO",
+        "incoming_position": "LF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          },
+          {
+            "player": "rebas:CPBL:b3UAW",
+            "from_position": "LF",
+            "to_position": "RF"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      },
+      "rebas:CPBL:yDdjY": {
+        "incoming": "rebas:CPBL:yDdjY",
+        "incoming_position": "RF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      }
+    },
+    "2026-270-h023": {
+      "rebas:CPBL:0uRxO": {
+        "incoming": "rebas:CPBL:0uRxO",
+        "incoming_position": "LF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          },
+          {
+            "player": "rebas:CPBL:b3UAW",
+            "from_position": "LF",
+            "to_position": "RF"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      },
+      "rebas:CPBL:yDdjY": {
+        "incoming": "rebas:CPBL:yDdjY",
+        "incoming_position": "RF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      }
+    },
+    "2026-270-h032": {
+      "rebas:CPBL:0uRxO": {
+        "incoming": "rebas:CPBL:0uRxO",
+        "incoming_position": "LF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          },
+          {
+            "player": "rebas:CPBL:b3UAW",
+            "from_position": "LF",
+            "to_position": "RF"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      },
+      "rebas:CPBL:yDdjY": {
+        "incoming": "rebas:CPBL:yDdjY",
+        "incoming_position": "RF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      }
+    },
+    "2026-270-h041": {
+      "rebas:CPBL:yDdjY": {
+        "incoming": "rebas:CPBL:yDdjY",
+        "incoming_position": "RF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      },
+      "rebas:CPBL:0uRxO": {
+        "incoming": "rebas:CPBL:0uRxO",
+        "incoming_position": "LF",
+        "moves": [
+          {
+            "player": "rebas:CPBL:IbHQY",
+            "from_position": "RF",
+            "to_position": "SS"
+          },
+          {
+            "player": "rebas:CPBL:b3UAW",
+            "from_position": "LF",
+            "to_position": "RF"
+          }
+        ],
+        "retained_dh": "rebas:CPBL:8JvUf",
+        "cutoff": "2026-10-04",
+        "requires_confirmation": true
+      }
+    }
+  }
+}

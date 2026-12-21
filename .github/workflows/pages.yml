@@ -103,6 +103,10 @@ jobs:
           grep -Fq "CPBL Scouting Lab" "$RUNNER_TEMP/pages-index.html"
           fetch_public data/manifest.json "$RUNNER_TEMP/pages-manifest.json"
           grep -Fq '"schema_version":"2.0"' "$RUNNER_TEMP/pages-manifest.json"
+          fetch_public decision-lab/ "$RUNNER_TEMP/pages-decision.html"
+          grep -Fq '臨場用人決策' "$RUNNER_TEMP/pages-decision.html"
+          fetch_public decision-lab/data/replay/dates.json "$RUNNER_TEMP/pages-decision-dates.json"
+          grep -Fq '"default_date"' "$RUNNER_TEMP/pages-decision-dates.json"
       - name: Verify the public source revision and assets
         env:
           EXPECTED_SHA: ${{ github.sha }}

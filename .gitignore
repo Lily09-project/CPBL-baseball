@@ -53,6 +53,7 @@ first-build.sha256
 web/node_modules/
 web/dist/
 web/public/data/
+web/public/decision-lab/
 web/coverage/
 web/playwright-report/
 web/test-results/

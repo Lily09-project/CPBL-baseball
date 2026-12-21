@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-Hant" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="比較中職代打與換投人選、安排場上名單，逐打席回放 2026 年例行賽。">
+<title>臨場用人決策 | 中職數據實驗室</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="中職數據實驗室">
+<meta property="og:title" content="臨場用人決策 | 中職數據實驗室">
+<meta property="og:description" content="比較中職代打與換投人選、安排場上名單，逐打席回放 2026 年例行賽。">
+<meta property="og:url" content="https://lily09-project.github.io/CPBL-baseball/decision-lab/">
+<meta property="og:image" content="https://lily09-project.github.io/CPBL-baseball/decision-lab/og-image.png">
+<meta property="og:image:width" content="1708">
+<meta property="og:image:height" content="833">
+<meta property="og:image:alt" content="代打評估畫面：同一局勢下比較板凳候選的估計差距">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#172554">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="style.css?v=cpbl-integration-1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%231e40af'/><path d='M9 9c4 4 4 10 0 14M23 9c-4 4-4 10 0 14' stroke='white' stroke-width='2' fill='none'/></svg>">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<noscript><p class="site-notice">本站需要 JavaScript 才能載入球員與計算評估。請啟用後重新整理；資料來源仍可在頁尾查看。</p></noscript>
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+  <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6M12 7v5l3 2"/></symbol>
+  <symbol id="icon-compare" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M13 16V7M18 16v-8"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/><path d="M20 13v7H4V4h11"/></symbol>
+  <symbol id="icon-clear" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+  <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16m5-12 3-3 3 3m-6 16 3 3 3-3"/></symbol>
+  <symbol id="icon-collapse" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16m5-15 3 3 3-3m-6 22 3-3 3 3"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8"/></symbol>
+  <symbol id="icon-apply" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="icon-bat" viewBox="0 0 24 24"><path d="m4 20 3-3m0 0 4-3 9-9-1-1-9 9-3 4Zm-3 0 3 3"/></symbol>
+  <symbol id="icon-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 5c5 4 5 10 0 14M17 5c-5 4-5 10 0 14"/></symbol>
+</defs></svg>
+<a class="skip-link" href="#workspace">跳到情境設定</a>
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="white"/>
+        <g transform="rotate(-28 20 20)" fill="none" stroke-linecap="round">
+          <path d="M9 6 Q21 20 9 34 M31 6 Q19 20 31 34" stroke-width="1.4"/>
+          <path d="M9 11l5-2m-3 7 5-1m-4 6h5m-6 5 5 1m-7 4 5 2 M31 11l-5-2m3 7-5-1m4 6h-5m6 5-5 1m7 4-5 2" stroke-width="1.8"/>
+        </g>
+      </svg>
+      <div><h1><span>中職數據實驗室</span><span class="brand-sep" aria-hidden="true"> | </span><span class="brand-tail">臨場用人決策</span></h1><small class="lab-home"><a href="https://lily09-project.github.io/CPBL-baseball/" data-lab-home>返回實驗室首頁</a></small></div>
+    </div>
+    <svg class="park-skyline" viewBox="0 0 620 90" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="skyFade"><stop offset=".3" stop-color="#fbfaf6"/><stop offset="1" stop-color="#fbfaf6" stop-opacity="0"/></linearGradient>
+        <g id="lightTower" fill="#356753">
+          <path d="M-2 0h4l2 65h-8Z"/>
+          <rect x="-16" y="-11" width="32" height="15" rx="2"/>
+          <path stroke="#fff6cc" stroke-width="3" stroke-dasharray="3 2" d="M-14-6h28M-14-1h28"/>
+        </g>
+        <g id="parkFlag"><path stroke="#36604e" stroke-width="2" d="M0 0v20"/><path fill="#cf6738" d="M1 0 17 4 1 8Z"/></g>
+      </defs>
+      <circle cx="452" cy="56" r="41" fill="#ffe7bf"/>
+      <circle cx="452" cy="56" r="32" fill="#ffba72"/>
+      <path fill="#dce9da" d="M0 90Q118 34 225 58T395 52Q431 39 464 58Q565 19 620 43V90Z"/>
+      <path fill="#aac9b3" d="M40 90Q168 43 300 71T493 63Q568 37 620 58V90Z"/>
+      <use href="#lightTower" transform="translate(211 39) rotate(-8) scale(.75)"/>
+      <use href="#lightTower" transform="translate(551 24) rotate(9)"/>
+      <use href="#parkFlag" x="321" y="37"/><use href="#parkFlag" x="350" y="35"/><use href="#parkFlag" x="379" y="37"/>
+      <path fill="#27604b" d="M280 90V57H417V90Z"/>
+      <path stroke="#e8dbad" stroke-width="3" stroke-dasharray="5 4" d="M294 65H405M294 72H405"/>
+      <path fill="#488366" d="M65 56Q340 108 620 42V90H65Z"/>
+      <path fill="none" stroke="#ffebc5" stroke-width="2" d="M65 63Q340 115 620 49"/>
+      <path fill="#194835" d="M57 68Q340 120 620 57V90H57Z"/>
+      <path fill="none" stroke="#fbfaf6" stroke-opacity=".55" stroke-dasharray="2 4" stroke-width="4" d="M57 75Q340 127 620 64"/>
+      <path fill="none" stroke="#427560" stroke-linecap="round" stroke-width="2" d="M281 19q6-1 9 4 2-6 9-7m-36 13q4 0 6 3 2-4 6-4"/>
+      <rect width="240" height="90" fill="url(#skyFade)"/>
+    </svg>
+  </div>
+</header>
+
+<div class="workspace-navigation">
+<section class="audience-control" aria-label="選擇使用方式"><nav class="entry-nav" aria-label="主要入口"><div class="seg" id="audienceSeg"><button type="button" data-entry="general" class="on" aria-pressed="true" aria-current="page" disabled>一般使用者</button><button type="button" data-entry="team" aria-pressed="false" disabled>球隊</button><button type="button" data-entry="review" aria-pressed="false" disabled><svg class="ui-icon" aria-hidden="true"><use href="#icon-history"/></svg>單日分析</button></div></nav><p id="audienceStatus" class="mut" role="status"></p></section>
+<nav class="feature-nav" aria-label="一般使用者功能">
+  <button type="button" data-page="evaluation" aria-current="page" disabled><svg class="ui-icon" aria-hidden="true"><use href="#icon-compare"/></svg>換打／換投評估</button>
+  <button type="button" data-page="lineup" disabled><svg class="ui-icon" aria-hidden="true"><use href="#icon-ball"/></svg>我方場上名單</button>
+</nav>
+</div>
+<!-- 歷史回放與自訂評估分開 -->
+<div id="backtestBar" class="backtest-bar" hidden>
+  <div class="replay-date-control">
+    <label for="replayDate">比賽日期</label>
+    <select id="replayDate"><option value="2026-10-04">2026/10/04</option></select>
+    <button type="button" id="replayCatalogRetry" hidden>重新載入日期</button>
+    <span id="replayDateStatus" role="status"></span>
+    <a id="replayFeatured" class="link" hidden>看本日案例</a>
+    <label for="replayCase" class="sr-only">依情境選擇回放案例</label>
+    <select id="replayCase" hidden><option value="">依情境找案例</option></select>
+  </div>
+  <div class="seg" id="backtestSeg" role="group" aria-label="單日分析內容"><button type="button" data-sub="season" class="on">當日總覽</button><button type="button" data-sub="replay">逐打席回放</button></div>
+</div>
+<section id="lineupPage" class="lineup-page" hidden aria-labelledby="lineupTitle">
+  <div class="lineup-heading"><div><h2 id="lineupTitle" tabindex="-1">我方場上名單</h2></div><div><label class="f" for="lineupTeam">配置球隊</label><select id="lineupTeam"></select></div></div>
+  <div class="seg" role="group" aria-label="場上名單操作"><button type="button" id="lineupSetupTab" class="on" aria-pressed="true">設定先發</button><button type="button" id="lineupChangeTab" aria-pressed="false">設定換人</button></div>
+  <section id="lineupChanges" class="card" hidden aria-label="設定換人">
+    <div class="card-b"><div class="row2">
+      <div><label class="f" for="lineupChangeKind">調度類型</label><select id="lineupChangeKind"><option value="ph">代打</option><option value="pen">換投</option></select></div>
+      <div><label class="f" for="lineupChangeOut">換下球員</label><select id="lineupChangeOut"></select></div>
+      <div><label class="f" for="lineupChangeIn">換上球員</label><select id="lineupChangeIn"></select></div>
+    </div><p class="mut" id="lineupChangeSource"></p><label id="lineupChangeCheck"><input type="checkbox" id="lineupChangeConfirm"> <span id="lineupChangeRule"></span></label>
+    <div class="lineup-actions"><button type="button" id="lineupRecord" class="primary" disabled>記錄換人</button><button type="button" id="lineupUndoChange" hidden>復原上次換人</button><button type="button" data-page="evaluation">前往換打／換投評估 →</button></div>
+    <p id="lineupChangeStatus" role="status"></p><ol id="lineupChangeHistory"></ol></div>
+  </section>
+  <div id="lineupSetup">
+  <div class="lineup-tools"><div class="lineup-status"><span id="lineupStatus"></span><strong id="lineupFilled"></strong><button type="button" id="lineupJumpOrder" hidden>跳到打擊順序 ↓</button></div></div>
+  <div class="lineup-layout">
+    <section class="card lineup-field-card" aria-label="守備配置"><div class="card-h"><h3 data-icon="shield">守備配置</h3><button id="lineupSwapField" type="button" aria-pressed="false">互換守位</button><span id="lineupFieldHint" class="mut" role="status">點守位選球員</span></div><div class="lineup-field">
+      <svg viewBox="0 0 600 520" aria-hidden="true">
+        <defs>
+          <pattern id="lineupGrass" width="58" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="58" height="58" fill="#28815b"/><rect width="29" height="58" fill="#339263"/>
+          </pattern>
+        </defs>
+        <path class="field-grass" d="M300 490 20 210Q300-135 580 210Z"/>
+        <path class="field-dirt" d="M300 470 127 297A190 190 0 0 1 473 297Z"/>
+        <path fill="url(#lineupGrass)" d="m300 450-130-130 130-130 130 130Z"/>
+        <path class="field-line" d="M38 208 300 470 562 208M300 470 150 320 300 170 450 320Z"/>
+        <circle class="field-mound" cx="300" cy="320" r="26"/>
+        <path class="field-base" d="m300 464 10 5v9l-10 8-10-8v-9Z M300 158l12 12-12 12-12-12Z"/>
+      </svg>
+      <button type="button" data-field="LF" style="--x:19%;--y:24%"></button><button type="button" data-field="CF" style="--x:50%;--y:15%"></button><button type="button" data-field="RF" style="--x:81%;--y:24%"></button>
+      <button type="button" data-field="SS" style="--x:34%;--y:44%"></button><button type="button" data-field="2B" style="--x:66%;--y:44%"></button><button type="button" data-field="3B" style="--x:19%;--y:62%"></button><button type="button" data-field="1B" style="--x:81%;--y:62%"></button><button type="button" data-field="P" style="--x:50%;--y:66%"></button><button type="button" data-field="C" style="--x:50%;--y:89%"></button>
+    </div><div class="lineup-dh"><button type="button" data-field="DH"></button><p class="mut">DH 不占守備位置</p></div></section>
+    <section class="card lineup-order-card" aria-labelledby="lineupOrderTitle"><div class="card-h"><h3 data-icon="order" id="lineupOrderTitle" tabindex="-1">打擊順序</h3><button id="lineupSwapOrder" type="button" aria-pressed="false">互換棒次</button><span id="lineupOrderHint" class="mut" role="status">↑↓ 調整棒次</span></div><div class="card-b"><div class="lineup-pitcher"><span>場上投手</span><button type="button" id="lineupPitcherPick"><strong id="lineupPitcherName">選擇投手</strong><span aria-hidden="true">⌄</span></button></div><div id="lineupRows"></div></div></section>
+  </div>
+<details class="lineup-unavailable"><summary>記錄已退場／不可用球員</summary><p class="mut">退場與不可用紀錄只保留在目前頁面，關閉或重新整理後重置。</p><div id="lineupUnavailable"></div></details>
+  <p id="lineupWarnings" class="mut"></p><div class="lineup-swap-tools"><span id="lineupSwapHint" role="status"></span><button id="lineupSwapCancel" type="button" hidden>取消互換</button><button id="lineupSwapUndo" type="button" hidden>復原互換</button></div>
+  <div class="lineup-apply-bar">
+    <p id="lineupMessage" role="status" aria-live="polite"></p><p id="lineupAlert" class="sr-only" role="alert"></p>
+    <button type="button" id="lineupApply" class="primary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"/></svg><span id="lineupApplyLabel">套用配置</span></button>
+  </div>
+  <div class="lineup-actions"><button type="button" id="lineupReset">恢復預設名單</button><button type="button" data-page="evaluation">前往換打／換投評估 →</button></div>
+  <p class="mut">修改先發只更新評估配置。記錄正式調度請切換到「設定換人」。</p>
+  <details id="lineupBackup" class="lineup-backup"><summary>備份名單</summary>
+    <button id="lineupExport" type="button">下載名單</button>
+    <label for="lineupImport">匯入名單草稿</label>
+    <input id="lineupImport" type="file" accept=".json,application/json">
+  </details>
+  <p class="mut lineup-footnote" id="lineupSeasonNote">預設為 2026 最後 30 場最常先發的球員；名單不會跨裝置同步。</p>
+  </div>
+  <dialog id="lineupPicker" aria-labelledby="lineupPickerTitle"><div class="lineup-picker-head"><h3 id="lineupPickerTitle">選擇球員</h3><button type="button" id="lineupPickerClose" aria-label="關閉球員選擇">×</button></div><label class="f" for="lineupSearch">搜尋球員</label><input type="search" id="lineupSearch" placeholder="姓名或 2026 背號…"><div id="lineupPlayerList"></div></dialog>
+</section>
+
+<section id="reviewPage" class="review-page" hidden aria-labelledby="reviewTitle">
+<div id="historyDayContent">
+  <div class="review-heading"><div><h2 id="reviewTitle" tabindex="-1">2026/10/04 單日分析</h2></div><div><label class="f" for="reviewTeam">觀察球隊</label><select id="reviewTeam"></select></div></div>
+<div id="reviewBody" aria-live="polite"><p class="mut">載入中…</p></div>
+<details class="history-background"><summary>賽前狀態與假設</summary>
+  <section class="card"><div class="card-h"><h3 data-icon="activity">賽季中球員狀態</h3><div class="seg" id="historyRoleSeg"><button type="button" data-history-role="pitchers" class="on" aria-pressed="true">換投準備</button><button type="button" data-history-role="hitters" aria-pressed="false">換打準備</button></div></div><div class="card-b"><label class="f" for="historyPlayer">球員（當日前有出賽紀錄）</label><select id="historyPlayer"></select><div id="historyPitchInputs" class="row2" style="margin-top:12px"><div><label class="f" for="historyPitchCount">模擬本場已投球數</label><input id="historyPitchCount" type="number" min="0" max="160" step="1" value="0"></div><div><label class="f" for="historyStarter">本場角色</label><select id="historyStarter"><option value="0">後援</option><option value="1">先發</option></select></div></div><div id="historyPlayerContext" aria-live="polite"></div></div></section>
+          <details class="prefs" id="prefsPanel">
+            <summary>我的預設・進階設定</summary>
+            <div class="prefs-body">
+              <div class="prefs-row">
+                <span class="f">我的歷史情境 <span class="mut" data-runtime-date>2026/10/04</span></span>
+                <div class="preset-actions"><button type="button" id="presetSave">存成預設</button><button type="button" id="presetLoad">載入預設</button><button type="button" id="presetClear">重設歷史情境</button></div>
+                <p class="mut" id="presetStatus" role="status"></p>
+              </div>
+              <div class="prefs-row" hidden>
+                <label class="f" for="recentWeight">近況影響 <output id="recentWeightOut">0%</output></label>
+                <input type="range" id="recentWeight" min="0" max="100" step="10" value="0">
+                <div class="range-ends mut"><span>看全季</span><span>重視近 30 天</span></div>
+              </div>
+              <div class="prefs-row">
+                <label class="f" for="fatigueLevel">連投疲勞</label>
+                <select id="fatigueLevel"><option value="0">不計</option><option value="1">輕微</option><option value="2">明顯</option></select>
+                <input type="hidden" id="fatigueD2" value="0"><input type="hidden" id="fatigueD3" value="0">
+                <p class="mut">情境假設，非實證扣分。</p>
+              </div>
+            </div>
+          </details>
+
+</details>
+<details class="history-method"><summary>比較依據</summary><p id="historyMethodScope"></p><p>賽前名單與換人差值皆為估計。</p></details>
+
+<section class="card"><div class="card-h"><h3 data-icon="target">賽前近期配球</h3></div><div class="card-b"><label class="f" for="historyPitcher">投手</label><select id="historyPitcher"></select></div></section><div id="historyPitchChange"></div></div></section>
+
+<div class="matchday-intro">
+  <p class="data-scope" id="dataScope">中職一軍 2026 球季</p>
+</div>
+<nav class="mobile-jump" aria-label="頁面區域"><a href="#workspace">情境設定</a><a href="#result" hidden>查看結果 <span aria-hidden="true">↓</span></a></nav>
+<main id="evaluationPage">
+  <aside id="workspace" tabindex="-1">
+    <!-- 自訂情境 -->
+    <div id="customPanel">
+      <div class="card">
+        <div class="card-h"><h2 data-icon="sliders">情境設定</h2></div>
+        <div class="card-b">
+          <div class="demo-entry" id="demoEntry">
+            <div class="demo-mini" id="demoSituation">
+              <strong>統一 <em>1：2</em> 富邦 <i aria-hidden="true"></i></strong>
+              <span>8 局上・一出局・二壘有人</span>
+            </div>
+            <button type="button" class="btn-demo" id="demoBtn" aria-describedby="demoSituation demoStatus" disabled>看示範情境</button>
+            <p class="mut" id="demoStatus" role="status"></p>
+          </div>
+          <div class="seg full" id="viewSeg" role="group" aria-label="評估方向">
+            <button type="button" data-view="offense" class="on"><svg class="ui-icon" aria-hidden="true"><use href="#icon-bat"/></svg>我方進攻・<wbr>評估代打</button>
+            <button type="button" data-view="defense"><svg class="ui-icon" aria-hidden="true"><use href="#icon-ball"/></svg>我方防守・<wbr>評估換投</button>
+          </div>
+          <div class="row2">
+            <div><label class="f" for="myTeam"><i id="myTeamColor" class="team-dot" aria-hidden="true"></i>我方球隊</label><select id="myTeam"><option value="">載入球隊中…</option></select></div>
+            <div><label class="f" for="oppTeam"><i id="oppTeamColor" class="team-dot" aria-hidden="true"></i>對手球隊</label><select id="oppTeam"><option value="">載入球隊中…</option></select></div>
+          </div>
+          <div id="lineupSummary" class="lineup-summary"><span class="lineup-summary-text">可直接選擇球員</span><span class="lineup-summary-actions"><span class="selection-badge">自由選人</span></span></div>
+          <div class="state">
+            <div class="state-control">
+              <label class="f" data-icon="clock" id="inningLabel">局數</label>
+              <div class="stepper" role="group" aria-labelledby="inningLabel">
+                <button type="button" id="innDown" aria-label="減一局">−</button>
+                <span class="val num" id="innVal" aria-live="polite">1</span>
+                <button type="button" id="innUp" aria-label="加一局">+</button>
+                <div class="seg" id="halfSeg" role="group" aria-label="上下半局" style="margin-left:6px">
+                  <button type="button" data-half="away" class="on">上</button>
+                  <button type="button" data-half="home">下</button>
+                </div>
+              </div>
+              <div class="out-setting"><span class="f" data-icon="outs">出局數</span><div class="outs" id="outs"><button type="button" data-o="1" aria-label="1 出局"></button><button type="button" data-o="2" aria-label="2 出局"></button></div><output id="outsValue">0 出局</output></div>
+            </div>
+            <div class="base-setting">
+              <label class="f" data-icon="diamond" id="basesLabel">壘上跑者</label>
+              <svg class="diamond" viewBox="0 0 120 100" id="diamond">
+                <path d="M60 92 L100 52 L60 12 L20 52 Z" fill="#cde8d9" stroke="#52836a" stroke-width="2"/>
+                <circle cx="60" cy="52" r="7" fill="#c98a5e"/>
+                <path d="M57 52h6" stroke="white" stroke-width="2"/>
+                <rect class="base" data-b="2" x="51" y="3" width="18" height="18" transform="rotate(45 60 12)" fill="var(--panel)" stroke="var(--muted)" stroke-width="2"/>
+                <rect class="base" data-b="1" x="91" y="43" width="18" height="18" transform="rotate(45 100 52)" fill="var(--panel)" stroke="var(--muted)" stroke-width="2"/>
+                <rect class="base" data-b="4" x="11" y="43" width="18" height="18" transform="rotate(45 20 52)" fill="var(--panel)" stroke="var(--muted)" stroke-width="2"/>
+                <path d="M54 86 h12 v4 l-6 6 l-6 -6 z" fill="var(--muted)"/>
+              </svg>
+              <div id="baseControls" role="group" aria-labelledby="basesLabel"><button type="button" data-b="1">一壘</button><button type="button" data-b="2">二壘</button><button type="button" data-b="4">三壘</button></div>
+            </div>
+          </div>
+          <div class="row2 score-controls">
+            <div><label class="f" data-icon="score" for="myScore">我方得分</label><div class="score-stepper"><button type="button" data-score="myScore" data-delta="-1" aria-label="我方減一分">−</button><input type="number" id="myScore" min="0" step="1" value="0"><button type="button" data-score="myScore" data-delta="1" aria-label="我方加一分">+</button></div></div>
+            <div><label class="f" data-icon="score" for="oppScore">對手得分</label><div class="score-stepper"><button type="button" data-score="oppScore" data-delta="-1" aria-label="對手減一分">−</button><input type="number" id="oppScore" min="0" step="1" value="0"><button type="button" data-score="oppScore" data-delta="1" aria-label="對手加一分">+</button></div></div>
+          </div>
+
+          <p id="extraInningHint" class="mut hidden">延長局預設二壘有人；最多 12 局。</p>
+          <!-- 進攻 -->
+          <div id="offenseFields">
+            <div><label class="f" data-icon="ball" for="oppPitcher">對方投手</label><select id="oppPitcher"></select></div>
+            <div class="row2" style="margin-top:14px">
+              <div><label class="f" data-icon="bat" for="dueBatter">輪到的打者</label><select id="dueBatter"></select></div>
+              <div><label class="f" data-icon="shield" for="duePos">目前守位</label><select id="duePos" aria-describedby="duePosLock"></select><p id="duePosLock" class="lock-note" hidden>依場上名單固定</p></div>
+            </div>
+            <div style="margin-top:14px">
+              <label class="f" data-icon="users" id="benchLabel">板凳候選</label>
+              <div id="benchAvailability" class="today-availability" aria-live="polite"></div>
+              <details id="benchEligibility" class="candidate-eligibility" hidden></details>
+              <details id="benchEditor" class="candidate-editor"><summary>調整候選名單</summary>
+              <label class="f search-label" for="benchFilter">搜尋板凳球員</label><input type="search" id="benchFilter" placeholder="姓名或 2026 背號…">
+              <button type="button" class="link bench-toggle-all" id="benchToggleAll">全部展開</button>
+              <div class="checklist" id="benchList" role="group" aria-labelledby="benchLabel" style="margin-top:6px"></div>
+              <div class="mini-actions"><button type="button" class="link" id="benchAll" aria-label="全選所有板凳球員">全選</button><button type="button" class="link" id="benchNone" aria-label="清除所有板凳球員">清除</button></div>
+              </details>
+            </div>
+          </div>
+
+          <!-- 防守 -->
+          <div id="defenseFields" class="hidden">
+            <div><label class="f" data-icon="ball" for="myPitcher">我方場上投手</label><select id="myPitcher" aria-describedby="myPitcherLock"></select><p id="myPitcherLock" class="lock-note" hidden>依名單鎖定。一般使用者模式可調整。</p></div>
+            <div class="row2" style="margin-top:14px">
+              <div><label class="f" data-icon="gauge" for="pitchCount">本場已投球數</label><input type="number" id="pitchCount" min="0" max="160" value="0"></div>
+              <div><label class="f" data-icon="user" id="roleLabel">本場角色</label><div class="seg full" id="roleSeg" role="group" aria-labelledby="roleLabel"><button type="button" data-r="1">先發</button><button type="button" data-r="0" class="on">後援</button></div></div>
+            </div>
+            <p class="mut" id="pcHint"></p>
+              <div class="bullpen-scenario-setup" id="bullpenScenarioSetup" hidden>
+                <p id="bullpenScenarioStatus" role="status"></p>
+                <button type="button" class="link" id="restoreBullpenPitchCount" hidden></button>
+              </div>
+            <div style="margin-top:14px">
+              <label class="f" data-icon="list" id="nextBattersLabel">對手接下來 3 棒</label>
+              <div class="next-batters" role="group" aria-labelledby="nextBattersLabel"><div class="next-batter"><label for="nb1">第 1 棒</label><select id="nb1"></select><span class="next-hand" data-next-hand="nb1"></span></div><div class="next-batter"><label for="nb2">第 2 棒</label><select id="nb2"></select><span class="next-hand" data-next-hand="nb2"></span></div><div class="next-batter"><label for="nb3">第 3 棒</label><select id="nb3"></select><span class="next-hand" data-next-hand="nb3"></span></div></div>
+            </div>
+            <div style="margin-top:14px">
+              <label class="f" data-icon="users" id="penLabel">牛棚候選</label>
+              <div id="penAvailability" class="today-availability" aria-live="polite"></div>
+              <details id="penEligibility" class="candidate-eligibility" hidden></details>
+              <details id="penEditor" class="candidate-editor"><summary>調整候選名單</summary>
+              <label class="f search-label" for="penFilter">搜尋牛棚投手</label><input type="search" id="penFilter" placeholder="姓名或 2026 背號…">
+              <div id="pitcherGroups"></div>
+              <button type="button" class="link bench-toggle-all" id="penToggleAll" aria-controls="penList" aria-expanded="false">全部展開</button>
+              <p id="penSearchStatus" class="mut hidden" role="status"></p>
+              <div class="checklist" id="penList" role="group" aria-labelledby="penLabel" hidden></div>
+              <div class="mini-actions"><button type="button" class="link" id="penAll" aria-label="全選牛棚投手"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"/></svg>全選</button><button type="button" class="link" id="penNone" aria-label="清除選取的牛棚投手"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clear"/></svg>清除選取</button></div>
+              </details>
+              <details id="bullpenCapacity" class="capacity-planner"></details>
+            </div>
+          </div>
+
+          <div id="formError" aria-live="polite"></div><button type="button" class="btn-primary" id="evalBtn" disabled><span class="loading" aria-hidden="true"></span> 載入資料中…</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 歷史回放 -->
+    <div id="replayPanel" class="hidden">
+      <div class="card">
+        <div class="card-h"><h2 data-icon="calendar">選擇比賽</h2><span class="hint" data-runtime-date>2026/10/04</span></div>
+        <div class="card-b">
+          <div><label class="f" for="rpTeam">觀察球隊</label><select id="rpTeam"></select></div>
+          <div class="list" id="gameList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2 data-icon="list" id="replayPaTitle" tabindex="-1">選擇打席</h2></div>
+        <div class="card-b">
+          <div class="replay-filters" role="group" aria-label="打席篩選">
+            <label class="toggle"><input type="checkbox" id="lateOnly" checked> 6 局起</label>
+            <label class="toggle"><input type="checkbox" id="onlyChanges"> 只看換人與建議</label>
+            <label class="toggle" hidden><input type="checkbox" id="showSuggest" checked> 顯示系統建議</label>
+          </div>
+          <details class="replay-extra-filters">
+            <summary>按局勢或球員篩選</summary>
+            <label class="f" for="replayMargin">比分差</label><select id="replayMargin"><option value="">不限</option><option value="0">平手</option><option value="1">一分以內</option></select>
+            <label class="f" for="replayBase">壘況</label><select id="replayBase"><option value="">不限</option><option value="any">壘上有人</option><option value="scoring">得點圈有人</option><option value="loaded">滿壘</option></select>
+            <label class="f" for="replayDecision">調度</label><select id="replayDecision"><option value="">不限</option><option value="ph">代打</option><option value="pen">換投</option></select>
+            <label class="f" for="replayPlayer">球員</label><input type="search" id="replayPlayer" placeholder="姓名或來源球員 ID">
+          </details>
+          <div class="replay-filter-status"><span id="replayCount" role="status"></span><button type="button" id="replayReset" hidden>顯示全部</button></div>
+          <p id="replayLinkStatus" class="mut replay-note" role="status" hidden></p>
+          <p id="replayNote" class="mut replay-note" role="status" hidden></p>
+          <div class="list" id="paList"><div class="empty">先選一場比賽</div></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section id="result" tabindex="-1" aria-labelledby="resultHeading">
+    <div class="result-heading">
+      <div class="result-heading-main"><h2 id="resultHeading">評估結果</h2><p id="resultSituation" class="result-situation" hidden></p></div>
+      <p id="resultVerdictMini" class="result-verdict-mini" hidden></p>
+      <a class="result-return" href="#workspace">調整<span class="sr-only">情境</span> <span aria-hidden="true">↑</span></a>
+      <nav id="resultSections" class="result-sections" aria-label="結果分段" hidden><a href="#resultVerdict">結論</a><a href="#evaluationSection">候選</a><a href="#candidateCompare">比較</a><a href="#matchupDetails">對決</a></nav>
+    </div>
+    <div class="card empty" id="emptyState">
+      <div id="customEmptyGuide">
+        <div class="evaluation-guide-field" aria-hidden="true">
+          <svg viewBox="0 0 400 344" focusable="false">
+            <defs>
+              <pattern id="turf" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="40" height="40" fill="#30895a"/>
+                <rect width="20" height="40" fill="#409e65"/>
+              </pattern>
+              <path id="parkBoundary" d="M200 316 22 138 Q9 125 20 110 Q90 21 200 21 T380 110 Q391 125 378 138Z"/>
+            </defs>
+            <use href="#parkBoundary" fill="#112e27" stroke="#0c302c" stroke-width="28" stroke-linejoin="round"/>
+            <use href="#parkBoundary" fill="none" stroke="#95bcae" stroke-width="21" stroke-dasharray="2 4" opacity=".6"/>
+            <use href="#parkBoundary" fill="none" stroke="#12382c" stroke-width="14"/>
+            <use href="#parkBoundary" fill="none" stroke="#ffde9d" stroke-width="11" stroke-dasharray="3 10" opacity=".7"/>
+            <use href="#parkBoundary" fill="#bd744c" stroke="#f4ca84" stroke-width="2"/>
+            <path fill="url(#turf)" d="M200 305 26 131 Q19 124 27 115 Q94 33 200 33 T373 115 Q381 124 374 131Z"/>
+            <path d="M200 298 97 195 A114 114 0 0 1 303 195Z" fill="#d29461"/>
+            <path d="m200 288-70-70 70-70 70 70Z" fill="#298262" stroke="#e6ad77" stroke-width="6"/>
+            <path d="M18 112 200 294 382 112 M120 214 200 134 280 214" fill="none" stroke="#fff7de" stroke-width="2"/>
+            <path fill="none" stroke="#fff4d9" stroke-width="1.5" opacity=".75" d="M102 178 89 165 94 160 107 173ZM298 178l13-13-5-5-13 13Z"/>
+            <circle cx="200" cy="214" r="15" fill="#cf8654"/>
+            <path stroke="#fff" stroke-width="3" d="M194 214h12"/>
+            <circle cx="200" cy="294" r="18" fill="#c98755"/>
+            <path fill="#fff" d="M193 289h14v8l-7 6-7-6Z M120 205l9 9-9 9-9-9Z M280 205l9 9-9 9-9-9Z"/>
+            <circle cx="200" cy="134" r="23" fill="#ffbb49" opacity=".38"/>
+            <path d="m200 121 13 13-13 13-13-13Z" fill="#ffba39" stroke="#fff6d8" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="evaluation-guide-copy">
+          <h2>示範情境</h2>
+          <div class="demo-preview-score">
+            <span>8 局上</span>
+            <strong><b data-team="統一7-ELEVEn獅">統一</b> <em>1：2</em> <b data-team="富邦悍將">富邦</b></strong>
+          </div>
+          <p class="demo-outs">一出局<i aria-hidden="true"></i>二壘有人</p>
+        </div>
+        <div class="demo-matchup">
+          <div class="demo-duel">
+            <span><small>打者</small>林佳緯</span>
+            <span class="duel-vs">對決</span>
+            <span><small>投手</small>魔力藍</span>
+          </div>
+          <button type="button" class="btn-demo" id="demoPreviewBtn" aria-describedby="demoPreviewStatus" disabled>評估示範 →</button>
+          <p id="demoPreviewStatus" role="status"></p>
+        </div>
+      </div>
+      <div id="replayEmptyGuide" hidden>
+        <h2>先選一個打席</h2>
+        <button type="button" class="btn-demo" id="replayFirstSuggest" disabled>看第一個建議換人的打席</button><p class="mut" id="replayFirstStatus" role="status"></p>
+      </div>
+    </div>
+    <p id="resultAnnounce" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="resultBody" class="hidden"></div>
+    <nav id="resultActions" class="result-actions" aria-label="結果操作" hidden><a href="#workspace" class="result-actions-adjust">調整情境</a><a href="#candidateCompare" class="result-actions-compare">比較（<span id="resultActionsCount" class="num">0／4</span>）</a></nav>
+  </section>
+</main>
+
+<footer class="site-footer" aria-label="網站資訊">
+  <p>2024–2026 歷史資料 · 非即時賽況</p>
+  <details id="siteInfo">
+    <summary>資料與使用說明</summary>
+    <div class="site-info-body">
+      <p>逐球資料與 2026 守位：<a href="https://github.com/rebas-tw/rebas.tw-open-data" target="_blank" rel="noopener noreferrer">野球革命 Rebas Sports</a>（<a href="https://github.com/rebas-tw/rebas.tw-open-data/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">ODC-By v1.0</a>）。2022–2024 守位資料：<a href="https://github.com/ldkrsi/cpbl-opendata" target="_blank" rel="noopener noreferrer">ldkrsi/cpbl-opendata</a>（<a href="licenses/ldkrsi-MIT.txt" target="_blank" rel="noopener noreferrer">MIT 授權</a>）。2025 守位與球員連結來源為中華職棒官網。</p>
+      <p>群組、名單與預設保存在此瀏覽器。重新整理或關閉分頁會重置本場調度。</p>
+      <p>結果為對決估計；今日可上場名單與換人資格須自行確認。<a href="https://github.com/Lily09-project/CPBL-baseball/tree/main/decision-lab#readme" target="_blank" rel="noopener noreferrer">方法、研究依據與使用限制</a></p>
+    </div>
+  </details>
+</footer>
+
+<script src="engine.js?v=merge-all-20261213"></script>
+<script src="players.js?v=cpbl-substitutions-20261116"></script>
+<script src="pitch-change.js?v=20261112-replay"></script>
+<script src="pitcher-groups.js?v=concise-copy-20261203"></script>
+<script src="motion.js?v=20261023-motion1"></script>
+<script src="lineup.js?v=merge-all-20261213"></script>
+<script src="backtest.js?v=merge-all-20261213"></script>
+<script src="bullpen-plan.js?v=20261026-1"></script>
+<script src="bullpen-plan-ui.js?v=availability-20261116"></script>
+<script src="api.js?v=20261212"></script>
+<script src="replay-ui.js?v=20261212"></script>
+<script src="player-ui.js?v=20261212"></script>
+<script src="evaluation-ui.js?v=plan-20261218"></script>
+<script src="app.js?v=matchday-home-1"></script>
+</body>
+</html>

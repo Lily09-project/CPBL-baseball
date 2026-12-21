@@ -66,6 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   </a>
                 </li>
               ))}
+              <li><a href={`${import.meta.env.BASE_URL}decision-lab/`}>臨場用人決策</a></li>
             </ul>
           </nav>
           <div className="site-tools">
