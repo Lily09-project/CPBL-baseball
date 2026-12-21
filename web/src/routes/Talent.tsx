@@ -62,6 +62,8 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
   const pool = players.filter(
     (p) =>
       p.type === type &&
+      // Without observations the posterior is just the league prior.
+      p.trials > 0 &&
       p.talent[metric.key]?.mean !== null &&
       (!team || p.team === team) &&
       (!query || p.name.includes(query.trim())) &&
@@ -136,6 +138,11 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
           <input type="checkbox" checked={onlyQualified} onChange={(e) => update({ all: e.target.checked ? undefined : true })} />
           只看達比較門檻的球員（{QUALIFICATION_LABEL[type]}）
         </label>
+        {!onlyQualified && (
+          <p className="muted small">
+            排行至少需要{type === "batter" ? " 1 個打席" : "對戰 1 名打者"}。沒有樣本時，估計值只反映聯盟平均。
+          </p>
+        )}
         <div className="talent-filter-results">
           <p className="muted small" role="status">符合篩選條件的球員共 {ranked.length.toLocaleString("zh-TW")} 人</p>
           {ranked.length > 0 ? (
