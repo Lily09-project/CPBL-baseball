@@ -80,8 +80,19 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
       <nav aria-label="麵包屑" className="crumbs">
         <a href={routeToHash({ name: "talent", type: player.type })}>真實實力</a> / <span aria-current="page">{player.name}</span>
       </nav>
-      <header className="profile-head">
-        <div>
+      <header className="profile-head" data-role={player.type}>
+        <div className="profile-identity">
+          <svg className="profile-field" viewBox="0 0 120 110" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M60 103 5 48Q60 -32 115 48Z" fill="currentColor" fillOpacity=".08" />
+            <path d="M14 57Q60 -13 106 57M21 64Q60 7 99 64" opacity=".45" />
+            <path d="M60 103 29 72 60 41 91 72Z" fill="currentColor" fillOpacity=".2" />
+            <path d="M35 78Q60 44 85 78" strokeDasharray="2 3" />
+            {[29, 60, 91].map((cx) => (
+              <rect key={cx} x={cx - 3} y={cx === 60 ? 38 : 69} width="6" height="6" fill="currentColor" />
+            ))}
+            <circle cx="60" cy="72" r="6" fill={player.type === "pitcher" ? "currentColor" : "none"} />
+            <path d="M55 96h10v6l-5 5-5-5Z" fill={player.type === "batter" ? "currentColor" : "none"} />
+          </svg>
           <span className="eyebrow">
             {[player.team, player.position, player.type === "batter" ? "打者" : "投手"].filter((part, i, all) => part && all.indexOf(part) === i).join("・")}
           </span>

@@ -10,9 +10,61 @@
 .profile-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  padding-block: var(--space-4);
-  border-block: 2px solid var(--rule);
+  gap: 0;
+  --role-color: var(--clay);
+  --role-paper: var(--clay-soft);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--rule);
+}
+
+.player-actions {
+  margin-top: var(--space-3);
+}
+
+.profile-head[data-role="pitcher"] {
+  --role-color: var(--navy);
+  --role-paper: var(--navy-soft);
+}
+
+.profile-identity {
+  background:
+    repeating-linear-gradient(115deg, transparent 0 8px, color-mix(in srgb, var(--role-color) 5%, transparent) 8px 9px),
+    linear-gradient(100deg, var(--role-paper) 50%, color-mix(in srgb, var(--role-color) 12%, var(--role-paper)));
+  border-top: 4px solid var(--role-color);
+  padding: var(--space-4);
+  display: flow-root;
+}
+
+.profile-field {
+  float: right;
+  width: min(26%, 120px);
+  margin-left: var(--space-2);
+  color: var(--role-color);
+}
+
+.profile-identity .eyebrow {
+  color: var(--role-color);
+}
+
+.profile-facts {
+  clear: both;
+  padding-top: var(--space-2);
+  border-top: 1px dashed color-mix(in srgb, var(--role-color) 40%, transparent);
+}
+
+@media (min-width: 64em) {
+  .profile-head {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 0;
+  }
+
+  .profile-key-stats > div {
+    align-content: center;
+  }
+
+  .player-actions {
+    grid-column: 1 / -1;
+  }
 }
 
 .profile-head h1 {
@@ -35,21 +87,23 @@
 
 .profile-key-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7em), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr));
   margin: 0;
   border-block: 1px solid var(--rule-hair);
-  background: var(--box-fill);
+  background: var(--role-color);
+  color: var(--paper, var(--bg));
 }
 
 .profile-key-stats > div {
   min-width: 0;
-  padding: var(--space-3);
-  border-inline-start: 1px solid var(--rule-hair);
+  text-align: center;
+  padding: var(--space-3) var(--space-1);
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
 }
 
 .profile-key-stats dt {
-  color: var(--meta);
   font-size: var(--meta-size);
+  letter-spacing: .08em;
 }
 
 .profile-key-stats dd {
@@ -201,6 +255,10 @@
 
   .player-actions .btn {
     width: 100%;
+    padding-inline: var(--space-1);
+    gap: var(--space-1);
+    font-size: var(--step--1);
+    text-wrap: balance;
     text-align: center;
   }
 
@@ -215,6 +273,7 @@
 }
 
 @media print {
+  .profile-key-stats { background: none; color: var(--ink); }
   .player-actions, .crumbs, nav, button, [role="toolbar"] { display: none !important; }
   .profile-head, .card, figure { break-inside: avoid; }
   .card { box-shadow: none; }
