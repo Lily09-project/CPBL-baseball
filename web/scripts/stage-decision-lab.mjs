@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cp, lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,4 +28,9 @@ const index = join(target, "index.html");
 const html = await readFile(index, "utf8");
 const standaloneHome = 'href="https://lily09-project.github.io/CPBL-baseball/" data-lab-home';
 if (!html.includes(standaloneHome)) throw new Error("Decision lab homepage link is missing");
-await writeFile(index, html.replace(standaloneHome, 'href="../" data-lab-home'));
+const stagedHtml = html.replace(standaloneHome, 'href="../" data-lab-home');
+await writeFile(index, stagedHtml);
+const manifestPath = join(target, "data", "batch-manifest.json");
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+manifest.files["index.html"] = createHash("sha256").update(stagedHtml).digest("hex");
+await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");

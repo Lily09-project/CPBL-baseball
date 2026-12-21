@@ -50,29 +50,7 @@ jobs:
             report="$(mktemp --suffix=.json "$scan_dir/scan-XXXXXXXX")"
             detect-secrets scan --all-files --no-verify --exclude-lines "$1" "${@:2}" > "$report"
           ' _ '"(snapshot_id|previous_snapshot_id|relative_path|sha256|release_id|fingerprint)"\s*:'
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-          import sys
-
-          reports = sorted(Path(os.environ['scan_dir']).glob('scan-*.json'))
-          if not reports:
-              sys.exit('No tracked-file secret scan reports were produced')
-
-          findings = [
-              (path, finding)
-              for report in reports
-              for path, file_findings in json.loads(report.read_text(encoding='utf-8'))['results'].items()
-              for finding in file_findings
-          ]
-          print(f'secret findings={len(findings)}')
-          for path, finding in findings:
-              line = finding.get('line_number', 1)
-              finding_type = finding.get('type', 'Potential secret')
-              print(f'::error file={path},line={line}::{finding_type} candidate detected')
-          sys.exit(1 if findings else 0)
-          PY
+          python scripts/check_secret_reports.py "$scan_dir"
 
       - name: Run static security analysis
         run: python -m bandit -r src run_all.py -ll
