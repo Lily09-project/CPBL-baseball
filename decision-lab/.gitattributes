@@ -1,0 +1,57 @@
+# Keep sealed batch bytes identical in Git, GitHub Pages and every checkout.
+# CRLF/LF conversion would invalidate the release SHA-256 contract.
+/docs/data/** -text
+/docs/*.js -text
+/docs/*.html -text
+/docs/*.css -text
+/src/*.py -text
+/scripts/*.py -text
+/server.py -text
+/docs/.nojekyll -text
+/docs/app.js -text
+/docs/backtest.js -text
+/docs/data/batch-manifest.json -text
+/docs/data/cpbl-players.json -text
+/docs/data/model.json -text
+/docs/engine.js -text
+/docs/index.html -text
+/docs/licenses/ldkrsi-MIT.txt -text
+/docs/lineup.js -text
+/docs/motion.js -text
+/docs/pitch-change.js -text
+/docs/pitcher-groups.js -text
+/docs/style.css -text
+/scripts/audit_player_numbers.py -text
+/scripts/closeout_batch.py -text
+/scripts/decision_sampling_sensitivity.py -text
+/scripts/export_default_lineups.py -text
+/scripts/export_history_context.py -text
+/scripts/export_history_day.py -text
+/scripts/export_player_numbers.py -text
+/scripts/prepare_site.py -text
+/server.py -text
+/src/backtest.py -text
+/src/batch_contract.py -text
+/src/demo.py -text
+/src/engine.py -text
+/src/experiment.py -text
+/src/export_pitch_change.py -text
+/src/export_static.py -text
+/src/fatigue.py -text
+/src/identity.py -text
+/src/load.py -text
+/src/ml_compare.py -text
+/src/mlmodel.py -text
+/src/model.py -text
+/src/ph_agreement.py -text
+/src/pitch_change.py -text
+/src/recency_backtest.py -text
+/src/recent.py -text
+/src/roster.py -text
+/src/timing_backtest.py -text
+
+/scripts/export_fielding_plans.py -text
+
+
+# Training spec bytes participate in candidate source authority.
+/config/*.json -text
