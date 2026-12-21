@@ -59,9 +59,9 @@ class HandlerTests(unittest.TestCase):
             self.assertEqual(s.request('POST', '/api/evaluate', '{}', JSON)[0], 200)  # 伺服器仍正常
 
     def test_errors_do_not_leak_paths_or_python_internals(self):
-        secret = 'X:/secret-dir/models/x.pkl'
+        private_model_path = 'X:/secret-dir/models/x.pkl'
         with RunningServer() as s:
-            with patch.object(server, 'api', side_effect=FileNotFoundError(secret)):
+            with patch.object(server, 'api', side_effect=FileNotFoundError(private_model_path)):
                 status, data = s.request('POST', '/api/evaluate', '{}', JSON)
                 self.assertEqual(status, 503)
                 self.assertNotIn('secret-dir', json.dumps(data, ensure_ascii=False))

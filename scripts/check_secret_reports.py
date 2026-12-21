@@ -10,6 +10,7 @@ from pathlib import Path
 
 DECISION = "decision-lab/"
 PUBLIC_FIELDS = {
+    "docs/qa/replay-evidence-20261116/candidates.json": ("timing_csv_sha256",),
     "docs/data/batch-manifest.json": ("files.*", "source_sha256.*"),
     "docs/qa/data-2026-20261114/receipt.json": ("export_sha256",),
     "docs/qa/model-horizons-20261113/blend.json": ("scores_sha256",),
@@ -28,7 +29,15 @@ PUBLIC_FIELDS = {
 
 def public_fingerprints():
     fingerprints = {}
-    for relative, fields in PUBLIC_FIELDS.items():
+    fields_by_file = PUBLIC_FIELDS.copy()
+    replay = Path(DECISION) / "docs/data/replay"
+    for day in replay.glob("day-????-??-??"):
+        prefix = day.relative_to(DECISION).as_posix()
+        fields_by_file[f"{prefix}/index.json"] = ("sha256.*", "batch_id")
+        fields_by_file[f"{prefix}/fielding-plans.json"] = (
+            "batch_id", "source_hashes.*", "replay_index_sha256",
+        )
+    for relative, fields in fields_by_file.items():
         filename = DECISION + relative
         document = json.loads(Path(filename).read_bytes())
         digests = set()
