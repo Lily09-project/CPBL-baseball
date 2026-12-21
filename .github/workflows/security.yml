@@ -43,17 +43,27 @@ jobs:
         shell: bash
         run: |
           # These content-derived identifiers are public audit metadata, not credentials.
-          git ls-files -z | xargs -0 detect-secrets scan --all-files --no-verify --exclude-lines '"(snapshot_id|previous_snapshot_id|relative_path|sha256|release_id|fingerprint)"\s*:' > /tmp/secret-scan.json
+          scan_dir="$(mktemp -d)"
+          export scan_dir
+          trap 'rm -f "$scan_dir"/scan-*.json; rmdir "$scan_dir"' EXIT
+          git ls-files -z | xargs -0 bash -c '
+            report="$(mktemp --suffix=.json "$scan_dir/scan-XXXXXXXX")"
+            detect-secrets scan --all-files --no-verify --exclude-lines "$1" "${@:2}" > "$report"
+          ' _ '"(snapshot_id|previous_snapshot_id|relative_path|sha256|release_id|fingerprint)"\s*:'
           python - <<'PY'
           import json
+          import os
+          from pathlib import Path
           import sys
 
-          with open('/tmp/secret-scan.json', encoding='utf-8') as handle:
-              results = json.load(handle).get('results', {})
+          reports = sorted(Path(os.environ['scan_dir']).glob('scan-*.json'))
+          if not reports:
+              sys.exit('No tracked-file secret scan reports were produced')
 
           findings = [
               (path, finding)
-              for path, file_findings in results.items()
+              for report in reports
+              for path, file_findings in json.loads(report.read_text(encoding='utf-8'))['results'].items()
               for finding in file_findings
           ]
           print(f'secret findings={len(findings)}')
