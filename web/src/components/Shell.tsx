@@ -93,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </p>
         </div>
       </header>
-      <main id="main" tabIndex={-1}>
+      <main id="main" data-route={route.name} tabIndex={-1}>
         {children}
       </main>
       <footer className="site-footer">
