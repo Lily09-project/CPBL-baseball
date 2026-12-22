@@ -222,8 +222,8 @@ describe("data loader", () => {
     await loader.manifest(); // the tab still holds the old manifest
     await expect(loader.load("league.json")).rejects.toThrow("網站資料已更新");
     await expect(createLoader("./", fetcher).load("league.json")).resolves.toEqual({ teams: ["new"] });
-    expect(fetcher).toHaveBeenCalledWith("./data/manifest.json", { cache: "reload" });
-    expect(fetcher).toHaveBeenCalledWith("./data/league.json", { cache: "reload" });
+    expect(fetcher).toHaveBeenCalledWith("./data/manifest.json", { cache: "reload", signal: expect.any(AbortSignal) });
+    expect(fetcher).toHaveBeenCalledWith("./data/league.json", { cache: "reload", signal: expect.any(AbortSignal) });
 
     const tampered = vi.fn(async (url: string) =>
       url.endsWith("manifest.json") ? respond(JSON.stringify({ schema_version: "2.0", files: { "league.json": oldDigest } })) : respond(newLeague),
