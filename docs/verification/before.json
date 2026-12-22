@@ -1,0 +1,32 @@
+[
+  {
+    "workers": 1,
+    "writes": 32,
+    "last_payload_bytes": 6039,
+    "elapsed_s": 0.228,
+    "peak_python_bytes": 131035,
+    "sample_count": 32,
+    "p50_ms": 4.458,
+    "p95_ms": 11.328
+  },
+  {
+    "workers": 5,
+    "writes": 32,
+    "last_payload_bytes": 6039,
+    "elapsed_s": 0.149,
+    "peak_python_bytes": 301336,
+    "sample_count": 32,
+    "p50_ms": 15.819,
+    "p95_ms": 22.831
+  },
+  {
+    "workers": 10,
+    "writes": 32,
+    "last_payload_bytes": 6039,
+    "elapsed_s": 0.151,
+    "peak_python_bytes": 487166,
+    "sample_count": 32,
+    "p50_ms": 30.974,
+    "p95_ms": 45.48
+  }
+]
