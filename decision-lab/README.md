@@ -191,7 +191,7 @@ python download_data.py      # 下載 Rebas 2024–2026 逐球資料、ldkrsi �
 python start_server.py       # 開啟 http://127.0.0.1:8000（Windows 也可雙擊「啟動系統.bat」）
 ```
 
-`start_server.py` 的自訂評估使用與網站相同的 2026 球季批次（`models/2026/`）。相同批次的網頁與 Python 評估可用 `python tests/verify_decisions.py --custom-only` 驗證。2026 批次的 30 個情境涵蓋不同局數、比分、連投天數、疲勞與近況權重，候選排序一致，所檢查欄位的最大絕對誤差約為 1.02 × 10⁻¹⁴。已公開的歷史比賽可由回放 API 讀取原匯出結果。離線重新計算歷史結果需要對應的月初權重和批次合約。重現 2024–2025 v5 批次須先從維護者的本機封存取回原始模型。
+`start_server.py` 的自訂評估使用與網站相同的 2026 球季批次（`models/2026/`）。相同批次的網頁與 Python 評估可用 `python tests/verify_decisions.py --custom-only` 驗證。2026 批次的 30 個情境涵蓋不同局數、比分、連投天數、疲勞與近況權重，候選排序一致，所檢查欄位的最大絕對誤差約為 1.02 × 10⁻¹⁴。已公開的歷史比賽可由回放 API 讀取原匯出結果。離線重新計算歷史結果需要對應的月初權重和批次合約。核對舊批次仍需維護者封存的原始模型。另可用公開資料建立獨立候選批次，詳見 [2024–2025 v5 重訓與驗證](docs/v5-retraining-validation.md)。
 
 條件式改位備案的重建：先在乾淨的資料目錄執行 `python download_data.py`，再執行 `python scripts/rebuild_public_fielding.py --out public-plans`（輸出目錄必須尚未存在）。核對各日 `fielding-plans.json` 的來源雜湊、回放索引與內容後才能發布；這項操作不覆寫原始回放，也不重新訓練模型。
 

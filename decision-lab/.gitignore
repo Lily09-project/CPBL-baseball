@@ -93,3 +93,4 @@ output/qa/baseline/*
 
 # 本機工具設定
 .claude/
+/.qa-venv-v5/

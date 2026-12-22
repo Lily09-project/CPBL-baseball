@@ -52,6 +52,9 @@ class DefaultLineupTests(unittest.TestCase):
         if not path.exists():
             raise unittest.SkipTest(f"{path.name} 未隨網站發布；名單與執行設定的球季不同")
         cls.data = json.loads(path.read_text(encoding="utf-8"))
+        # Use the same historical fielding weights as the exporter and server.
+        cls.cutoff = settings().cutoff
+        cls.season = settings().season
         try:
             cls.rosters = server.rosters()
         except Exception as error:  # 沒有原始資料時無法重建名單
@@ -69,11 +72,13 @@ class DefaultLineupTests(unittest.TestCase):
             self.assertNotIn(v["pitcher"], names, f"{team}：指定打擊制下投手不在打序中")
 
     def test_players_belong_to_team_and_can_play_assigned_position(self):
+        self.assertEqual(self.data["season"], self.season)
         for team, v in self.data["teams"].items():
+            self.assertLess(v["through"], self.cutoff)
             hitters = {h["name"] for h in self.rosters[team]["hitters"]}
             for s in v["slots"]:
                 self.assertIn(s["name"], hitters, team)
-                self.assertTrue(can_play(s["name"], s["pos"]), f"{team}：{s['name']} 沒有守 {s['pos']} 的經驗")
+                self.assertTrue(can_play(s["name"], s["pos"], self.cutoff), f"{team}：{s['name']} 沒有守 {s['pos']} 的經驗")
 
     def test_pitcher_is_a_starter_on_the_roster(self):
         for team, v in self.data["teams"].items():
