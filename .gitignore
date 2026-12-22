@@ -59,3 +59,4 @@ web/playwright-report/
 web/test-results/
 .coverage
 coverage.xml
+/reports/verification/

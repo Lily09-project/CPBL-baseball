@@ -37,6 +37,9 @@ jobs:
           python -m pip install -r requirements.lock.txt
           python -m pip check
 
+      - name: Check concurrent export round trips and record latency
+        run: python -m scripts.export_probe
+
       - name: Compile Python sources
         run: python -m compileall -q src run_all.py tests
 
