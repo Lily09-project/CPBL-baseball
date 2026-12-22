@@ -1,0 +1,22 @@
+
+
+<!-- acceptance-review -->
+# 中職數據實驗室獨立驗收
+
+在根目錄使用 Python 3.12 專案虛擬環境。Windows 可用 verify.bat，其他系統執行 python verify.py 加上相同參數。驗證器以 Git HEAD 為準。報告存於 reports/verification，保留 summary.json、個別日誌及繁體中文摘要。只接受退出碼 0 且狀態為 passed 的結果。
+
+|編號|指令或檔案|判定|
+|---|---|---|
+|T01|verify.bat offline|預裝 Python 依賴後離線執行。原版通過，兩個變異均觸發斷言，匯出內容和摘要一致|
+|T02|verify.bat full|主站 pytest、依賴稽核、前端建置、覆蓋率與 Chromium 全套均成功|
+|T03|verify.bat engines|Firefox 與手機尺寸 WebKit 各完成錯誤頁、版面和 503 復原|
+|T04|[回滾](RECOVERY.md)|故障可見，舊版內容與首頁可復原|
+|T05|scripts/acceptance.py|根目錄及 docs 的 Markdown 行內相對檔案連結可解析。Actions 外部引用固定至完整提交|
+
+以 500 組固定亂數對照勝算比與三組得分指數，負得分必須拒絕。交換得失分或反轉對手時測試必須失敗。 種子 20261222。兩個指定變異均被攔截，未測量整個程式庫的變異分數。
+
+[盤點快照](verification/audit.json)含 288 個 npm 鎖檔路徑、45 個 Python 環境項目和 7 個不同 Actions 引用。盤點涵蓋 142 個程式或測試檔。含百行以上 Python 函式的維護熱點包括 src/release_gate.py, src/release_health.py。行數用於安排審閱，不直接代表缺陷。未驗證所有外部連結、錨點與歷史文件。
+
+主站使用凍結快照。決策頁以相同網站子路徑發布，另有 Python 3.11 的測試。舊年度回放權重與重訓不在本輪範圍。
+
+[效能與截圖](PERFORMANCE.md) · [既有驗證結果](VERIFICATION_REPORT.md) · [驗收規格](ACCEPTANCE.md)

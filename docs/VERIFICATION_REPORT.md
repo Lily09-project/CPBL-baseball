@@ -55,3 +55,8 @@
 先在 web 目錄使用鎖定版本執行 `npm ci` 和 `npx playwright install firefox webkit`，回到專案根目錄執行 `verify.bat engines`。此獨立模式使用桌機 Firefox 與手機尺寸 WebKit，檢查錯誤頁、水平溢位與 503 復原。手機尺寸模擬無法取代真機測試。
 
 本機提交 c2a10af 的 full 與 engines 模式均通過。Firefox 和 WebKit 各 3 項通過。並行測試時曾觀察到選單切換出現載入提示，單站重跑 252 項通過，8 項依條件略過。另行執行舊版原始資料測試時，197 項中有 5 個錯誤，另有 2 項略過，缺少 2025 年回放和 2024–2025 全季權重。舊模型重訓另案處理，不列入本次網站驗收。
+
+<!-- acceptance-review -->
+## 補充複驗
+
+[測試對照](TESTING.md) · [完整產物回滾](RECOVERY.md) · [互動量測](PERFORMANCE.md)
