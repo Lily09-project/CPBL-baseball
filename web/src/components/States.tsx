@@ -24,7 +24,8 @@ export function ErrorState({ error }: { error: Error }) {
       <span className="state-kicker">資料錯誤</span>
       <strong className="state-title">無法顯示這個頁面</strong>
       <p>{error.message}</p>
-      <p className="muted">請重新整理；若問題持續，代表部署的資料檔不完整，網站不會用不完整的資料計算。</p>
+      <p className="muted">請確認網路連線後重試。若仍無法載入，請稍後再試。</p>
+      <button className="btn" type="button" onClick={() => window.location.reload()}>重新載入頁面</button>
     </div>
   );
 }
