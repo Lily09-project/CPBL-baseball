@@ -1,7 +1,7 @@
 {
   "revisions": [
-    "b5625af4aca5",
-    "703a7fc43e77"
+    "b5625af",
+    "703a7fc"
   ],
   "mutations": [
     {
@@ -25,13 +25,13 @@
   ],
   "seed": 20261222,
   "actions": [
-    "actions/checkout@3d3c42e5aac5",
-    "actions/deploy-pages@368f82528645",
-    "actions/setup-node@949feb2413d6",
-    "actions/setup-python@6d4fd22b2046",
-    "actions/upload-artifact@cf430e030ddb",
-    "actions/upload-pages-artifact@fc324d354710",
-    "gitleaks/gitleaks-action@e0c47f4f8be3"
+    "actions/checkout@3d3c42e",
+    "actions/deploy-pages@368f825",
+    "actions/setup-node@949feb2",
+    "actions/setup-python@6d4fd22",
+    "actions/upload-artifact@cf430e0",
+    "actions/upload-pages-artifact@fc324d3",
+    "gitleaks/gitleaks-action@e0c47f4"
   ],
   "npm": {
     "node_modules/@adobe/css-tools": [
@@ -1369,5 +1369,5 @@
       "MIT"
     ]
   },
-  "digestDisplay": "12-character prefixes only. Full digests are compared at runtime."
+  "digestDisplay": "7-character prefixes only. Full digests are compared at runtime."
 }
