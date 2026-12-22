@@ -59,3 +59,18 @@ CPBL 官方公開頁面
 5. 排程刷新遇到官方頁面暫時無法連線（逾時、429、5xx）：標記為 deferred，保留現有已驗證資料；但已發布資料超過 3 天未更新時改為失敗，不會一直綠燈。
 6. 官方 CDN 刻意拒絕自動化存取（`X-Cache: RULE` 的 404、只設定 cookie 的自我重新導向，或 403）：直接失敗（exit 77），不重試、不偽裝瀏覽器、不繞過，等人工決定資料來源的存取方式。
 7. 資料凍結：因第 6 點的封鎖，2026 年資料凍結在最後一份已驗證快照，`data-refresh.yml` 與 `data-health.yml` 停用排程、僅保留手動執行；網站以 `web/src/lib/dataPolicy.ts` 的 `DATA_FROZEN` 標示凍結狀態，快照時間仍取自 `provenance.json`。
+
+
+## 獨立複驗
+
+主站以 CPBL 賽事快照和球員識別資料為輸入。得分模型估計球隊相對勝率，模擬結果受樣本與參數影響。決策實驗室另用獨立批次及賽前截止日。
+
+```mermaid
+flowchart LR
+  source[來源與時間檢查] --> model[分析模組]
+  model --> files[JSON 與 manifest]
+  files --> verify[瀏覽器摘要與版本核對]
+  verify --> pages[頁面與互動]
+```
+
+[驗證入口](TESTING.md) · [復原演練](RECOVERY.md)

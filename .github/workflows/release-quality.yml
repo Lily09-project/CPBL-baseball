@@ -39,6 +39,8 @@ jobs:
 
       - name: Check concurrent export round trips and record latency
         run: python -m scripts.export_probe
+      - name: Verify independent oracles and documentation links
+        run: python -m scripts.acceptance > acceptance.json
 
       - name: Compile Python sources
         run: python -m compileall -q src run_all.py tests

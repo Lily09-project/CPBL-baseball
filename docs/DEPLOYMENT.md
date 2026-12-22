@@ -46,3 +46,7 @@ npm run preview
 ## GitHub Pages
 
 見 [GITHUB_PAGES.md](GITHUB_PAGES.md)。
+
+## 發布複驗
+
+[檢查清單](RELEASE_CHECKLIST.md) · [雙版本回滾](RECOVERY.md)

@@ -1,0 +1,194 @@
+{
+  "browser": "159.0.8154.6",
+  "runs": [
+    {
+      "label": "baseline",
+      "count": 1,
+      "digest": "62fe321",
+      "schema": "2.0",
+      "metrics": [
+        {
+          "i": 0,
+          "ms": 536,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 5,
+          "nodes": 433
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "count": 1,
+      "digest": "acbdd56",
+      "schema": "2.0",
+      "metrics": [
+        {
+          "i": 0,
+          "ms": 687,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 25,
+          "nodes": 449
+        }
+      ]
+    },
+    {
+      "label": "parallel",
+      "count": 5,
+      "digest": "acbdd56",
+      "schema": "2.0",
+      "metrics": [
+        {
+          "i": 0,
+          "ms": 835,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 1,
+          "ms": 832,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 2,
+          "ms": 832,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 3,
+          "ms": 834,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 4,
+          "ms": 833,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        }
+      ]
+    },
+    {
+      "label": "parallel",
+      "count": 10,
+      "digest": "acbdd56",
+      "schema": "2.0",
+      "metrics": [
+        {
+          "i": 0,
+          "ms": 1510,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 1,
+          "ms": 1490,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 2,
+          "ms": 1510,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 3,
+          "ms": 1515,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 4,
+          "ms": 1515,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 5,
+          "ms": 1505,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 6,
+          "ms": 1509,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 7,
+          "ms": 1516,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 8,
+          "ms": 1508,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        },
+        {
+          "i": 9,
+          "ms": 1512,
+          "heading": "62.3%\n中信兄弟拿下半季第一的機率",
+          "resources": 21,
+          "nodes": 449
+        }
+      ]
+    }
+  ],
+  "interaction": {
+    "initial": {
+      "JSEventListeners": 172,
+      "Nodes": 792,
+      "LayoutCount": 0,
+      "TaskDuration": 0.018721,
+      "JSHeapUsedSize": 2775488
+    },
+    "warm": {
+      "JSEventListeners": 185,
+      "Nodes": 792,
+      "LayoutCount": 36,
+      "TaskDuration": 0.566751,
+      "JSHeapUsedSize": 5398516
+    },
+    "after": {
+      "JSEventListeners": 185,
+      "Nodes": 792,
+      "LayoutCount": 106,
+      "TaskDuration": 1.062999,
+      "JSHeapUsedSize": 5541216
+    },
+    "latency": [
+      187,
+      118,
+      39,
+      33,
+      37,
+      34,
+      42,
+      29,
+      36,
+      27
+    ]
+  },
+  "recoveryMs": 1558,
+  "restored": "62fe321",
+  "digestDisplay": "7-character prefixes only. Full digests are compared at runtime."
+}
