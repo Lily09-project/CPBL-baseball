@@ -20,3 +20,5 @@
 主站使用凍結快照。決策頁以相同網站子路徑發布，另有 Python 3.11 的測試。舊年度回放權重與重訓不在本輪範圍。
 
 [效能與截圖](PERFORMANCE.md) · [既有驗證結果](VERIFICATION_REPORT.md) · [驗收規格](ACCEPTANCE.md)
+
+[架構](ARCHITECTURE.md) · [方法](METHODS.md) · [模型限制](MODEL_CARD.md) · [資料契約](DATA_CONTRACT.md) · [發布清單](RELEASE_CHECKLIST.md)
