@@ -94,6 +94,12 @@
   color: var(--paper, var(--bg));
 }
 
+@media (max-width: 480px) {
+  .profile-key-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .profile-key-stats > div {
   min-width: 0;
   text-align: center;

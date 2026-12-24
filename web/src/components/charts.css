@@ -185,3 +185,13 @@
 .range-bars .range-muted .row-label {
   fill: var(--muted);
 }
+
+.chart.radar {
+  display: block;
+  width: min(100%, 32rem);
+  margin-inline: auto;
+}
+
+.radar .radar-median {
+  stroke: var(--ink-soft);
+}

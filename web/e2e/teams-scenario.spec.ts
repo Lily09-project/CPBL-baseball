@@ -31,3 +31,12 @@ test("compared players share one trend chart", async ({ page }) => {
   await openRoute(page, "/compare?type=batter&ids=0000000132");
   await expect(page.getByTestId("trend-compare")).toHaveCount(0);
 });
+
+test("the radar draws each compared player and lists OPS+", async ({ page }) => {
+  await openRoute(page, "/compare?type=batter&ids=0000000132,0000000362");
+  await expect(page.getByTestId("player-radar").locator("polygon[data-player]")).toHaveCount(2);
+  await expect(page.getByTestId("plus-row").locator("td")).toHaveText([/^\d+$/, /^\d+$/]);
+  const listed = await page.getByTestId("plus-row").locator("td").first().textContent();
+  await openRoute(page, "/player/batter/0000000132");
+  await expect(page.getByTestId("plus-score")).toHaveText(listed!);
+});

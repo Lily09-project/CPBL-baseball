@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, PercentileBar } from "../components/charts";
 import { TrendCompare } from "../components/TrendCompare";
+import { PlayerRadar } from "../components/PlayerRadar";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { addToComparison, comparisonCsv, comparisonInterval, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
@@ -9,6 +10,7 @@ import { downloadText } from "../lib/csv";
 import { playerDetailsFile } from "../lib/data";
 import { formatDate, formatMetric } from "../lib/format";
 import { rankColour } from "../lib/palette";
+import { leagueBaseline, PLUS_LABEL, plusScore } from "../lib/plus";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, MetricDefinition, PlayerDetail, PlayerType, Provenance } from "../lib/types";
 import "./Compare.css";
@@ -17,6 +19,7 @@ import { Icon } from "../components/Icon";
 function CompareView({ details, league, provenance, type, ids }: { details: Record<string, PlayerDetail>; league: LeagueData; provenance: Provenance; type: PlayerType; ids: string[] }) {
   const [, navigate] = useRoute();
   const players = ids.map((id) => details[`${id}:${type}`]).filter((p): p is PlayerDetail => Boolean(p));
+  const baseline = leagueBaseline(Object.values(details));
   const unknown = ids.length - players.length;
   const definitions = league.metric_definitions[type];
   const [matching, setMatching] = useState(false);
@@ -119,11 +122,20 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
                         })}
                       </tr>
                     ))}
+                    <tr data-testid="plus-row">
+                      <th scope="row">{PLUS_LABEL[type]}</th>
+                      {players.map((player) => {
+                        const plus = plusScore(player, baseline);
+                        return <td key={player.player_id} className="num">{plus === null ? "—" : Math.round(plus)}</td>;
+                      })}
+                    </tr>
                   </tbody>
                 </table>
               </ScrollRegion>
+              <p className="muted small">{PLUS_LABEL[type]}：100 為聯盟平均，越高越好，未做球場修正。</p>
             </section>
           )}
+          <PlayerRadar players={players} definitions={definitions} />
           {players.length > 1 && <TrendCompare players={players} />}
           <section className="compare-grid" style={{ ["--cols" as string]: players.length }} data-testid="compare-grid" aria-label="各球員的完整百分位">
             {players.map((p) => (
