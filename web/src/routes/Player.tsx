@@ -1,3 +1,4 @@
+import { Shortlist } from "../components/Shortlist";
 import { useState } from "react";
 import { useDataset, useDocumentTitle } from "../app/hooks";
 import { ChartFrame, ContributionBars, IntervalPlot, PercentileBar, TrendLine } from "../components/charts";
@@ -134,9 +135,17 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
             與相似球員比較
           </a>
           <button className="btn" type="button" onClick={() => window.print()}>列印球探報告</button>
+          <a className="btn" href={import.meta.env.BASE_URL + "decision-lab/?profile=" + player.type + "/" + encodeURIComponent(player.player_id)}>
+            前往{player.type === "batter" ? "代打" : "換投"}評估
+          </a>
           <ShareLink path={`player/${player.type}/${player.player_id}`} />
         </div>
       </header>
+      <Shortlist key={player.type} storage={"cpbl:players:" + player.type}
+        title={player.type === "batter" ? "打者追蹤清單" : "投手追蹤清單"}
+        options={new Map(Object.values(details).filter(p => p.type === player.type).map(p => [p.player_id, p.name + " · " + p.team]))}
+        current={[player.player_id, ...player.similar.slice(0, 2).map(p => p.player_id)].filter(id => details[id + ":" + player.type])}
+        limit={3} action="比較追蹤球員" destination={ids => routeToHash({ name: "compare", type: player.type, ids })} />
 
       {featuredMetrics.length > 0 && (
         <section className="profile-metrics" aria-labelledby="profile-metrics-title">

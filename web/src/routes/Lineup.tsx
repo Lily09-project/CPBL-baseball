@@ -97,6 +97,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
 
   // Keyboard focus follows the action: a moved batter keeps focus on its move
   // button, and controls that disappear (cancel, apply) hand focus to the run button.
+  const drag = useRef<{ slot: number; key: string } | null>(null);
   const focusNext = useRef<string | null>(null);
   useEffect(() => {
     const id = focusNext.current;
@@ -253,8 +254,23 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
             {ids.map((id, slot) => {
               const probs = matchupProbabilities(sim, id, pitcher);
               return (
-                <li key={slot} className="slot">
-                  <span className="slot-no" aria-hidden="true">
+                <li key={slot} className="slot" data-slot={slot}>
+                  <span className="slot-no" aria-hidden="true" title="拖曳棒次調整順序"
+                    onPointerDown={event => {
+                      if (!event.isPrimary || event.button !== 0) return;
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      drag.current = { slot, key: inputKey };
+                    }}
+                    onLostPointerCapture={() => { drag.current = null; }}
+                    onPointerUp={event => {
+                      const source = drag.current;
+                      if (!source || !event.isPrimary || source.key !== inputKey) return;
+                      drag.current = null;
+                      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".slot");
+                      if (!target || target.closest(".slots") !== event.currentTarget.closest(".slots")) return;
+                      const to = Number(target.getAttribute("data-slot"));
+                      if (Number.isInteger(to) && to >= 0 && to < ids.length && source.slot !== to) move(source.slot, to);
+                    }}>
                     {slot + 1}
                   </span>
                   <div className="field slot-select">
