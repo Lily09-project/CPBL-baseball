@@ -1,0 +1,33 @@
+{
+  "operations": [
+    100,
+    500,
+    1000
+  ],
+  "routes": [
+    {
+      "path": "/"
+    },
+    {
+      "path": "/talent"
+    },
+    {
+      "path": "/lineup"
+    },
+    {
+      "path": "/season"
+    },
+    {
+      "path": "/teams"
+    },
+    {
+      "path": "/player/batter/0000005549"
+    },
+    {
+      "path": "/compare?type=batter&ids=0000005549"
+    },
+    {
+      "path": "/data"
+    }
+  ]
+}

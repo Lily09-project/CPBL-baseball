@@ -4,6 +4,7 @@ const ROUTES = [
   "/talent",
   "/lineup",
   "/season",
+  "/teams",
   "/player/batter/0000005549",
   "/compare?type=batter&ids=0000005549",
   "/data",

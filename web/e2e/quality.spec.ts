@@ -9,6 +9,7 @@ const ROUTES = [
   "/talent",
   "/lineup",
   "/season",
+  "/teams",
   "/player/batter/0000005549",
   "/compare?type=batter&ids=0000005549",
   "/data",
@@ -62,10 +63,8 @@ test.describe("Q4/Q5 navigation, keyboard and accessibility", () => {
     expect(durationMs).toBe(220);
   });
 
-  test("every page keeps one palette under both system color preferences", async ({ page }) => {
-    // 7 routes × 2 colour schemes = 14 page loads and full axe scans. Axe alone
-    // takes ~14 s per 7-route pass on main and on this layout alike, so under two
-    // parallel workers the default 60 s budget is too tight; triple it.
+  for (const colorScheme of ["light", "dark"] as const) test(`every page keeps one palette under the ${colorScheme} system color preference`, async ({ page }) => {
+    // A page load and a full axe scan per route; two parallel workers can exceed the default 60 s.
     test.slow();
     await page.addInitScript((key) => {
       try {
@@ -75,24 +74,22 @@ test.describe("Q4/Q5 navigation, keyboard and accessibility", () => {
       }
     }, LEGACY_THEME_KEY);
 
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
-      for (const route of ROUTES) {
-        await openRoute(page, route);
-        await page.locator(".state-loading").waitFor({ state: "detached" });
-        await expect(page.getByLabel("介面主題")).toHaveCount(0);
-        const appearance = await page.locator("html").evaluate((root) => ({
-          dataTheme: root.getAttribute("data-theme"),
-          colorScheme: getComputedStyle(root).colorScheme,
-          background: getComputedStyle(document.body).backgroundColor,
-        }));
-        expect(appearance).toEqual({
-          dataTheme: null,
-          colorScheme: "light",
-          background: FIXED_BACKGROUND,
-        });
-        await expectAccessible(page);
-      }
+    await page.emulateMedia({ colorScheme });
+    for (const route of ROUTES) {
+      await openRoute(page, route);
+      await page.locator(".state-loading").waitFor({ state: "detached" });
+      await expect(page.getByLabel("介面主題")).toHaveCount(0);
+      const appearance = await page.locator("html").evaluate((root) => ({
+        dataTheme: root.getAttribute("data-theme"),
+        colorScheme: getComputedStyle(root).colorScheme,
+        background: getComputedStyle(document.body).backgroundColor,
+      }));
+      expect(appearance).toEqual({
+        dataTheme: null,
+        colorScheme: "light",
+        background: FIXED_BACKGROUND,
+      });
+      await expectAccessible(page);
     }
   });
 

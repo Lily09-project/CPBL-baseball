@@ -1,0 +1,122 @@
+import { useDataset, useDocumentTitle } from "../app/hooks";
+import { ChartFrame, DivergingBars } from "../components/charts";
+import { Icon } from "../components/Icon";
+import { ScrollRegion } from "../components/ScrollRegion";
+import { SnapshotNotice } from "../components/SnapshotNotice";
+import { Gate } from "../components/States";
+import { downloadText, toCsv } from "../lib/csv";
+import { formatDate, formatPercent, formatSigned } from "../lib/format";
+import { routeToHash } from "../lib/router";
+import { rankOf, teamTotals, type TeamTotals } from "../lib/teams";
+import type { LeagueData, PlayerDetail, Provenance } from "../lib/types";
+import "./Teams.css";
+
+type Details = Record<string, PlayerDetail>;
+interface Column { key: string; label: string; high: boolean; value: (t: TeamTotals) => number | null; show: (v: number) => string }
+
+const rate = (v: number) => v.toFixed(3).replace(/^0/, "");
+const two = (v: number) => v.toFixed(2);
+const pct = (v: number) => formatPercent(v, 1);
+const BATTING: Column[] = [
+  { key: "avg", label: "打擊率", high: true, value: (t) => t.batting.avg, show: rate },
+  { key: "on_base", label: "上壘率（每打席）", high: true, value: (t) => t.batting.onBase, show: rate },
+  { key: "slg", label: "長打率", high: true, value: (t) => t.batting.slg, show: rate },
+  { key: "hr_rate", label: "全壘打率", high: true, value: (t) => t.batting.hrRate, show: pct },
+  { key: "bb_rate", label: "保送率", high: true, value: (t) => t.batting.bbRate, show: pct },
+  { key: "k_rate", label: "三振率", high: false, value: (t) => t.batting.kRate, show: pct },
+  { key: "steals", label: "盜壘", high: true, value: (t) => t.batting.steals, show: String },
+];
+const PITCHING: Column[] = [
+  { key: "era", label: "防禦率", high: false, value: (t) => t.pitching.era, show: two },
+  { key: "fip", label: "FIP", high: false, value: (t) => t.pitching.fip, show: two },
+  { key: "whip", label: "WHIP", high: false, value: (t) => t.pitching.whip, show: two },
+  { key: "k_rate_against", label: "奪三振率", high: true, value: (t) => t.pitching.kRate, show: pct },
+  { key: "bb_rate_against", label: "被保送率", high: false, value: (t) => t.pitching.bbRate, show: pct },
+  { key: "hr_rate_against", label: "被全壘打率", high: false, value: (t) => t.pitching.hrRate, show: pct },
+];
+
+function StatTable({ caption, columns, totals, league, testId }: { caption: string; columns: Column[]; totals: TeamTotals[]; league: TeamTotals; testId: string }) {
+  return (
+    <ScrollRegion label={caption}>
+      <table data-testid={testId}>
+        <thead><tr><th scope="col">球隊</th>{columns.map((c) => <th scope="col" className="num" key={c.key}>{c.label}</th>)}</tr></thead>
+        <tbody>
+          {totals.map((t) => (
+            <tr key={t.team}>
+              <th scope="row">{t.team}</th>
+              {columns.map((c) => {
+                const value = c.value(t);
+                const rank = rankOf(value, totals.map(c.value), c.high);
+                return <td className="num" key={c.key} data-best={rank === 1 || undefined}>{value === null ? "—" : c.show(value)}{rank !== null && <span className="team-rank">第 {rank}</span>}</td>;
+              })}
+            </tr>
+          ))}
+          {/* A season total of steals has no league average worth showing beside team totals. */}
+          <tr className="league-row"><th scope="row">全聯盟</th>{columns.map((c) => { const v = c.key === "steals" ? null : c.value(league); return <td className="num" key={c.key}>{v === null ? "—" : c.show(v)}</td>; })}</tr>
+        </tbody>
+      </table>
+    </ScrollRegion>
+  );
+}
+
+function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueData; batters: Details; pitchers: Details; provenance: Provenance }) {
+  const bats = Object.values(batters), arms = Object.values(pitchers);
+  const total = (team: string, match: (p: PlayerDetail) => boolean) => teamTotals(team, bats.filter(match), arms.filter(match), league.pitching.fip_constant);
+  const totals = league.teams.map((t) => total(t.team, (p) => p.team === t.team));
+  const all = total("全聯盟", () => true);
+  const perGame = league.teams.map((t) => ({ team: t.team, scored: t.runs_scored / t.games, allowed: t.runs_allowed / t.games }));
+  const attack = [...perGame].sort((a, b) => b.scored - a.scored)[0]!;
+  const defence = [...perGame].sort((a, b) => a.allowed - b.allowed)[0]!;
+  const bars = (key: "scored" | "allowed") => perGame
+    .map((t) => ({ key: t.team, label: t.team, value: key === "scored" ? t.scored - league.runs_per_game : league.runs_per_game - t.allowed }))
+    .sort((a, b) => b.value - a.value);
+  const table = <table><thead><tr><th scope="col">球隊</th><th scope="col" className="num">每場得分</th><th scope="col" className="num">每場失分</th></tr></thead>
+    <tbody>{perGame.map((t) => <tr key={t.team}><th scope="row">{t.team}</th><td className="num">{t.scored.toFixed(2)}</td><td className="num">{t.allowed.toFixed(2)}</td></tr>)}</tbody></table>;
+
+  return (
+    <div className="stack">
+      <header className="spread-head">
+        <span className="eyebrow"><Icon name="ball" size={16} />球隊比較</span>
+        <h1>各隊攻守比較</h1>
+        <p className="lede" data-testid="teams-takeaway">半季每場得分最多的是<strong>{attack.team}</strong>（{attack.scored.toFixed(2)} 分），失分最少的是<strong>{defence.team}</strong>（{defence.allowed.toFixed(2)} 分）。</p>
+      </header>
+      <SnapshotNotice provenance={provenance} />
+      <section className="grid grid-2">
+        <div className="card"><ChartFrame title="得分：每場比聯盟平均多幾分（半季）" summary={bars("scored").map((r) => `${r.label} ${formatSigned(r.value, 2)}`).join("、")} table={table}>
+          <DivergingBars rows={bars("scored")} format={(v) => formatSigned(v, 2)} /></ChartFrame></div>
+        <div className="card"><ChartFrame title="失分：每場比聯盟平均少幾分（半季）" summary={bars("allowed").map((r) => `${r.label} ${formatSigned(r.value, 2)}`).join("、")} table={table}>
+          <DivergingBars rows={bars("allowed")} format={(v) => formatSigned(v, 2)} /></ChartFrame></div>
+      </section>
+      <section className="card"><h2>打擊</h2><StatTable caption="各隊打擊成績" columns={BATTING} totals={totals} league={all} testId="team-batting" /></section>
+      <section className="card"><h2>投球</h2><StatTable caption="各隊投球成績" columns={PITCHING} totals={totals} league={all} testId="team-pitching" />
+        <button type="button" className="btn" onClick={() => downloadText(`cpbl-teams-${formatDate(provenance.generated_at)}.csv`, toCsv(
+          ["team", ...[...BATTING, ...PITCHING].map((c) => c.key)],
+          totals.map((t) => ({ team: t.team, ...Object.fromEntries([...BATTING, ...PITCHING].map((c) => [c.key, c.value(t)])) })),
+        ), "text/csv;charset=utf-8")}>匯出 CSV</button>
+      </section>
+      <section className="card"><h2>怎麼讀</h2>
+        <ul>
+          <li>得失分是半季戰績。打擊與投球表由球員的<strong>全季</strong>累積數據加總後重算，兩者期間不同，不要直接對照。</li>
+          <li>球員算在快照當時所屬的球隊，季中轉隊者的全季成績都計入現在的球隊。</li>
+          <li>公開快照沒有逐場紀錄，因此無法提供近 7、15、30 場、主客場或對戰成績。</li>
+        </ul>
+        <p>看個別球員：{league.teams.map((t) => <a key={t.team} className="team-link" href={routeToHash({ name: "talent", type: "batter", team: t.team })}>{t.team}</a>)}</p>
+      </section>
+    </div>
+  );
+}
+
+export default function Teams() {
+  useDocumentTitle("各隊攻守比較");
+  const league = useDataset("league.json");
+  const batters = useDataset("player-details-batter.json");
+  const pitchers = useDataset("player-details-pitcher.json");
+  const provenance = useDataset("provenance.json");
+  return (
+    <div className="page">
+      <Gate<[LeagueData, Details, Details, Provenance]> states={[league, batters, pitchers, provenance]} heading="各隊攻守比較">
+        {(l, b, p, v) => <TeamsView league={l} batters={b} pitchers={p} provenance={v} />}
+      </Gate>
+    </div>
+  );
+}

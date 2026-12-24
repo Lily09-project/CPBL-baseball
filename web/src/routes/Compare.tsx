@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, PercentileBar } from "../components/charts";
+import { TrendCompare } from "../components/TrendCompare";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { addToComparison, comparisonCsv, comparisonInterval, comparisonJson, MAX_COMPARE, removeFromComparison } from "../lib/compare";
@@ -123,6 +124,7 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
               </ScrollRegion>
             </section>
           )}
+          {players.length > 1 && <TrendCompare players={players} />}
           <section className="compare-grid" style={{ ["--cols" as string]: players.length }} data-testid="compare-grid" aria-label="各球員的完整百分位">
             {players.map((p) => (
               <article key={p.player_id} className="card compare-card">

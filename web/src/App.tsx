@@ -31,6 +31,7 @@ function page<P extends object>(load: () => Promise<{ default: ComponentType<P> 
 const pages = {
   talent: page(() => import("./routes/Talent")),
   lineup: page(() => import("./routes/Lineup")),
+  teams: page(() => import("./routes/Teams")),
   season: page(() => import("./routes/Season")),
   player: page(() => import("./routes/Player")),
   compare: page(() => import("./routes/Compare")),
@@ -38,6 +39,7 @@ const pages = {
 };
 const Talent = pages.talent.Page;
 const Lineup = pages.lineup.Page;
+const Teams = pages.teams.Page;
 const Season = pages.season.Page;
 const Player = pages.player.Page;
 const Compare = pages.compare.Page;
@@ -88,6 +90,8 @@ function Routes({ route }: { route: Route }) {
       return <Talent />;
     case "lineup":
       return <Lineup />;
+    case "teams":
+      return <Teams />;
     case "season":
       return <Season />;
     case "player":

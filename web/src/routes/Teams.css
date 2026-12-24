@@ -1,0 +1,5 @@
+.team-rank { display: block; color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
+td[data-best] { font-weight: 700; }
+.league-row > * { border-top: 2px solid var(--ink); }
+.team-link { display: inline-block; min-height: 24px; margin-right: var(--space-3); }
+.scroll-region + .btn, [data-testid="team-pitching"] ~ .btn { margin-top: var(--space-3); }

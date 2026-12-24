@@ -12,6 +12,7 @@ const NAV: { route: Route; label: string; match: Route["name"][] }[] = [
   { route: { name: "home" }, label: "聯盟脈動", match: ["home"] },
   { route: { name: "talent", type: "batter" }, label: "真實實力", match: ["talent", "player", "compare"] },
   { route: { name: "lineup" }, label: "打線實驗室", match: ["lineup"] },
+  { route: { name: "teams" }, label: "球隊比較", match: ["teams"] },
   { route: { name: "season" }, label: "季末模擬", match: ["season"] },
   { route: { name: "data" }, label: "資料可信度", match: ["data"] },
 ];
