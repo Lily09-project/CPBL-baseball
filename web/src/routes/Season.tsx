@@ -11,6 +11,7 @@ import { leagueHeadline, rankByFirstPlace } from "../lib/insights";
 import type { LeagueData, Provenance } from "../lib/types";
 import "./Season.css";
 import { Icon } from "../components/Icon";
+import { SeasonScenario } from "../components/SeasonScenario";
 import { ShareLink } from "../components/ShareLink";
 
 function SeasonView({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
@@ -160,6 +161,8 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
           )}
         </div>
       </section>
+
+      <SeasonScenario teams={league.teams} />
 
       <section className="card">
         <h2>完整數據</h2>

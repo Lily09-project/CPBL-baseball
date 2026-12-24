@@ -1,0 +1,11 @@
+.scenario-grid { display: grid; gap: var(--space-4); align-items: start; }
+.scenario-grid > * { min-width: 0; }
+.scenario-inputs { display: grid; gap: var(--space-2); }
+.scenario-inputs input { width: 100%; min-height: 32px; }
+[data-testid="scenario-fates"] td { white-space: nowrap; }
+[data-fate="clinched"] { font-weight: 700; }
+[data-fate="out"] { color: var(--muted); }
+@media (min-width: 900px) { .scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.scenario-inputs .btn { justify-self: start; }
+[data-testid="season-scenario"] h3 { margin-top: var(--space-5); }
+[data-testid="season-scenario"] > p:last-child { margin-top: var(--space-3); }

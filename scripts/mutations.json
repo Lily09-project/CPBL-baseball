@@ -1,0 +1,44 @@
+[
+  {
+    "file": "web/src/lib/scenario.ts",
+    "find": "t.losses + left - more",
+    "replace": "t.losses + left",
+    "test": "src/lib/teams.test.ts"
+  },
+  {
+    "file": "web/src/lib/scenario.ts",
+    "find": "r.wins + r.simulation.games_remaining, r.losses) > 0",
+    "replace": "r.wins + r.simulation.games_remaining, r.losses) >= 0",
+    "test": "src/lib/teams.test.ts"
+  },
+  {
+    "file": "web/src/lib/scenario.ts",
+    "find": "wa * (wb + lb) - wb * (wa + la)",
+    "replace": "wa - wb",
+    "test": "src/lib/teams.test.ts"
+  },
+  {
+    "file": "web/src/lib/teams.ts",
+    "find": "2 * sum(batters, \"triples\") + 3 * hr",
+    "replace": "3 * sum(batters, \"triples\") + 4 * hr",
+    "test": "src/lib/teams.test.ts"
+  },
+  {
+    "file": "web/src/lib/teams.ts",
+    "find": "- 2 * allowed.so",
+    "replace": "+ 2 * allowed.so",
+    "test": "src/lib/teams.test.ts"
+  },
+  {
+    "file": "src/analytics/league.py",
+    "find": "return rs / (rs + ra)",
+    "replace": "return ra / (rs + ra)",
+    "test": "tests/test_analytics_league.py"
+  },
+  {
+    "file": "src/analytics/bayes.py",
+    "find": "return self.alpha / (self.alpha + self.beta)",
+    "replace": "return self.beta / (self.alpha + self.beta)",
+    "test": "tests/test_analytics_bayes.py"
+  }
+]
