@@ -408,3 +408,6 @@
 .run-preview .run-empty {
   margin: 0;
 }
+
+.slots .slot-no { touch-action: none; cursor: grab; user-select: none; }
+.slots .slot-no:active { cursor: grabbing; }
