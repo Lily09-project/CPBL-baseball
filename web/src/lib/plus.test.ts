@@ -19,6 +19,13 @@ describe("OPS+ and ERA+", () => {
     expect(plusScore(bad, leagueBaseline([good, bad]))).toBeCloseTo(75);
   });
 
+  it("uses exact outs, not the rounded innings in the snapshot", () => {
+    // 1⅓ innings and 3 earned runs is a 20.25 ERA; dividing by 1.33 would give 20.30.
+    const short = pitcher(1.33, 3), league = leagueBaseline([pitcher(90, 40)]);
+    expect(plusScore(short, league)).toBeCloseTo((100 * 4) / 20.25, 9);
+    expect(leagueBaseline([pitcher(0.33, 1), pitcher(0.67, 1)]).era).toBeCloseTo(18, 9);
+  });
+
   it("returns null instead of infinity or a guess", () => {
     const league = leagueBaseline([pitcher(9, 3), batter(10, 9, 3, 0, 0.4)]);
     expect(plusScore(pitcher(5, 0), league)).toBeNull();
