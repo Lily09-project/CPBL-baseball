@@ -64,6 +64,15 @@
         "width": 1440,
         "height": 1340
       }
+    },
+    {
+      "file": "teams.png",
+      "route": "/teams"
+    },
+    {
+      "file": "radar.png",
+      "route": "/compare?type=batter&ids=0000000132,0000002297",
+      "element": "[data-testid=player-radar]"
     }
   ]
 }

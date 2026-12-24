@@ -6,6 +6,7 @@ import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { playerDetailsFile } from "../lib/data";
 import { formatDate, formatInnings, formatMetric, formatSigned } from "../lib/format";
+import { leagueBaseline, PLUS_LABEL, plusScore } from "../lib/plus";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, PlayerDetail, PlayerType } from "../lib/types";
 import { QUALIFICATION_LABEL, TALENT_METRICS } from "./Talent";
@@ -72,6 +73,7 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
   const featuredMetrics = PROFILE_METRICS[player.type].flatMap((key) => definitions.filter((metric) => metric.key === key));
   const labels = Object.fromEntries(definitions.map((d) => [d.key, d.label]));
   const unit = player.type === "batter" ? "打席" : "對戰打者";
+  const plus = plusScore(player, leagueBaseline(Object.values(details)));
   const stats = player.type === "batter" ? BATTER_STATS : PITCHER_STATS;
   const trajectory = player.trajectory;
   const trajectoryFmt = (v: number) => (trajectory.metric === "ops" ? formatMetric(v, "rate3") : v.toFixed(2));
@@ -109,6 +111,7 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
             {snapshotDate && <>資料快照 <time dateTime={snapshotDate}>{snapshotDate}</time> · </>}
             快照軌跡 · {TREND_LABEL[trajectory.trend]}
           </p>
+          <p className="muted small">{PLUS_LABEL[player.type]}：100 為聯盟平均，越高越好，未做球場修正。</p>
         </div>
         <dl className="profile-key-stats" aria-label="快照主要成績">
           {KEY_STATS[player.type].map(({ key, label, format }) => (
@@ -117,6 +120,10 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
               <dd>{formatStat(player.stats[key], format)}</dd>
             </div>
           ))}
+          <div>
+            <dt>{PLUS_LABEL[player.type]}</dt>
+            <dd data-testid="plus-score">{plus === null ? "—" : Math.round(plus)}</dd>
+          </div>
         </dl>
         <div className="row player-actions">
           {player.type === "batter" ? (
