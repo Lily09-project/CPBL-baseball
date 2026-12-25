@@ -7,7 +7,7 @@ import { formatMetric } from "../lib/format";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, PlayerSummary, PlayerType } from "../lib/types";
 import "./Talent.css";
-import { Icon } from "../components/Icon";
+import { Answer, PageHead } from "../components/PageHead";
 
 export const QUALIFICATION_LABEL: Record<PlayerType, string> = { batter: "50 打席", pitcher: "15 局" };
 
@@ -88,9 +88,16 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
   const visible = ranked.slice(0, shown);
   const plotCount = Math.min(visible.length, 12);
 
+  const lead = ranked[0];
+  const leadTalent = lead?.talent[metric.key];
   return (
     <div className="stack">
-      <section className="card talent-controls" aria-label="篩選條件">
+      {lead && leadTalent && (
+        <Answer title={leadTalent.raw === null ? `${lead.name}的${metric.label}，實力大約 ${fmt(leadTalent.mean!)}` : `${lead.name}${metric.label} ${fmt(leadTalent.raw)}，實力大約 ${fmt(leadTalent.mean!)}`}>
+          {sort === "raw" ? "目前依原始數據排序，這是第一名。" : "這是目前篩選條件下估計最好的球員。"}{type === "batter" ? "打席" : "對戰打者"}越少，運氣成分越大，所以每個人的成績都往聯盟平均拉近。
+        </Answer>
+      )}
+      <section className="talent-controls" aria-label="篩選條件">
         <fieldset className="segmented">
           <legend className="label">球員類型</legend>
           {(["batter", "pitcher"] as const).map((t) => (
@@ -360,13 +367,9 @@ export default function Talent() {
   const league = useDataset("league.json");
   return (
     <div className="page stack">
-      <header>
-        <span className="eyebrow"><Icon name="scout" size={16} />實驗 01・Empirical Bayes</span>
-        <h1>真實實力估計</h1>
-        <p className="lede">
-          {pitcher ? "投 30 個打者就有 35% 三振率，是實力還是運氣？" : "40 個打席打出 .450 的上壘率，是實力還是運氣？"}我們用全聯盟的分布估計先驗，把每位球員的原始數據收縮成更可信的「真實實力」，並附上 80% 可信區間。
-        </p>
-      </header>
+      <PageHead title="真實實力估計">
+        {pitcher ? "投 30 個打者就有 35% 三振率，是實力還是運氣？" : "40 個打席打出 .450 的上壘率，是實力還是運氣？"}我們用全聯盟的分布估計先驗，把每位球員的原始數據收縮成更可信的「真實實力」，並附上 80% 可信區間。
+      </PageHead>
 
       <Gate<[PlayerSummary[], LeagueData]> states={[players, league]}>{(p, l) => <TalentBoard players={p} league={l} />}</Gate>
     </div>

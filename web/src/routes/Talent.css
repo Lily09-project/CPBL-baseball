@@ -16,6 +16,10 @@
   border-top: 1px solid var(--rule-hair);
 }
 
+.talent-controls .check {
+  grid-column: 1 / -1;
+}
+
 .talent-filter-results p {
   margin: 0;
 }
@@ -63,7 +67,7 @@
 }
 
 .trap-up {
-  color: var(--bad);
+  color: var(--clay);
   font-weight: 650;
 }
 
@@ -125,8 +129,8 @@ td.team {
   gap: var(--space-1) var(--space-4);
   max-width: none;
   margin: 0;
-  padding: var(--space-2) 0;
-  border-block: 1px solid var(--rule-hair);
+  padding: 0 0 var(--space-2);
+  border-bottom: 1px solid var(--rule-hair);
   font-family: var(--font-meta);
   font-size: var(--meta-size);
   color: var(--ink-soft);
@@ -145,7 +149,7 @@ td.team {
 .lg-band {
   width: 24px;
   height: 8px;
-  background: color-mix(in srgb, var(--teal) 45%, var(--paper));
+  background: color-mix(in srgb, var(--teal) 26%, var(--paper));
 }
 
 .lg-mean {
@@ -158,7 +162,7 @@ td.team {
 .lg-raw {
   width: 9px;
   height: 9px;
-  background: var(--ink);
+  background: var(--clay);
   transform: rotate(45deg);
 }
 
@@ -223,7 +227,7 @@ td.team {
   position: absolute;
   top: 6px;
   height: 8px;
-  background: color-mix(in srgb, var(--teal) 45%, var(--paper));
+  background: color-mix(in srgb, var(--teal) 26%, var(--paper));
 }
 
 .interval-mean {
@@ -243,7 +247,7 @@ td.team {
   width: 10px;
   height: 10px;
   margin-left: -5px;
-  background: var(--ink);
+  background: var(--clay);
   transform: rotate(45deg);
 }
 
@@ -255,8 +259,9 @@ td.team {
 }
 
 .interval-value strong {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 400;
   color: var(--good);
 }
 
@@ -300,6 +305,10 @@ td.team {
   .interval-track {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  .interval-ref {
+    inset-block: 0;
   }
 
   .interval-axis {

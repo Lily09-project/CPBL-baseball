@@ -1,39 +1,6 @@
-/* ---- Season simulation as a feature spread: an odds board, then the
-   projection graphics side by side, then the full box. ---- */
-
-.odds {
-  border-top: 4px solid var(--rule);
-}
-
-/* The answer first: the leader's probability as the largest figure on the page. */
-.odds-answer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  max-width: none;
-  margin: 0 0 var(--space-2);
-}
-
-.odds-figure {
-  font-family: var(--font-display);
-  font-size: var(--display-lg);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--good);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.odds-claim {
-  font-family: var(--font-display);
-  font-size: var(--display-sm);
-  font-weight: 700;
-}
-
 /* Method and limits: one disclosure; the frozen chip stays visible when closed. */
 .method-notes {
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule-hair);
+  border-block: 1px solid var(--rule-hair);
 }
 
 details.method-notes > summary {
@@ -83,15 +50,11 @@ details.method-notes > summary:focus-visible {
 }
 
 .method-chip {
-  padding: 1px var(--space-2);
-  border: 1px solid var(--line-strong);
-  font-family: var(--font-meta);
-  font-size: 0.75rem;
-  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 .method-chip-frozen {
-  border-color: var(--gold);
   color: var(--gold);
 }
 
@@ -117,12 +80,11 @@ details.method-notes > summary:focus-visible {
   margin: 0 0 var(--space-3);
   padding: 0;
   list-style: none;
-  border-block: 2px solid var(--rule);
 }
 
 .prob-list li {
   display: grid;
-  grid-template-columns: 2.2em minmax(7em, 11em) minmax(0, 1fr) 5em;
+  grid-template-columns: 1.25rem minmax(7em, 11em) minmax(0, 1fr) 5em;
   gap: var(--space-4);
   align-items: center;
   min-height: 48px;
@@ -135,10 +97,8 @@ details.method-notes > summary:focus-visible {
 
 .prob-rank {
   font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-weight: 700;
+  color: var(--muted);
   line-height: 1;
-  text-align: center;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -177,6 +137,7 @@ details.method-notes > summary:focus-visible {
 .prob-value {
   font-family: var(--font-serif);
   font-size: 1.25rem;
+  font-weight: 400;
   text-align: right;
   font-variant-numeric: lining-nums tabular-nums;
 }

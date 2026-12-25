@@ -13,12 +13,10 @@
 }
 
 .check-ok {
-  background: var(--teal-soft);
-  border-color: transparent;
+  color: var(--good);
 }
 
 .check-failed {
-  background: var(--accent-soft);
   color: var(--bad);
 }
 
@@ -44,10 +42,6 @@
 }
 
 /* ---- Snapshot timeline ---- */
-.timeline-card {
-  border-top: 4px solid var(--rule);
-}
-
 .timeline-card figcaption h2 {
   margin: 0;
 }

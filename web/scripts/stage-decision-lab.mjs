@@ -28,13 +28,17 @@ const index = join(target, "index.html");
 const html = await readFile(index, "utf8");
 const standaloneHome = 'href="https://lily09-project.github.io/CPBL-baseball/" data-lab-home';
 if (!html.includes(standaloneHome)) throw new Error("Decision lab homepage link is missing");
+// Added only to the published copy: the link back to a player's profile, and this site's look.
 const bridge = "profile-return.js";
-await cp(join(import.meta.dirname, bridge), join(target, bridge));
+const skin = "lab-skin.css";
+for (const file of [bridge, skin]) await cp(join(import.meta.dirname, file), join(target, file));
+if (!html.includes("</head>")) throw new Error("Decision lab page has no head to extend");
 const stagedHtml = html.replace(standaloneHome, 'href="../" data-lab-home')
+  .replace("</head>", `<link rel="stylesheet" href="${skin}" /></head>`)
   .replace("</body>", `<script src="${bridge}" defer></script></body>`);
 await writeFile(index, stagedHtml);
 const manifestPath = join(target, "data", "batch-manifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-manifest.files[bridge] = createHash("sha256").update(await readFile(join(target, bridge))).digest("hex");
+for (const file of [bridge, skin]) manifest.files[file] = createHash("sha256").update(await readFile(join(target, file))).digest("hex");
 manifest.files["index.html"] = createHash("sha256").update(stagedHtml).digest("hex");
 await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");

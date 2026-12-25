@@ -25,7 +25,7 @@ import type { LeagueData, PlayerSummary, Provenance, SimInputs } from "../lib/ty
 import { useSimWorker } from "../workers/useSimWorker";
 import { LineupPresets } from "../components/LineupPresets";
 import "./Lineup.css";
-import { Icon } from "../components/Icon";
+import { Answer, PageHead } from "../components/PageHead";
 
 const GAME_OPTIONS = [1000, 5000, 20000];
 const DEFAULT_SEED = 2026;
@@ -202,6 +202,12 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
 
   return (
     <div className="stack">
+      {/* Two lines in every state, so running the simulation moves nothing below. */}
+      <Answer title={!result || runsPerGame === null ? "排好 9 棒，看平均能得幾分" : fresh ? `這套打線，平均每場得 ${runsPerGame.toFixed(2)} 分` : "打線改過了，請重新模擬"}>
+        {!result || runsPerGame === null || !fresh
+          ? `聯盟平均每場得 ${league.runs_per_game.toFixed(2)} 分。按「模擬 ${games.toLocaleString()} 場」就能比較。`
+          : `和聯盟平均 ${league.runs_per_game.toFixed(2)} 分相差 ${formatSigned(Number(runsPerGame.toFixed(2)) - Number(league.runs_per_game.toFixed(2)), 2)} 分。對手是${pitcherName(pitcher)}，模擬 ${result.games.toLocaleString()} 場。`}
+      </Answer>
       <section className="lineup-layout">
         <div className="card">
           <h2>排出打線</h2>
@@ -601,13 +607,7 @@ export default function Lineup() {
   const provenance = useDataset("provenance.json");
   return (
     <div className="page stack">
-      <header className="spread-head">
-        <span className="eyebrow"><Icon name="diamond" size={16} />實驗 02・Monte Carlo</span>
-        <h1>打線實驗室</h1>
-        <p className="lede">
-          排出 9 棒、選擇對手投手，模擬每場得分，或用相同條件比較兩套打線。
-        </p>
-      </header>
+      <PageHead title="打線實驗室">排出 9 棒、選擇對手投手，模擬每場得分，或用相同條件比較兩套打線。</PageHead>
 
       <Gate<[PlayerSummary[], SimInputs, LeagueData, Provenance]> states={[players, sim, league, provenance]}>{(p, s, l, source) => <LineupLab players={p} sim={s} league={l} provenance={source} />}</Gate>
     </div>

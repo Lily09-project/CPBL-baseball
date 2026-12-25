@@ -34,13 +34,13 @@ body {
   color: var(--accent-ink);
 }
 
-/* Serif for narrative headlines, sans for structure (h4 labels, tables, nav). */
+/* Headings are the reading face at its heavy weight; the serif is kept for figures. */
 h1,
 h2,
 h3,
 h4 {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
   line-height: var(--leading-display);
   letter-spacing: 0;
@@ -57,13 +57,13 @@ h1 {
 }
 
 h2 {
-  font-size: var(--display-md);
-  line-height: 1.2;
+  font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  line-height: 1.35;
 }
 
 h3 {
-  font-size: var(--display-sm);
-  line-height: var(--leading-display-sm);
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
 
 /* Body copy uses the default wrapper: text-wrap: pretty on every paragraph
@@ -114,19 +114,18 @@ code {
   font-size: 0.9em;
 }
 
-/* ---- Box-score tables: tight rows, tabular figures, hard rules ---- */
+/* ---- Box-score tables: one ink rule under the head, hairlines below ---- */
 table {
   border-collapse: collapse;
   width: 100%;
   font-size: var(--step--1);
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
-  border-bottom: 2px solid var(--rule);
 }
 
 th,
 td {
-  padding: 7px var(--space-3);
+  padding: 11px var(--space-3);
   text-align: left;
   border-bottom: 1px solid var(--rule-hair);
   vertical-align: middle;
@@ -139,10 +138,9 @@ th {
 
 thead th {
   padding-block: 6px;
-  color: var(--ink);
+  color: var(--muted);
   font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  border-top: 2px solid var(--rule);
+  font-weight: 400;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -152,11 +150,11 @@ tbody th {
 
 /* Align the first and last columns with the text column above. */
 tr > :first-child {
-  padding-left: 4px;
+  padding-left: 0;
 }
 
 tr > :last-child {
-  padding-right: 4px;
+  padding-right: 0;
 }
 
 td.num,
@@ -207,7 +205,7 @@ tbody tr:hover > * {
   width: min(var(--content), 100% - 2 * var(--space-4));
   min-width: 0;
   margin: 0 auto;
-  padding: var(--space-5) 0 var(--space-7);
+  padding: var(--space-6) 0 var(--space-7);
   animation: page-in var(--duration) var(--ease);
 }
 
@@ -216,19 +214,6 @@ tbody tr:hover > * {
     opacity: 0;
     transform: translateY(6px);
   }
-}
-
-/* Kicker: the small sans label 8px over a headline. */
-.eyebrow {
-  display: inline-block;
-  margin-bottom: var(--space-2);
-  font-family: var(--font-meta);
-  font-size: var(--meta-size);
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: var(--meta-tracking);
-  /* Kickers are labels, not data: ink, so green keeps meaning "this is the data". */
-  color: var(--ink);
 }
 
 /* Metadata row: sans, small, muted items split by hairline dividers
@@ -274,8 +259,8 @@ tbody tr:hover > * {
 /* Deck: the sentence under a headline. */
 .lede {
   text-wrap: pretty;
-  font-size: var(--step-1);
-  line-height: 1.65;
+  font-size: 1.0625rem;
+  line-height: 1.7;
   color: var(--ink-soft);
 }
 
@@ -300,73 +285,46 @@ p.small {
   color: var(--ink-soft);
 }
 
-/* Section front for inside pages: thick rule, kicker, headline, deck, hairline. */
-.page header:has(> h1),
-.page .profile-head {
-  padding: var(--space-4) 0 var(--space-2);
-  border-top: 4px solid var(--rule);
-}
-
-.page header:has(> h1) .lede {
-  max-width: 46em;
-  margin-bottom: 0;
-}
-
-.page header:has(> h1) .lede + * {
-  margin-top: var(--space-4);
-}
-
-/* Feature spread opener (lineup lab, season simulation): oversized headline
-   with the deck beside it; editor's notes run in a row underneath. */
-.spread-head h1 {
-  font-size: var(--display-hero);
-  line-height: var(--leading-hero);
-}
-
-@media (min-width: 980px) {
-  .page header.spread-head {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-7);
-    align-items: end;
-  }
-
-  .spread-head .eyebrow {
-    grid-column: 1 / -1;
-  }
-
-  .spread-head h1 {
-    margin: 0;
-  }
-
-  .spread-head .lede {
-    padding-left: var(--space-5);
-    border-left: 1px solid var(--rule-hair);
-  }
-
-  .spread-head .spread-notes {
-    grid-column: 1 / -1;
-  }
-}
-
-.spread-notes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-5);
-}
-
-.spread-notes .notice {
-  max-width: none;
+/* A small static page name, then the answer computed from the data. */
+.page-head > * {
   margin: 0;
+}
+
+.page-head h1 {
+  color: var(--teal);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.page-head .lede {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.answer {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 62rem;
+}
+
+.answer > * {
+  margin: 0;
+}
+
+.answer h2 {
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.625rem);
+  line-height: 1.25;
+}
+
+.answer h2 span {
+  display: inline-block;
 }
 
 /* A column of copy: newspaper sections are separated by rules, not boxes. */
 .card {
   min-width: 0;
-  padding: var(--space-4) 0 var(--space-5);
-  border-top: 1px solid var(--rule);
-  background: transparent;
+  padding: var(--space-4) 0 0;
+  border-top: 2px solid var(--rule);
 }
 
 .card > h2:first-child,
@@ -374,14 +332,9 @@ p.small {
   margin-top: 0;
 }
 
-.card > h2:first-child {
-  font-size: var(--display-sm);
-  line-height: var(--leading-display-sm);
-}
-
 .grid {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-7);
 }
 
 .grid-2 {
@@ -392,7 +345,7 @@ p.small {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
 
-/* Wide screens: fixed columns with a hairline column rule between them. */
+/* Wide screens: fixed columns. */
 @media (min-width: 1100px) {
   .grid-2,
   .grid-3 {
@@ -406,26 +359,14 @@ p.small {
   .grid-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .grid-2 > *,
-  .grid-3 > * {
-    position: relative;
-  }
-
-  .grid-2 > :nth-child(2n)::before,
-  .grid-3 > :not(:nth-child(3n + 1))::before {
-    content: "";
-    position: absolute;
-    top: var(--space-4);
-    bottom: var(--space-4);
-    left: calc(var(--space-7) / -2);
-    width: 1px;
-    background: var(--rule-hair);
-  }
 }
 
 .stack > * + * {
-  margin-top: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+.stack > .page-head + * {
+  margin-top: var(--space-4);
 }
 
 .row {
@@ -490,7 +431,8 @@ p.small {
 }
 
 .btn:hover {
-  background: var(--accent-soft);
+  border-color: var(--teal);
+  color: var(--teal);
 }
 
 .btn:active {
@@ -508,7 +450,9 @@ p.small {
 }
 
 .btn-primary:hover {
-  background: var(--ink-soft);
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--accent-ink);
 }
 
 .btn:disabled {
@@ -543,26 +487,16 @@ p.small {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-s);
-  background: var(--bg-raised);
+  color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.6;
   white-space: nowrap;
 }
 
-.badge-accent {
-  background: var(--accent-soft);
-  border-color: transparent;
-  color: var(--ink);
-}
-
+.badge-accent,
 .badge-teal {
-  background: var(--teal-soft);
-  border-color: transparent;
-  color: var(--ink);
+  color: var(--teal);
 }
 
 /* Short, prominent copy avoids one-character last lines. Long body copy keeps
@@ -574,14 +508,14 @@ p.small {
   text-wrap: pretty;
 }
 
-/* Editor's note on a light grey fill. The gold rule is kept for warnings only
+/* Editor's note beside a rule. The gold rule is kept for warnings only
    (frozen or stale data, ignored ids, outdated results); plain notes such as
    assumptions or plan differences use a neutral rule. */
 .notice {
   max-width: 72ch;
-  padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--line-strong);
-  background: var(--box-fill);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-soft);
 }
 
 .notice-warn,
@@ -594,17 +528,14 @@ p.small {
   text-wrap: balance;
   font-family: var(--font-meta);
   font-size: var(--meta-size);
-  font-weight: 700;
-  letter-spacing: var(--meta-tracking);
   color: var(--meta);
 }
 
 .stat-value {
-  font-family: var(--font-display);
-  font-size: var(--step-3);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -612,9 +543,7 @@ p.small {
 .takeaway {
   max-width: 72ch;
   margin: 0 0 var(--space-4);
-  padding-left: var(--space-3);
-  border-left: 4px solid var(--ink);
-  color: var(--ink);
+  color: var(--ink-soft);
 }
 
 .chart-guide {
@@ -646,8 +575,7 @@ p.small {
 
 .chart-frame .chart-title {
   margin-bottom: var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--rule-hair);
+  color: var(--ink-soft);
   font-size: 0.9375rem;
   line-height: 1.5;
 }
@@ -733,21 +661,20 @@ details.data-table summary:hover {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-left: -1px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--ink);
-  background: var(--bg-raised);
-  font-weight: 700;
+  background: var(--bg-sunken);
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.segmented label:first-of-type span {
-  margin-left: 0;
+.segmented label:hover input:not(:checked) + span {
+  color: var(--ink);
 }
 
 .segmented input:checked + span {
   background: var(--ink);
   color: var(--bg);
+  font-weight: 700;
 }
 
 .segmented input:focus-visible + span {
@@ -778,11 +705,9 @@ details.data-table summary:hover {
   grid-column: 1 / -1;
 }
 
-/* ---- Method note: a boxed sidebar (lineup lab, data trust) ---- */
+/* ---- Method notes ---- */
 .method {
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  border-top: 4px solid var(--rule);
-  background: var(--box-fill);
+  color: var(--ink-soft);
 }
 
 .method ul {
@@ -816,32 +741,29 @@ details.data-table summary:hover {
     padding-top: var(--space-4);
   }
 
-  .page header:has(> h1),
-  .page .profile-head {
-    padding: var(--space-3) 0 0;
-    border-top-width: 3px;
-  }
-
-  h1 {
-    font-size: clamp(1.9rem, 8vw, 2.4rem);
-    line-height: 1.12;
+  .stack > * + * {
+    margin-top: var(--space-6);
   }
 
   .lede {
-    font-size: 1.0625rem;
+    font-size: 1rem;
   }
 
   .input {
     font-size: 1rem;
   }
 
-  .method {
-    padding-inline: var(--space-4);
-  }
-
   th,
   td {
-    padding: 6px var(--space-2);
+    padding: 9px var(--space-2);
+  }
+
+  tr > :first-child {
+    padding-left: 0;
+  }
+
+  tr > :last-child {
+    padding-right: 0;
   }
 
   /* Player-name links (table rows, the small-sample list, similar players)
@@ -870,7 +792,6 @@ details.data-table summary:hover {
   vertical-align: -0.2em;
 }
 
-.eyebrow .icon,
 .stat-label .icon {
   margin-right: 6px;
   vertical-align: -3px;

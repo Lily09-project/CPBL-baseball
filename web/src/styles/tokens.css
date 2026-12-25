@@ -21,11 +21,11 @@
 
   --bg: #ffffff;
   --bg-raised: #ffffff;
-  --bg-sunken: #f5f5f5;
+  --bg-sunken: #f4f1ea;
   --ink: #111111;
   --ink-soft: #39393b;
   --muted: #59595b;
-  --line: #e5e5e5;
+  --line: #e4e2dc;
   --line-strong: #a5a5a7;
   --accent: #111111;
   --accent-ink: #ffffff;
@@ -39,13 +39,17 @@
   --chart-2: #006b40;
   --chart-3: #a54800;
   --chart-4: #354f9d;
-  --chart-grid: #e5e5e5;
+  --chart-grid: #ebe9e3;
   /* v5.2 "ballpark" additions: a warm programme paper, and soft tints of the
      green, clay and navy hues already used for data. Contrast checked at AA:
      ink, muted, teal, clay and navy text on these surfaces, white on the solid hues. */
   --paper-warm: #faf7f0;
   --clay-soft: #f6e9df;
   --navy-soft: #e7ebf5;
+  /* The scoreboard: the one dark surface, for simulation results. */
+  --board: #10291f;
+  --board-ink: #f5f2e9;
+  --board-muted: #b9c9bf;
   --focus: #1151ff;
   --shadow: none;
 
@@ -63,6 +67,7 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-8: 64px;
   --step--1: 0.875rem;
   --step-0: 1rem;
   --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
@@ -70,7 +75,7 @@
   --step-3: clamp(2rem, 1.5rem + 2vw, 4.5rem);
   --step-4: clamp(2.1rem, 1.3rem + 3.2vw, 4rem);
   --step-5: clamp(2.6rem, 1.4rem + 4.6vw, 5.5rem);
-  --content: 1360px;
+  --content: 1224px;
 
   /* Headline ladder: tight leading on display sizes, relaxed only for reading.
      Rhythm: kicker 8px above the headline, headline 12px above the deck,
@@ -89,7 +94,9 @@
   --rule-minor: 1px;
 
   /* Newspaper aliases: every one points at an existing colour token. */
-  --paper: var(--paper-warm);
+  --paper: var(--bg);
+  /* The one section colour: links, the current page, the leader. */
+  --desk: var(--teal);
   --rule: var(--ink);
   --rule-hair: var(--line);
   --rule-mid: var(--line-strong);
