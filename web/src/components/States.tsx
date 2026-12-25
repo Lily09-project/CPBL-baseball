@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { DatasetState } from "../app/hooks";
+import { PageHead } from "./PageHead";
 
 export function Loading({ label = "資料載入中" }: { label?: string }) {
   return (
@@ -56,9 +57,7 @@ export function Gate<T extends unknown[]>({
   const framed = (state: ReactNode) =>
     heading ? (
       <div className="stack">
-        <header>
-          <h1>{heading}</h1>
-        </header>
+        <PageHead title={heading} />
         {state}
       </div>
     ) : (

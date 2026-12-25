@@ -1,6 +1,6 @@
 import { useDataset, useDocumentTitle } from "../app/hooks";
 import { ChartFrame, DivergingBars } from "../components/charts";
-import { Icon } from "../components/Icon";
+import { Answer, PageHead } from "../components/PageHead";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { SnapshotNotice } from "../components/SnapshotNotice";
 import { Gate } from "../components/States";
@@ -75,11 +75,10 @@ function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueDa
 
   return (
     <div className="stack">
-      <header className="spread-head">
-        <span className="eyebrow"><Icon name="ball" size={16} />球隊比較</span>
-        <h1>各隊攻守比較</h1>
-        <p className="lede" data-testid="teams-takeaway">半季每場得分最多的是<strong>{attack.team}</strong>（{attack.scored.toFixed(2)} 分），失分最少的是<strong>{defence.team}</strong>（{defence.allowed.toFixed(2)} 分）。</p>
-      </header>
+      <PageHead title="各隊攻守比較" />
+      <Answer title={attack.team === defence.team ? `${attack.team}，攻守都是第一` : `${attack.team}靠打，${defence.team}靠守`}>
+        <span data-testid="teams-takeaway">半季每場得分最多的是<strong>{attack.team}</strong>（{attack.scored.toFixed(2)} 分），失分最少的是<strong>{defence.team}</strong>（{defence.allowed.toFixed(2)} 分）。</span>
+      </Answer>
       <SnapshotNotice provenance={provenance} />
       <section className="grid grid-2">
         <div className="card"><ChartFrame title="得分：每場比聯盟平均多幾分（半季）" summary={bars("scored").map((r) => `${r.label} ${formatSigned(r.value, 2)}`).join("、")} table={table}>

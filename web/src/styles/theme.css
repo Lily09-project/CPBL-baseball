@@ -1,74 +1,7 @@
-/* Section colours match the sports desk, with a scorebook rule and pinstripes. */
-@media screen {
-  main {
-    --desk: var(--teal);
-    --tint: var(--teal-soft);
-  }
-  main:is([data-route="lineup"], [data-route="compare"]) {
-    --desk: var(--clay);
-    --tint: var(--clay-soft);
-  }
-  main:is([data-route="season"], [data-route="data"]) {
-    --desk: var(--navy);
-    --tint: var(--navy-soft);
-  }
-  main:not([data-route="home"]) .page header:has(> h1) {
-    border-block: 4px solid var(--desk);
-    border-bottom-width: 1px;
-    padding: clamp(.875rem, 2vw, 1.625rem);
-    background:
-      repeating-linear-gradient(115deg, transparent 0 9px, color-mix(in srgb, var(--desk) 4%, transparent) 9px 10px),
-      linear-gradient(105deg, var(--tint), var(--paper));
-  }
-  main .page header:has(> h1) .eyebrow {
-    color: var(--desk);
-    font-weight: 700;
-    letter-spacing: .05em;
-  }
-  main .page header:has(> h1) h1 {
-    letter-spacing: -.035em;
-    line-height: 1.15;
-  }
-  main .page .profile-head {
-    padding-top: 0;
-    border-top: none;
-  }
-  main :is(.card, .section-head, .profile-metrics, .timeline-card) {
-    border-top: 2px solid var(--rule);
-  }
-  main :is(.card, .profile-metrics-head) > h2 {
-    padding-inline-start: .55em;
-    border-inline-start: .24em solid var(--desk);
-    line-height: 1.25;
-  }
-  main :is(.talent-controls, .controls-row, .lineup-controls, .method-notes) {
-    background-color: color-mix(in srgb, var(--tint) 50%, var(--paper));
-    border-block: 1px solid var(--rule-hair);
-    padding: clamp(.625rem, 1.5vw, 1.125rem);
-  }
-  main :is(.slot, .compare-card, .prob-list > li, .artifacts > li) {
-    border-bottom: 1px solid var(--rule-hair);
-  }
-  main .segmented input:checked + span,
-  main .btn-primary:not(:disabled):not(:hover) {
-    color: var(--bg);
-    background-color: var(--desk);
-    border-color: var(--desk);
-  }
-  main .input:not(:disabled):focus-visible {
-    outline-color: var(--desk);
-  }
-  main :is(.table-scroll, .scroll-wrap) thead th:not([aria-sort]) {
-    background-color: var(--tint);
-    color: var(--ink);
-  }
-  main :is(.chart-guide, .box-note, .method) {
-    border-inline-start: 2px solid var(--desk);
-    padding-inline-start: var(--space-3);
-  }
-  main .state:not(.state-error) {
-    background-color: var(--tint);
-  }
+/* Settings sit between two hairlines; results are separated by rules, never boxed. */
+main :is(.talent-controls, .controls-row, .lineup-controls) {
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--rule-hair);
 }
 
 /* Shared interaction and reading rhythm, including async and empty views. */

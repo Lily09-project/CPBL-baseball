@@ -41,7 +41,7 @@
 }
 
 .pbar[data-tone="low"] .pbar-fill {
-  background: var(--accent);
+  background: var(--clay);
 }
 
 .pbar-mid {
@@ -68,7 +68,7 @@
 }
 
 .interval-plot .raw {
-  fill: var(--accent);
+  fill: var(--clay);
 }
 
 .interval-plot .ref-line,
@@ -88,11 +88,11 @@
 }
 
 .histogram .bar {
-  fill: var(--line-strong);
+  fill: color-mix(in srgb, var(--teal) 24%, var(--bg));
 }
 
 .histogram .bar-hi {
-  fill: var(--chart-1);
+  fill: var(--teal);
 }
 
 .trend .trend-line {
@@ -109,7 +109,6 @@
 
 .range-bars .range {
   fill: var(--teal-soft);
-  stroke: var(--teal);
 }
 
 .range-bars .mid {
@@ -129,7 +128,7 @@
 }
 
 .diverging .neg {
-  fill: var(--chart-1);
+  fill: color-mix(in srgb, var(--clay) 45%, var(--bg));
 }
 
 .chart .value-label {
@@ -173,7 +172,7 @@
 }
 
 .contrib-neg {
-  background: var(--accent);
+  background: var(--clay);
 }
 
 .contrib-value {
@@ -194,4 +193,9 @@
 
 .radar .radar-median {
   stroke: var(--ink-soft);
+}
+
+/* The season lines are drawn on a fixed grid; past this width only the lettering would grow. */
+[data-testid="trend-compare"] svg.chart {
+  max-width: 48rem;
 }

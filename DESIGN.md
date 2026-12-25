@@ -39,4 +39,15 @@ Platform CJK faces only (`PingFang TC`, `Microsoft JhengHei`, `Noto Sans CJK TC`
 
 Colour values live only in `tokens.css`; no colour literal may be added anywhere else. Since v5.2 the palette has three additions, all defined there: `--paper-warm` (the page paper, `#faf7f0`) and two soft tints, `--clay-soft` and `--navy-soft`, of hues the data already uses. Any further token may only alias or mix (`color-mix`) existing ones. Every text/background pair must keep WCAG AA contrast (ink, muted, green, clay and navy text on the paper and the tints; white on the solid green, clay and navy). Keep semantic data colours distinct from decorative accents. Preserve data labels, warnings, freeze notices, keyboard focus, chart tables, cancellation and existing route contracts. No external font or asset requests. Controls are at least 44px tall. `main` reserves a full viewport so the footer never shifts while data loads. All pages reflow at 200% text; wide data tables scroll inside named keyboard-accessible regions. No infinite animation on loaded content; motion respects `prefers-reduced-motion`.
 
+## Answer first (2026-12-25)
+
+This section replaces earlier notes on the masthead, front page, section openers, section colours, boxes and the footer where they differ.
+
+- **Paper is white** and green is the only section colour. Clay marks the runner-up, raw figures and values below average. Navy and ink follow in `RANK_COLOURS`.
+- **Masthead.** Name, sections and search over a 3px double rule; the current section has a green underline. The edition line sits below. The footer opens with the same double rule on white.
+- **The answer is the largest line.** `PageHead` holds a small static page name (the `h1`); `Answer` follows with one sentence computed from the data on the page. The front page and player pages keep their own headline.
+- **Headings** use the reading face at 700. Georgia is kept for figures.
+- **Sections** open with a 2px rule. Tables have one ink rule under the head and hairlines below. Fills are reserved for tracks, the segmented control and the simulation scoreboard (`--board`).
+- **Decision lab.** `web/scripts/lab-skin.css` is added when the lab is staged for this site. It changes colours, corners, type and decoration only; the lab's own source stays as it is.
+
 The source collection is MIT licensed. Token and component adaptations retain its notice in THIRD_PARTY_DESIGN_NOTICES.txt.

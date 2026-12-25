@@ -8,12 +8,13 @@ import { CommandPalette } from "./CommandPalette";
 import "./Shell.css";
 import { Icon } from "./Icon";
 
+/** Flat on every width; the order goes players, teams, tools, data. */
 const NAV: { route: Route; label: string; match: Route["name"][] }[] = [
   { route: { name: "home" }, label: "聯盟脈動", match: ["home"] },
   { route: { name: "talent", type: "batter" }, label: "真實實力", match: ["talent", "player", "compare"] },
-  { route: { name: "lineup" }, label: "打線實驗室", match: ["lineup"] },
   { route: { name: "teams" }, label: "球隊比較", match: ["teams"] },
   { route: { name: "season" }, label: "季末模擬", match: ["season"] },
+  { route: { name: "lineup" }, label: "打線實驗室", match: ["lineup"] },
   { route: { name: "data" }, label: "資料可信度", match: ["data"] },
 ];
 
@@ -51,11 +52,10 @@ export function Shell({ children }: { children: ReactNode }) {
             <svg className="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
               <circle cx="22" cy="22" r="20" className="ball" />
               <path d="M10 8c5.5 7.5 5.5 20.5 0 28M34 8c-5.5 7.5-5.5 20.5 0 28" className="seam" />
-              <path d="M9.2 12.6l2.8-1.3M11.2 17.5l3-.6M11.9 22.8h3M11.2 28l3 .6M9.2 32.9l2.8 1.3M34.8 12.6l-2.8-1.3M32.8 17.5l-3-.6M32.1 22.8h-3M32.8 28l-3 .6M34.8 32.9l-2.8 1.3" className="stitches" />
             </svg>
             <span className="brand-text">
-              <strong>CPBL Scouting Lab</strong>
-              <span>中職數據實驗室</span>
+              <strong>中職數據實驗室</strong>
+              <span>CPBL Scouting Lab</span>
             </span>
           </a>
           <nav aria-label="主要頁面" className="site-nav">
@@ -100,11 +100,6 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
       <footer className="site-footer">
         <div className="site-footer-inner">
-          <p className="footer-flag" aria-hidden="true">
-            <span className="footer-mark">CPBL</span>
-            <span className="footer-name">Scouting Lab</span>
-            <span className="footer-sub">中職數據實驗室</span>
-          </p>
           <p className="footer-note">
             資料來自 CPBL 官方公開頁面的已驗證快照
             {provenance.status === "ready" && (

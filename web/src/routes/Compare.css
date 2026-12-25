@@ -8,7 +8,7 @@
 .compare-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-7);
 }
 
 .compare-summary {
@@ -25,7 +25,8 @@
 }
 
 .compare-summary th[scope="col"] {
-  background: var(--bg-sunken);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .compare-summary th[scope="col"] .small {
@@ -49,10 +50,6 @@
 
 .compare-reading > span {
   display: block;
-}
-
-.compare-card {
-  border-top: 4px solid var(--rule);
 }
 
 .compare-card header {
@@ -84,7 +81,6 @@
   /* Shared by the rows and the axis so PR 0 / 50 / 100 line up on every row. */
   --dots-label-w: min(8rem, 22%);
   --dots-values-w: min(16rem, 34%);
-  border-top: 4px solid var(--rule);
 }
 
 .dots-legend {
@@ -133,7 +129,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--rule);
+  border-top: 1px solid var(--rule-hair);
 }
 
 .dots-rows li {

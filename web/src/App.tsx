@@ -68,9 +68,7 @@ function NotFound({ path }: { path: string }) {
   useDocumentTitle("找不到頁面");
   return (
     <div className="page stack">
-      <header>
-        <h1>找不到這個頁面</h1>
-      </header>
+      <header className="page-head"><h1>找不到這個頁面</h1></header>
       <EmptyState title="網址不存在">
         <p>
           <code>{path}</code> 不是這個網站的頁面。<a href={routeToHash({ name: "home" })}>回到首頁</a>，或從上方選單選擇一個實驗。

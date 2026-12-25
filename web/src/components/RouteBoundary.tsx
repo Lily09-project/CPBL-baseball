@@ -21,9 +21,7 @@ export class RouteBoundary extends Component<{ children: ReactNode; routeKey: st
     if (this.state.failedKey === null) return this.props.children;
     return (
       <div className="page stack">
-        <header>
-          <h1>頁面無法載入</h1>
-        </header>
+        <header className="page-head"><h1>頁面無法載入</h1></header>
         <div className="state state-error" role="alert">
           <span className="state-kicker">載入失敗</span>
           <strong className="state-title">這個頁面的檔案沒有載入成功</strong>

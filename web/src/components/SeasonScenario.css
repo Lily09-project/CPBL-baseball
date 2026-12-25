@@ -3,7 +3,8 @@
 .scenario-inputs { display: grid; gap: var(--space-2); }
 .scenario-inputs input { width: 100%; min-height: 32px; }
 [data-testid="scenario-fates"] td { white-space: nowrap; }
-[data-fate="clinched"] { font-weight: 700; }
+[data-fate="clinched"] { color: var(--teal); font-weight: 700; }
+[data-fate="possible"] { color: var(--clay); }
 [data-fate="out"] { color: var(--muted); }
 @media (min-width: 900px) { .scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .scenario-inputs .btn { justify-self: start; }

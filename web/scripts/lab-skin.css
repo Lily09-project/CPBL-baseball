@@ -1,0 +1,121 @@
+/* Site identity for the decision lab when it is published with this website.
+   Only colours, corners, type and decoration change; the lab's own layout, script and data are untouched. */
+html:root {
+  --bg: #fff;
+  --panel: #fff;
+  --panel-2: #f4f1ea;
+  --line: #e4e2dc;
+  --input-border: #a5a5a7;
+  --text: #111;
+  --muted: #59595b;
+  --accent: #006b40;
+  --accent-soft: #e2f1e8;
+  --pos: #006b40;
+  --clay: #a54800;
+  --club: #10291f;
+  --brand-navy: #111;
+  --entry-general: #006b40;
+  --section-tint: #f4f1ea;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --radius-inner: 0px;
+  --card-shadow: none;
+  --rf-line: #e4e2dc;
+  --rf-shadow: none;
+  --rf-page-glow: none;
+  --rf-primary: #111;
+  --rf-primary-shadow: none;
+  --font-num: Georgia, "Times New Roman", serif;
+}
+
+html body {
+  background: #fff;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+}
+
+/* Masthead: the same double rule, and no illustration. */
+html body .site-header {
+  border-bottom: 3px double #111;
+  background: #fff;
+}
+
+html body .site-header .park-skyline {
+  display: none;
+}
+
+html body .site-header a {
+  color: var(--accent);
+}
+
+html body .workspace-navigation {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+/* Square corners and flat fills. Round marks that carry meaning (outs, radio choices) are left alone. */
+html body :is(.card, .card-h, .seg, .seg button, .seg.full, .tabs, .tabs button, .mix-switch, .mix-switch button, .feature-nav button,
+  .btn-primary, .btn-demo, .btn-secondary, .empty, #customEmptyGuide, .lineup-summary, .site-info-body, .state-control, .base-setting,
+  .compare-card, .candidate-chart, .chip, .link, .row-detail, .stepper button, .score-stepper button, .heat .c, select, input:not([type="radio"], [type="checkbox"])),
+html body :is(.seg, .tabs, .mix-switch)::before,
+html body :is(#customPanel, #resultBody, #lineupPage, #reviewPage, #replayPanel) :is(.state-control, .base-setting, .card-h, .arsenal-pitch, .compare-card,
+  .quick-candidate, .scoreboard, .demo-strip, select, button:not([role="checkbox"], .out, .out-dot, .comparison-circle), input:not([type="radio"], [type="checkbox"])),
+html body #customEmptyGuide:not([hidden]) {
+  border-radius: 0;
+}
+
+html body :is(.card, .btn-primary, .btn-demo, #customEmptyGuide) {
+  box-shadow: none;
+}
+
+html body .card:not(.empty) {
+  border: 0;
+  border-top: 2px solid #111;
+}
+
+html body .card > .card-h,
+html body :is(#customPanel, #resultBody, #lineupPage, #reviewPage, #replayPanel) .card > .card-h:not(.replay-match-heading) {
+  padding-inline: 0;
+  border-bottom: 0;
+  background: none;
+}
+
+html body #customPanel :is(.state-control, .base-setting) {
+  border: 0;
+  background: var(--panel-2);
+}
+
+/* The chosen half inning was white text on a pale fill on phones. */
+html body #customPanel #halfSeg button[aria-pressed="true"] {
+  background: #111;
+  color: #fff;
+}
+
+html body .card:not(.empty) > .card-b {
+  padding-inline: 0;
+}
+
+html body .btn-primary {
+  background: #111;
+}
+
+html body .btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+html body #customEmptyGuide .btn-demo {
+  border: 1px solid #f5f2e9;
+  background: transparent;
+  color: #f5f2e9;
+}
+
+html body #customEmptyGuide:not([hidden]) {
+  background: #10291f;
+}
+
+html body #customEmptyGuide .demo-matchup {
+  background: #0c2119;
+}
+
+html body .site-footer {
+  border-top: 3px double #111;
+}

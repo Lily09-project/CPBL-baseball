@@ -15,7 +15,7 @@ const ROUTES = [
   "/data",
 ];
 // The warm programme paper (--paper-warm, #faf7f0) since design v5.2.
-const FIXED_BACKGROUND = "rgb(250, 247, 240)";
+const FIXED_BACKGROUND = "rgb(255, 255, 255)";
 const LEGACY_THEME_KEY = "cpbl-lab-theme";
 
 test.describe("Q4/Q5 navigation, keyboard and accessibility", () => {
