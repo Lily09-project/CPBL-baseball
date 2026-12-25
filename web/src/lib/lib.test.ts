@@ -80,6 +80,7 @@ describe("router", () => {
     roundTrip({ name: "home" });
     roundTrip({ name: "season" });
     roundTrip({ name: "data" });
+    roundTrip({ name: "favorites" });
     roundTrip({ name: "talent", type: "pitcher", metric: "k_rate_post", sort: "raw", team: "味全龍", q: "王" });
     roundTrip({ name: "talent", type: "batter", all: true });
     roundTrip({ name: "lineup", team: "中信兄弟", ids: ["1", "2"], pitcher: "9", seed: 7 });

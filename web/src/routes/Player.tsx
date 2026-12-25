@@ -2,10 +2,12 @@ import { Shortlist } from "../components/Shortlist";
 import { useState } from "react";
 import { useDataset, useDocumentTitle } from "../app/hooks";
 import { ChartFrame, ContributionBars, IntervalPlot, PercentileBar, TrendLine } from "../components/charts";
+import { FavouriteButton } from "../components/FavouriteButton";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { playerDetailsFile } from "../lib/data";
 import { formatDate, formatInnings, formatMetric, formatSigned } from "../lib/format";
+import { FAVOURITE_LIMIT, favouriteKey } from "../lib/favourites";
 import { leagueBaseline, PLUS_LABEL, plusScore } from "../lib/plus";
 import { routeToHash } from "../lib/router";
 import type { LeagueData, PlayerDetail, PlayerType } from "../lib/types";
@@ -130,6 +132,7 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
             <Icon name="compare" size={18} />
             與相似球員比較
           </a>
+          <FavouriteButton id={player.player_id} type={player.type} name={player.name} />
           <button className="btn" type="button" onClick={() => window.print()}>列印球探報告</button>
           <a className="btn" href={import.meta.env.BASE_URL + "decision-lab/?profile=" + player.type + "/" + encodeURIComponent(player.player_id)}>
             前往{player.type === "batter" ? "代打" : "換投"}評估
@@ -137,11 +140,11 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
           <ShareLink path={`player/${player.type}/${player.player_id}`} />
         </div>
       </header>
-      <Shortlist key={player.type} storage={"cpbl:players:" + player.type}
-        title={player.type === "batter" ? "打者追蹤清單" : "投手追蹤清單"}
+      <Shortlist key={player.type} storage={favouriteKey(player.type)}
+        title={player.type === "batter" ? "收藏的打者" : "收藏的投手"}
         options={new Map(Object.values(details).filter(p => p.type === player.type).map(p => [p.player_id, p.name + " · " + p.team]))}
         current={[player.player_id, ...player.similar.slice(0, 2).map(p => p.player_id)].filter(id => details[id + ":" + player.type])}
-        limit={3} action="比較追蹤球員" destination={ids => routeToHash({ name: "compare", type: player.type, ids })} />
+        limit={FAVOURITE_LIMIT} action="比較前 3 位" destination={ids => routeToHash({ name: "compare", type: player.type, ids: ids.slice(0, 3) })} />
 
       {featuredMetrics.length > 0 && (
         <section className="profile-metrics" aria-labelledby="profile-metrics-title">

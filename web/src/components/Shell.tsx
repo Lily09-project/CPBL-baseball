@@ -2,8 +2,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useDataset, useRoute } from "../app/hooks";
 import { DATA_FROZEN } from "../lib/dataPolicy";
 import { formatDate, formatDateTime, freshness } from "../lib/format";
+import { favouriteKey } from "../lib/favourites";
 import { MODEL_CARD_URL, REPO_URL } from "../lib/links";
 import { routeToHash, type Route } from "../lib/router";
+import { useStoredList } from "../lib/storedList";
 import { CommandPalette } from "./CommandPalette";
 import "./Shell.css";
 import { Icon } from "./Icon";
@@ -25,6 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [route] = useRoute();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const provenance = useDataset("provenance.json");
+  const favourites = useStoredList(favouriteKey("batter")).ids.length + useStoredList(favouriteKey("pitcher")).ids.length;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -71,6 +74,9 @@ export function Shell({ children }: { children: ReactNode }) {
             </ul>
           </nav>
           <div className="site-tools">
+            <a className="btn tool-search tool-favourites" href={routeToHash({ name: "favorites" })} aria-current={route.name === "favorites" ? "page" : undefined}>
+              <Icon name="star" size={17} /> <span className="tool-search-text">收藏球員</span> {favourites > 0 && <span className="tool-count">{favourites}</span>}
+            </a>
             <button type="button" className="btn tool-search" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K /">
               <Icon name="search" size={17} /> <span className="tool-search-text">搜尋球員</span> <kbd aria-hidden="true">{SHORTCUT_HINT}</kbd>
             </button>

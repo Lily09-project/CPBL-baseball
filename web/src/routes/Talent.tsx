@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame } from "../components/charts";
+import { FavouriteButton } from "../components/FavouriteButton";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { Gate } from "../components/States";
 import { formatMetric } from "../lib/format";
@@ -324,6 +325,7 @@ function TalentTable({ rows, metric, withRank = false }: { rows: PlayerSummary[]
       <thead>
         <tr>
           {withRank && <th scope="col" className="num">#</th>}
+          {withRank && <th scope="col" className="star-cell"><span className="visually-hidden">收藏</span></th>}
           <th scope="col">球員</th>
           <th scope="col" className="team">球隊</th>
           <th scope="col" className="num">樣本</th>
@@ -338,6 +340,7 @@ function TalentTable({ rows, metric, withRank = false }: { rows: PlayerSummary[]
           return (
             <tr key={p.player_id}>
               {withRank && <td className="num">{i + 1}</td>}
+              {withRank && <td className="star-cell"><FavouriteButton compact id={p.player_id} type={p.type} name={p.name} /></td>}
               <th scope="row">
                 <a href={routeToHash({ name: "player", type: p.type, id: p.player_id })}>{p.name}</a>
                 {!p.qualified && <span className="badge">小樣本</span>}

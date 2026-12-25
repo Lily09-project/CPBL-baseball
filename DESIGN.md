@@ -48,6 +48,7 @@ This section replaces earlier notes on the masthead, front page, section openers
 - **The answer is the largest line.** `PageHead` holds a small static page name (the `h1`); `Answer` follows with one sentence computed from the data on the page. The front page and player pages keep their own headline.
 - **Headings** use the reading face at 700. Georgia is kept for figures.
 - **Sections** open with a 2px rule. Tables have one ink rule under the head and hairlines below. Fills are reserved for tracks, the segmented control and the simulation scoreboard (`--board`).
+- **Favourites.** A star is the only control for saving a player: outline when off, filled green when on, always with the player's name for screen readers. The header link carries the count. In the favourites table the best estimate of each column is green and bold.
 - **Decision lab.** `web/scripts/lab-skin.css` is added when the lab is staged for this site. It changes colours, corners, type and decoration only; the lab's own source stays as it is.
 
 The source collection is MIT licensed. Token and component adaptations retain its notice in THIRD_PARTY_DESIGN_NOTICES.txt.

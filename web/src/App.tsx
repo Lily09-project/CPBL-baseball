@@ -35,6 +35,7 @@ const pages = {
   season: page(() => import("./routes/Season")),
   player: page(() => import("./routes/Player")),
   compare: page(() => import("./routes/Compare")),
+  favorites: page(() => import("./routes/Favourites")),
   data: page(() => import("./routes/DataTrust")),
 };
 const Talent = pages.talent.Page;
@@ -43,6 +44,7 @@ const Teams = pages.teams.Page;
 const Season = pages.season.Page;
 const Player = pages.player.Page;
 const Compare = pages.compare.Page;
+const Favourites = pages.favorites.Page;
 const DataTrust = pages.data.Page;
 
 /**
@@ -96,6 +98,8 @@ function Routes({ route }: { route: Route }) {
       return <Player key={key} type={route.type} id={route.id} />;
     case "compare":
       return <Compare type={route.type} ids={route.ids} />;
+    case "favorites":
+      return <Favourites />;
     case "data":
       return <DataTrust />;
     case "not-found":

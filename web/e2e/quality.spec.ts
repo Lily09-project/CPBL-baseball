@@ -12,6 +12,7 @@ const ROUTES = [
   "/teams",
   "/player/batter/0000005549",
   "/compare?type=batter&ids=0000005549",
+  "/favorites",
   "/data",
 ];
 // The warm programme paper (--paper-warm, #faf7f0) since design v5.2.
