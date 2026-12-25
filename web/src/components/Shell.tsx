@@ -1,24 +1,82 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useDataset, useRoute } from "../app/hooks";
 import { DATA_FROZEN } from "../lib/dataPolicy";
 import { formatDate, formatDateTime, freshness } from "../lib/format";
 import { favouriteKey } from "../lib/favourites";
 import { MODEL_CARD_URL, REPO_URL } from "../lib/links";
+import NAV from "../lib/nav.json";
 import { routeToHash, type Route } from "../lib/router";
 import { useStoredList } from "../lib/storedList";
+import { setTheme, useTheme } from "../lib/theme";
 import { CommandPalette } from "./CommandPalette";
 import "./Shell.css";
 import { Icon } from "./Icon";
 
-/** Flat on every width; the order goes players, teams, tools, data. */
-const NAV: { route: Route; label: string; match: Route["name"][] }[] = [
-  { route: { name: "home" }, label: "聯盟脈動", match: ["home"] },
-  { route: { name: "talent", type: "batter" }, label: "真實實力", match: ["talent", "player", "compare"] },
-  { route: { name: "teams" }, label: "球隊比較", match: ["teams"] },
-  { route: { name: "season" }, label: "季末模擬", match: ["season"] },
-  { route: { name: "lineup" }, label: "打線實驗室", match: ["lineup"] },
-  { route: { name: "data" }, label: "資料可信度", match: ["data"] },
-];
+type NavItem = (typeof NAV)[number];
+/** The decision lab is a separate page next to this one; every other entry is a hash route. */
+const navHref = (item: NavItem) => (item.href.startsWith("#") ? item.href : `${import.meta.env.BASE_URL}${item.href}`);
+
+/**
+ * One flat list from tablets up. Phones keep the four everyday pages in the bar and put the rest
+ * under 更多, so no label has to break over two lines.
+ */
+function SiteNav({ route }: { route: Route }) {
+  const more = useRef<HTMLDetailsElement>(null);
+  const isCurrent = (item: NavItem) => (item.match as string[]).includes(route.name);
+  const link = (item: NavItem) => <a href={navHref(item)} aria-current={isCurrent(item) ? "page" : undefined}>{item.label}</a>;
+  const rest = NAV.filter((item) => !item.phone);
+
+  useEffect(() => {
+    const close = (focus: boolean) => {
+      if (!more.current?.open) return;
+      more.current.open = false;
+      if (focus) more.current.querySelector("summary")?.focus();
+    };
+    const onPointer = (event: PointerEvent) => { if (!more.current?.contains(event.target as Node)) close(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") close(true); };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  const onChoose = (event: MouseEvent) => {
+    const chosen = (event.target as Element).closest("a");
+    if (!chosen || !more.current) return;
+    more.current.open = false;
+    // Choosing the page you are on goes nowhere, so focus returns to the button instead of being lost.
+    if (chosen.href === window.location.href && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      more.current.querySelector("summary")?.focus();
+    }
+  };
+
+  return (
+    <nav aria-label="主要頁面" className="site-nav">
+      <ul>
+        {NAV.map((item) => <li key={item.label} className={item.phone ? undefined : "nav-wide"}>{link(item)}</li>)}
+        <li className="nav-more">
+          <details key={route.name} ref={more}>
+            <summary data-current={rest.some(isCurrent) || undefined}>更多</summary>
+            <ul onClick={onChoose}>{rest.map((item) => <li key={item.label}>{link(item)}</li>)}</ul>
+          </details>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
+/** Light and dark; the icon shows what a press switches to. */
+function ThemeButton() {
+  const next = useTheme() === "dark" ? "light" : "dark";
+  return (
+    <button type="button" className="btn tool-search tool-theme" aria-label={next === "dark" ? "切換成深色" : "切換成淺色"} onClick={() => setTheme(next)}>
+      <Icon name={next === "dark" ? "moon" : "sun"} size={18} />
+    </button>
+  );
+}
 
 // Both Ctrl+K and ⌘K open search; show the one this platform's keyboard has.
 const SHORTCUT_HINT = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
@@ -61,18 +119,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <span>CPBL Scouting Lab</span>
             </span>
           </a>
-          <nav aria-label="主要頁面" className="site-nav">
-            <ul>
-              {NAV.map((item) => (
-                <li key={item.label}>
-                  <a href={routeToHash(item.route)} aria-current={item.match.includes(route.name) ? "page" : undefined}>
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-              <li><a href={`${import.meta.env.BASE_URL}decision-lab/`}>臨場用人決策</a></li>
-            </ul>
-          </nav>
+          <SiteNav route={route} />
           <div className="site-tools">
             <a className="btn tool-search tool-favourites" href={routeToHash({ name: "favorites" })} aria-current={route.name === "favorites" ? "page" : undefined}>
               <Icon name="star" size={17} /> <span className="tool-search-text">收藏球員</span> {favourites > 0 && <span className="tool-count">{favourites}</span>}
@@ -80,6 +127,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <button type="button" className="btn tool-search" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K /">
               <Icon name="search" size={17} /> <span className="tool-search-text">搜尋球員</span> <kbd aria-hidden="true">{SHORTCUT_HINT}</kbd>
             </button>
+            <ThemeButton />
           </div>
         </div>
         {/* Status bar: the edition (snapshot) date and the freeze notice, full width. */}

@@ -82,6 +82,7 @@
   grid-area: tools;
   display: flex;
   align-items: center;
+  justify-self: end;
 }
 
 .btn.tool-search {
@@ -216,7 +217,22 @@
   line-height: var(--leading-display-sm);
 }
 
-/* The static page in index.html, shown until the script has loaded. */
+/* The static pages in index.html, shown until the script has loaded: the front page itself when
+   the address is the front page (theme.js sets data-boot), otherwise the name and a spinner. */
+[data-prerendered],
+:root[data-boot="home"] [data-prerendered] ~ .boot-page {
+  display: none;
+}
+
+:root[data-boot="home"] [data-prerendered] {
+  display: block;
+}
+
+/* The app replaces the static front page with the same page: no entrance animation in between. */
+:root[data-boot="home"] .page {
+  animation: none;
+}
+
 .boot {
   display: flex;
   align-items: center;
@@ -291,8 +307,13 @@
   }
 }
 
-/* ---- Below 1080px: the sections take their own row ---- */
-@media (max-width: 1080px) {
+/* 更多 exists on phones only; wider screens show every page. */
+.site-nav .nav-more {
+  display: none;
+}
+
+/* ---- Below 1320px the eight sections take their own row ---- */
+@media (max-width: 1319px) {
   .site-header-inner {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -309,33 +330,133 @@
     border-top: 1px solid var(--rule-hair);
   }
 
-  .site-nav ul {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+  .site-nav > ul {
+    justify-content: space-between;
   }
 
   .site-nav a {
-    justify-content: center;
-    width: 100%;
-    height: 100%;
     min-height: 48px;
-    padding: 4px;
+    padding: 4px var(--space-2);
+  }
+
+  .site-nav li:first-child > a {
+    margin-left: calc(-1 * var(--space-2));
+  }
+}
+
+/* One row for everything leaves no room for the shortcut hint. */
+@media (min-width: 1320px) {
+  .site-header-inner {
+    column-gap: var(--space-4);
+  }
+
+  .site-nav a {
+    padding-inline: var(--space-2);
+  }
+
+  .tool-search kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-nav .nav-wide {
+    display: none;
+  }
+
+  /* One line at every phone width; only enlarged text (200%) needs the second row. */
+  .site-nav > ul {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .site-nav .nav-more {
+    display: block;
+  }
+
+  .site-nav > ul > li > a,
+  .site-nav .nav-more summary {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    margin: 0;
+    padding: 4px 2px;
+    font-size: clamp(0.75rem, 0.2rem + 2.6vw, 0.9375rem);
+    line-height: 1.25;
+  }
+
+  .site-nav .nav-more summary {
+    gap: 5px;
+    min-width: 44px;
+    justify-content: flex-end;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .nav-more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A small chevron that turns over while the list is open. */
+  .nav-more summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .nav-more details[open] summary::after {
+    margin-top: 3px;
+    transform: rotate(225deg);
+  }
+
+  .nav-more details[open] summary {
+    color: var(--teal);
+  }
+
+  .nav-more summary[data-current] {
+    box-shadow: inset 0 -3px var(--teal);
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  .nav-more summary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+
+  .site-nav .nav-more ul {
+    position: absolute;
+    z-index: 5;
+    inset: 100% 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-5);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .site-nav .nav-more ul a {
+    display: flex;
+    min-height: 52px;
+    margin: 0;
+    padding: 0;
+    font-size: 1rem;
     white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: center;
-    text-wrap: balance;
+  }
+
+  .site-nav .nav-more ul li:nth-last-child(n + 3) a {
+    border-bottom: 1px solid var(--rule-hair);
   }
 }
 
 @media (max-width: 640px) {
   .brand-text strong {
     font-size: 1.125rem;
-  }
-
-  .site-nav a {
-    font-size: 0.8125rem;
-    line-height: 1.25;
   }
 
   .tool-search-text {
@@ -359,5 +480,21 @@
   .site-footer-inner,
   .page {
     width: min(var(--content), 100% - 2 * var(--space-7));
+  }
+}
+
+/* The narrowest phones: a smaller name keeps it on one line beside the three buttons. */
+@media (max-width: 359px) {
+  .brand {
+    gap: var(--space-2);
+  }
+
+  .brand-text strong {
+    font-size: 0.9375rem;
+    letter-spacing: 0;
+  }
+
+  .brand-text span {
+    font-size: 0.6875rem;
   }
 }

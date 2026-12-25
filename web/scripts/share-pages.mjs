@@ -23,6 +23,8 @@ export const SECTIONS = [
   { slug: "talent", hash: "/talent", title: "真實實力估計", image: "talent", description: "用 Empirical Bayes 把小樣本的運氣收縮回聯盟平均，附 80% 可信區間，揪出被數字騙到的「小樣本陷阱」。" },
   { slug: "lineup", hash: "/lineup", title: "打線實驗室", image: "lineup", description: "挑 9 名打者對上任一投手，在瀏覽器裡用 Monte Carlo 模擬上千場比賽，比較棒次怎麼排最會得分。" },
   { slug: "season", hash: "/season", title: "季末戰績模擬", image: "season", description: "以畢氏期望勝率與 log5 從快照當時的戰績模擬剩餘賽程 10,000 次，量化各隊拿下半季第一的機率。" },
+  { slug: "matchup", hash: "/matchup", title: "打者對投手", image: "lineup", description: "各選一位打者和投手，看這一個打席安打、全壘打、保送、三振的機率。模型估計，不是歷史對戰紀錄。" },
+  { slug: "teams", hash: "/teams", title: "各隊攻守比較", image: "season", description: "六隊的得失分、打擊與投球成績並排比較，附聯盟排名。" },
   { slug: "data", hash: "/data", title: "資料可信度", image: "data", description: "每個資料檔都在瀏覽器以 SHA-256 重新驗證；官方快照的時間軸與品質檢查全部公開。" },
 ];
 
@@ -42,6 +44,18 @@ export function playerDescription(player) {
       ? `收縮後${label} ${fmt(t.mean)}（80% 區間 ${fmt(t.low)}–${fmt(t.high)}）。`
       : "";
   return `${player.team}・${role}・${player.trials} ${unit}。${estimate}看真實實力區間、快照軌跡與相似球員。`;
+}
+
+/** The club's record and odds on the snapshot's date, from the exported data. */
+export function teamDescription(team, day) {
+  const { first_place_probability: odds, projected_wins_mean: wins } = team.simulation;
+  return `${day}當時 ${team.wins} 勝 ${team.losses} 敗${team.ties ? ` ${team.ties} 和` : ""}，半季第一機率 ${pct1(odds)}，預估 ${wins.toFixed(1)} 勝。看得失分、期望勝場差、主力打者與投手。`;
+}
+
+/** Taipei date in words, like formatMonthDay in src/lib/format.ts. */
+function monthDay(iso) {
+  const date = new Date(new Date(iso).getTime() + 8 * 3_600_000);
+  return `${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
 }
 
 export function sharePage({ title, description, image, hash, depth }) {
@@ -95,7 +109,17 @@ function main() {
     write(path.join("share", s.slug), sharePage({ ...s, depth: 2 }));
     count += 1;
   }
-  const players = JSON.parse(readFileSync(path.join(dist, "data", "players.json"), "utf8"));
+  const read = (name) => JSON.parse(readFileSync(path.join(dist, "data", name), "utf8"));
+  const day = monthDay(read("provenance.json").generated_at);
+  for (const team of read("league.json").teams) {
+    // The name becomes a folder, so anything that could leave the share folder is refused.
+    if (!/^[\p{L}\p{N}-]+$/u.test(team.team)) throw new Error(`Unexpected team name ${team.team}`);
+    write(path.join("share", "team", team.team), sharePage({
+      title: team.team, description: teamDescription(team, day), image: "season", hash: `/team/${encodeURIComponent(team.team)}`, depth: 3,
+    }));
+    count += 1;
+  }
+  const players = read("players.json");
   for (const p of players) {
     if (!/^\d{10}$/.test(p.player_id) || (p.type !== "batter" && p.type !== "pitcher")) continue;
     write(

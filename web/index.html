@@ -10,6 +10,8 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#ffffff" />
+    <!-- A saved dark page and the choice of static first page, both decided before anything is painted. -->
+    <script src="/theme.js"></script>
     <title>CPBL Scouting Lab — 中職數據實驗室</title>
     <meta name="description" content="CPBL Scouting Lab：以 Empirical Bayes、Monte Carlo 打線模擬與季末戰績模擬分析中職公開數據的互動實驗室。" />
     <link rel="canonical" href="https://lily09-project.github.io/CPBL-baseball/" />
@@ -38,8 +40,10 @@
   </head>
   <body>
     <noscript>這個網站需要啟用 JavaScript 才能執行分析與模擬。</noscript>
-    <!-- Painted as soon as the stylesheet arrives; React replaces it on mount, so a slow phone never shows a blank page. -->
+    <!-- Painted as soon as the stylesheet arrives; React replaces it on mount, so a slow phone never shows a blank page.
+         scripts/prerender.mjs adds the whole front page beside this block; theme.js picks which of the two shows. -->
     <div id="root">
+      <div class="boot-page">
       <div class="site-header">
         <div class="site-header-inner">
           <span class="brand">
@@ -52,6 +56,8 @@
         </div>
       </div>
       <div class="boot" role="status"><span class="spinner" aria-hidden="true"></span>球員與戰績資料載入中…</div>
+      </div>
+      <!--home-->
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

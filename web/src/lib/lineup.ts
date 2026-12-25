@@ -8,6 +8,13 @@ export const LINEUP_SIZE = 9;
 export const hasBatter = (sim: SimInputs, id: string): boolean => Object.hasOwn(sim.batters, id);
 export const hasPitcher = (sim: SimInputs, id: string): boolean => Object.hasOwn(sim.pitchers, id);
 
+/** Select options grouped by club, busiest player first; clubs without anyone to list are left out. */
+export function groupByTeam(teams: readonly string[], list: readonly PlayerSummary[]): { team: string; items: PlayerSummary[] }[] {
+  return teams
+    .map((team) => ({ team, items: list.filter((p) => p.team === team).sort((a, b) => b.trials - a.trials) }))
+    .filter((group) => group.items.length > 0);
+}
+
 /** The team's nine batters with the most plate appearances, in that order. */
 export function defaultLineup(players: readonly PlayerSummary[], sim: SimInputs, team: string): string[] {
   return players

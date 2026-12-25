@@ -31,7 +31,9 @@ function page<P extends object>(load: () => Promise<{ default: ComponentType<P> 
 const pages = {
   talent: page(() => import("./routes/Talent")),
   lineup: page(() => import("./routes/Lineup")),
+  matchup: page(() => import("./routes/Matchup")),
   teams: page(() => import("./routes/Teams")),
+  team: page(() => import("./routes/Team")),
   season: page(() => import("./routes/Season")),
   player: page(() => import("./routes/Player")),
   compare: page(() => import("./routes/Compare")),
@@ -40,7 +42,9 @@ const pages = {
 };
 const Talent = pages.talent.Page;
 const Lineup = pages.lineup.Page;
+const Matchup = pages.matchup.Page;
 const Teams = pages.teams.Page;
+const Team = pages.team.Page;
 const Season = pages.season.Page;
 const Player = pages.player.Page;
 const Compare = pages.compare.Page;
@@ -51,19 +55,26 @@ const DataTrust = pages.data.Page;
  * Once the first page has painted and the browser is idle, fetch the other pages' code so the
  * first click on the menu opens instantly instead of flashing 頁面載入中. Skipped when the visitor
  * asked to save data. A failure here is harmless: the page retries when it is actually opened.
+ * The open page's own code and data go first: on a slow line the others would hold them up.
  */
 function prefetchPages() {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (connection?.saveData) return () => undefined;
+  let timer = 0;
+  const giveUp = performance.now() + 10_000;
   const run = () => {
+    if (document.querySelector(".state-loading") && performance.now() < giveUp) {
+      timer = window.setTimeout(run, 200);
+      return;
+    }
     for (const { preload } of Object.values(pages)) preload().catch(() => undefined);
   };
   if (typeof window.requestIdleCallback === "function") {
     const id = window.requestIdleCallback(run, { timeout: 4000 });
-    return () => window.cancelIdleCallback(id);
+    return () => { window.cancelIdleCallback(id); window.clearTimeout(timer); };
   }
-  const id = window.setTimeout(run, 2000);
-  return () => window.clearTimeout(id);
+  timer = window.setTimeout(run, 2000);
+  return () => window.clearTimeout(timer);
 }
 
 function NotFound({ path }: { path: string }) {
@@ -80,9 +91,10 @@ function NotFound({ path }: { path: string }) {
   );
 }
 
-function Routes({ route }: { route: Route }) {
-  const key = route.name === "player" ? `player-${route.type}-${route.id}` : route.name;
+/** Two players are two pages; the clubs share one page, so switching keeps focus on the switcher. */
+const routeKey = (route: Route) => (route.name === "player" ? `player-${route.type}-${route.id}` : route.name);
 
+function Routes({ route }: { route: Route }) {
   switch (route.name) {
     case "home":
       return <Home />;
@@ -90,12 +102,16 @@ function Routes({ route }: { route: Route }) {
       return <Talent />;
     case "lineup":
       return <Lineup />;
+    case "matchup":
+      return <Matchup batter={route.batter} pitcher={route.pitcher} />;
     case "teams":
       return <Teams />;
+    case "team":
+      return <Team team={route.team} />;
     case "season":
       return <Season />;
     case "player":
-      return <Player key={key} type={route.type} id={route.id} />;
+      return <Player key={routeKey(route)} type={route.type} id={route.id} />;
     case "compare":
       return <Compare type={route.type} ids={route.ids} />;
     case "favorites":
@@ -109,9 +125,9 @@ function Routes({ route }: { route: Route }) {
 
 export default function App({ loader }: { loader?: Loader }) {
   const value = useMemo(() => loader ?? createLoader(import.meta.env.BASE_URL), [loader]);
-  const deploymentChanged = useSyncExternalStore(value.subscribe, value.hasDeploymentChanged);
+  const deploymentChanged = useSyncExternalStore(value.subscribe, value.hasDeploymentChanged, value.hasDeploymentChanged);
   const [route] = useRoute();
-  const key = route.name === "player" ? `player-${route.type}-${route.id}` : route.name;
+  const key = routeKey(route);
   const previousKey = useRef(key);
 
   useEffect(prefetchPages, []);

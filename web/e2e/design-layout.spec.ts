@@ -4,7 +4,9 @@ const ROUTES = [
   "/talent",
   "/lineup",
   "/season",
+  "/matchup",
   "/teams",
+  "/team/%E7%B5%B1%E4%B8%807-ELEVEn%E7%8D%85",
   "/player/batter/0000005549",
   "/compare?type=batter&ids=0000005549",
   "/favorites",
@@ -27,6 +29,13 @@ test("redesigned pages reflow with 200 percent text and retain reachable navigat
     });
     expect(layout.overflow, route + JSON.stringify(layout.offenders)).toBeLessThanOrEqual(1);
     await expect(page.locator("main h1")).toBeVisible();
+    const more = page.locator(".nav-more summary");
+    if (route === "/" && await more.isVisible()) {
+      await more.click();
+      const list = await page.locator(".nav-more a").evaluateAll(nodes => nodes.map(n => ({ right: n.getBoundingClientRect().right, clipped: n.scrollWidth - n.clientWidth })));
+      for (const item of list) expect(item.right <= page.viewportSize()!.width && item.clipped <= 1, JSON.stringify(list)).toBe(true);
+      await more.click();
+    }
     await testInfo.attach(route === "/" ? "home-200-percent" : route.replaceAll("/", "-") + "-200-percent",
       { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
     await page.locator("style").last().evaluate(node => node.remove());

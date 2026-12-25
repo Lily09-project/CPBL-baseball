@@ -13,6 +13,7 @@ function batter(name: string, trials: number, raw: number | null) {
 
 vi.mock("../app/hooks", () => ({
   useDocumentTitle: vi.fn(),
+  useIsPhone: () => false,
   useRoute: () => [route, vi.fn()],
   useDataset: (file: string) => ({
     status: "ready",

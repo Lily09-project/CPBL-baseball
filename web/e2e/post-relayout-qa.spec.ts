@@ -1,4 +1,4 @@
-import { expect, fetchJson, openRoute, test } from "./fixtures";
+import { expect, fetchJson, menuLink, openRoute, test } from "./fixtures";
 
 interface IndexedPlayer {
   player_id: string;
@@ -104,7 +104,7 @@ test.describe("post-relayout QA: talent filters and boundary players", () => {
 
 test("a changed deployment blocks a mixed player comparison and offers a reload", async ({ page }) => {
   await openRoute(page, "/");
-  await expect(page.getByRole("link", { name: "打線實驗室", exact: true }).first()).toBeVisible();
+  await expect(await menuLink(page, "打線實驗室")).toBeVisible();
   await expect(page.getByTestId("headline-insight")).toBeVisible();
   await page.route("**/data/player-details-batter.json", (route) => route.fulfill({ json: { updated: true } }));
   await page.route("**/data/manifest.json", async (route) => {

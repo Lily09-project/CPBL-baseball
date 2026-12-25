@@ -5,7 +5,7 @@ import { ScrollRegion } from "../components/ScrollRegion";
 import { SnapshotNotice } from "../components/SnapshotNotice";
 import { Gate } from "../components/States";
 import { downloadText, toCsv } from "../lib/csv";
-import { formatDate, formatPercent, formatSigned } from "../lib/format";
+import { formatDate, formatMonthDay, formatPercent, formatSigned } from "../lib/format";
 import { routeToHash } from "../lib/router";
 import { rankOf, teamTotals, type TeamTotals } from "../lib/teams";
 import type { LeagueData, PlayerDetail, Provenance } from "../lib/types";
@@ -43,7 +43,7 @@ function StatTable({ caption, columns, totals, league, testId }: { caption: stri
         <tbody>
           {totals.map((t) => (
             <tr key={t.team}>
-              <th scope="row">{t.team}</th>
+              <th scope="row"><a href={routeToHash({ name: "team", team: t.team })}>{t.team}</a></th>
               {columns.map((c) => {
                 const value = c.value(t);
                 const rank = rankOf(value, totals.map(c.value), c.high);
@@ -77,7 +77,7 @@ function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueDa
     <div className="stack">
       <PageHead title="各隊攻守比較" />
       <Answer title={attack.team === defence.team ? `${attack.team}，攻守都是第一` : `${attack.team}靠打，${defence.team}靠守`}>
-        <span data-testid="teams-takeaway">半季每場得分最多的是<strong>{attack.team}</strong>（{attack.scored.toFixed(2)} 分），失分最少的是<strong>{defence.team}</strong>（{defence.allowed.toFixed(2)} 分）。</span>
+        <span data-testid="teams-takeaway">{formatMonthDay(provenance.generated_at)}當時，半季每場得分最多的是<strong>{attack.team}</strong>（{attack.scored.toFixed(2)} 分），失分最少的是<strong>{defence.team}</strong>（{defence.allowed.toFixed(2)} 分）。</span>
       </Answer>
       <SnapshotNotice provenance={provenance} />
       <section className="grid grid-2">
@@ -99,7 +99,7 @@ function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueDa
           <li>球員算在快照當時所屬的球隊，季中轉隊者的全季成績都計入現在的球隊。</li>
           <li>公開快照沒有逐場紀錄，因此無法提供近 7、15、30 場、主客場或對戰成績。</li>
         </ul>
-        <p>看個別球員：{league.teams.map((t) => <a key={t.team} className="team-link" href={routeToHash({ name: "talent", type: "batter", team: t.team })}>{t.team}</a>)}</p>
+        <p>看單一球隊：{league.teams.map((t) => <a key={t.team} className="team-link" href={routeToHash({ name: "team", team: t.team })}>{t.team}</a>)}</p>
       </section>
     </div>
   );

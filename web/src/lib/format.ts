@@ -50,6 +50,12 @@ export function formatDate(iso: string): string {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
+/** The day in words for headlines, e.g. 9 月 30 日, so a frozen snapshot never reads as today. */
+export function formatMonthDay(iso: string): string {
+  const [, month, day] = formatDate(iso).split("-");
+  return `${Number(month)} 月 ${Number(day)} 日`;
+}
+
 /** Date and minute in Taipei time, e.g. 2026-09-30 04:48. */
 export function formatDateTime(iso: string): string {
   const date = new Date(new Date(iso).getTime() + TAIPEI_OFFSET_MS);

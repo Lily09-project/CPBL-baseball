@@ -39,8 +39,8 @@
 }
 
 .hero-title {
-  font-size: clamp(1.875rem, 1.2rem + 2.8vw, 3.375rem);
-  line-height: 1.2;
+  font-size: clamp(1.875rem, 1.2rem + 2.2vw, 2.625rem);
+  line-height: 1.25;
 }
 
 /* Break only between the two phrases, never inside one. */

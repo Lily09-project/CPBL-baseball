@@ -1,4 +1,4 @@
-import { expect, expectAccessible, openRoute, test } from "./fixtures";
+import { appStarted, expect, expectAccessible, menuLink, openRoute, test } from "./fixtures";
 
 // CI enforces the 1.5 s load budget. A local run often shares the CPU with other work,
 // so it gets more slack; set CI=1 to check the real budget locally.
@@ -9,7 +9,9 @@ const ROUTES = [
   "/talent",
   "/lineup",
   "/season",
+  "/matchup",
   "/teams",
+  "/team/%E4%B8%AD%E4%BF%A1%E5%85%84%E5%BC%9F",
   "/player/batter/0000005549",
   "/compare?type=batter&ids=0000005549",
   "/favorites",
@@ -46,11 +48,10 @@ test.describe("Q4/Q5 navigation, keyboard and accessibility", () => {
 
   test("navigation links move focus to the new page and mark the current page", async ({ page }) => {
     await openRoute(page, "/");
-    const nav = page.getByRole("navigation", { name: "主要頁面" });
-    await nav.getByRole("link", { name: "季末模擬" }).click();
+    await (await menuLink(page, "季末模擬")).click();
     await expect(page.locator("h1")).toHaveText("季末戰績模擬");
-    await expect(nav.getByRole("link", { name: "季末模擬" })).toHaveAttribute("aria-current", "page");
     await expect(page.locator("main")).toBeFocused();
+    await expect(await menuLink(page, "季末模擬")).toHaveAttribute("aria-current", "page");
     await expect(page).toHaveTitle(/季末戰績模擬/);
   });
 
@@ -102,7 +103,7 @@ test.describe("Q4/Q5 navigation, keyboard and accessibility", () => {
   });
 
   test("every chart offers an equivalent data table", async ({ page }) => {
-    for (const route of ["/", "/season", "/data", "/player/batter/0000005549"]) {
+    for (const route of ["/", "/season", "/matchup", "/team/%E4%B8%AD%E4%BF%A1%E5%85%84%E5%BC%9F", "/data", "/player/batter/0000005549"]) {
       await openRoute(page, route);
       const figures = page.locator("figure.chart-frame");
       const tables = page.locator("figure.chart-frame details table");
@@ -113,7 +114,7 @@ test.describe("Q4/Q5 navigation, keyboard and accessibility", () => {
   });
 
   test("layout never scrolls horizontally", async ({ page }) => {
-    for (const route of ["/", "/talent", "/lineup", "/season", "/player/batter/0000005549", "/compare?type=batter&ids=0000005549", "/data"]) {
+    for (const route of ["/", "/talent", "/lineup", "/season", "/matchup", "/teams", "/team/%E7%B5%B1%E4%B8%807-ELEVEn%E7%8D%85", "/player/batter/0000005549", "/compare?type=batter&ids=0000005549", "/data"]) {
       await openRoute(page, route);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `horizontal overflow on ${route}`).toBeLessThanOrEqual(0);
@@ -145,6 +146,7 @@ test.describe("Q6 performance and Q8 security", () => {
     const requests: string[] = [];
     page.on("request", (r) => requests.push(new URL(r.url()).pathname.split("/").pop() ?? ""));
     await page.goto("./");
+    await appStarted(page);
     await expect(page.getByTestId("standings")).toBeVisible();
     for (const file of ["manifest.json", "provenance.json", "league.json"]) {
       await expect(page.locator(`link[rel="preload"][as="fetch"][href="./data/${file}"]`)).toHaveCount(1);

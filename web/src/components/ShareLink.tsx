@@ -10,9 +10,13 @@ export function shareUrl(path: string, href: string = window.location.href): str
   return new URL(`share/${path.replace(/^\/+|\/+$/g, "")}/`, href).toString();
 }
 
-/** A button that copies the page's share link, with a selectable field when the clipboard is unavailable. */
-export function ShareLink({ path, label = "複製分享連結" }: { path: string; label?: string }) {
-  const url = shareUrl(path);
+/**
+ * A button that copies the page's share link, with a selectable field when the clipboard is unavailable.
+ * `path` names a prepared share page; `hash` copies the page's own address, for pages with too many
+ * combinations to prepare one each.
+ */
+export function ShareLink({ path, hash, label = "複製分享連結" }: { path?: string; hash?: string; label?: string }) {
+  const url = hash === undefined ? shareUrl(path ?? "") : new URL(hash, window.location.href).href;
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
   const field = useRef<HTMLInputElement>(null);
 
@@ -40,7 +44,7 @@ export function ShareLink({ path, label = "複製分享連結" }: { path: string
         {label}
       </button>
       <div role="status" className="share-status">
-        {state === "copied" && <p className="muted small">已複製。貼到 LINE 或社群時，會顯示這一頁的標題與預覽圖。</p>}
+        {state === "copied" && <p className="muted small">{hash === undefined ? "已複製。貼到 LINE 或社群時，會顯示這一頁的標題與預覽圖。" : "已複製。打開網址就會看到同一組對戰。"}</p>}
         {state === "manual" && (
           <div className="field">
             <label htmlFor="share-url">無法自動複製，請手動複製這個網址</label>

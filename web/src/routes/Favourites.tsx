@@ -65,6 +65,7 @@ function FavouriteTable({ type, rows }: { type: PlayerType; rows: PlayerSummary[
           {type === "batter" && lineup.length > 0 && (
             <a className="btn" href={routeToHash({ name: "lineup", team: lineup[0]!.team, ids: lineup.map((p) => p.player_id) })}>帶入打線</a>
           )}
+          {lineup.length > 0 && <a className="btn" href={routeToHash({ name: "matchup", [type]: lineup[0]!.player_id })}>打者對投手</a>}
         </div>
       </div>
       <p className="muted small" role="status">

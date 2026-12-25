@@ -55,6 +55,20 @@ const PATHS = {
       <path d="m15.5 15.5 5.5 5.5" />
     </>
   ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
+  // A bat meeting a ball: the matchup page.
+  bat: (
+    <>
+      <path d="m3.5 20.5 3-3M5 16l3 3L19.5 7.5a2.1 2.1 0 0 0-3-3Z" />
+      <circle cx="18" cy="17.5" r="2.5" />
+    </>
+  ),
   chart: <path d="M3.5 20.5h17M6.5 17V11M11 17V5.5M15.5 17v-8M20 17v-4" />,
   // Two chain links: copy a share link.
   link: <path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" />,

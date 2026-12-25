@@ -1,5 +1,5 @@
-/* Design tokens for CPBL Scouting Lab: one fixed light palette.
-   The colour values below are fixed; the newspaper layout only adds aliases. */
+/* Design tokens for CPBL Scouting Lab: the light palette, and at the end of the file the
+   dark one a visitor can switch to. The newspaper layout only adds aliases. */
 :root {
   color-scheme: light;
   /* Platform CJK faces with few weights: the variable Noto Sans TC face cost
@@ -32,6 +32,8 @@
   --accent-soft: #ededed;
   --teal: #006b40;
   --teal-soft: #e2f1e8;
+  /* Histogram bars other than the highlighted one. */
+  --bar-rest: color-mix(in srgb, var(--teal) 24%, var(--bg));
   --gold: #805200;
   --good: #006b40;
   --bad: #c50005;
@@ -109,3 +111,37 @@
   --duration: 220ms;
 }
 
+/* The dark page, chosen with the button in the masthead (never by the system preference).
+   Same roles, same hues, lifted so every text pair keeps WCAG AA. Paper stays light. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121614;
+    --bg-raised: #121614;
+    --bg-sunken: #212824;
+    --ink: #f3f1ea;
+    --ink-soft: #d6d5cd;
+    --muted: #aeb2ab;
+    --line: #313933;
+    --line-strong: #737b74;
+    --accent: #f3f1ea;
+    --accent-ink: #121614;
+    --accent-soft: #29312c;
+    --teal: #5fc897;
+    --teal-soft: #1e3a2d;
+    --bar-rest: color-mix(in srgb, var(--teal) 42%, var(--bg));
+    --gold: #e2b456;
+    --good: #5fc897;
+    --bad: #ff8f86;
+    --chart-1: #f3f1ea;
+    --chart-2: #5fc897;
+    --chart-3: #e99a62;
+    --chart-4: #9db1f2;
+    --chart-grid: #2a312c;
+    --paper-warm: #181d1a;
+    --clay-soft: #3b2a1e;
+    --navy-soft: #232b42;
+    --board: #1b3a2d;
+    --focus: #86aaff;
+  }
+}

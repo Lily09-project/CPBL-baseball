@@ -36,4 +36,18 @@ describe("useDataset", () => {
     pending.get("player-details-pitcher.json")?.({ "2:pitcher": {} });
     expect(await screen.findByText("2:pitcher")).toBeInTheDocument();
   });
+
+  it("shows a file that is already loaded on the first render, without a loading state", () => {
+    const states: string[] = [];
+    const loader = {
+      load: () => new Promise(() => undefined),
+      peek: (name: keyof DataFiles) => (name === "player-details-batter.json" ? { "1:batter": {} } : undefined),
+    } as unknown as Loader;
+    function Recorder() {
+      states.push(useDataset("player-details-batter.json").status, useDataset("player-details-pitcher.json").status);
+      return null;
+    }
+    render(<LoaderContext.Provider value={loader}><Recorder /></LoaderContext.Provider>);
+    expect(states).toEqual(["ready", "loading"]);
+  });
 });

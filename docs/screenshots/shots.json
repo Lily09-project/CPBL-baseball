@@ -71,6 +71,31 @@
       "route": "/teams"
     },
     {
+      "file": "matchup.png",
+      "route": "/matchup",
+      "viewport": {
+        "width": 1440,
+        "height": 1150
+      }
+    },
+    {
+      "file": "team.png",
+      "route": "/team/%E4%B8%AD%E4%BF%A1%E5%85%84%E5%BC%9F",
+      "viewport": {
+        "width": 1440,
+        "height": 1150
+      }
+    },
+    {
+      "file": "dark.png",
+      "route": "/",
+      "dark": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1150
+      }
+    },
+    {
       "file": "radar.png",
       "route": "/compare?type=batter&ids=0000000132,0000002297",
       "element": "[data-testid=player-radar]"

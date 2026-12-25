@@ -5,7 +5,7 @@ import { ScrollRegion } from "../components/ScrollRegion";
 import { SnapshotNotice } from "../components/SnapshotNotice";
 import { Gate } from "../components/States";
 import { DATA_FROZEN } from "../lib/dataPolicy";
-import { formatPercent } from "../lib/format";
+import { formatMonthDay, formatPercent } from "../lib/format";
 import { rankColour } from "../lib/palette";
 import { leagueHeadline, rankByFirstPlace } from "../lib/insights";
 import type { LeagueData, Provenance } from "../lib/types";
@@ -17,6 +17,7 @@ import { ShareLink } from "../components/ShareLink";
 function SeasonView({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
   const teams = rankByFirstPlace(league.teams);
   const headline = leagueHeadline(league);
+  const day = formatMonthDay(provenance.generated_at);
   /** A team counts as in the race from one simulated season in twenty. */
   const contenders = teams.filter((t) => t.simulation.first_place_probability >= 0.05);
   const [selected, setSelected] = useState(teams[0]?.team ?? "");
@@ -27,13 +28,13 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
   return (
     <div className="stack">
       <PageHead title="季末戰績模擬">
-        以畢氏期望勝率作為各隊真實強度、用 log5 計算每場對戰勝率，從快照當時的戰績出發，把剩下的比賽模擬 {league.simulations.toLocaleString()} 次。
+        以畢氏期望勝率作為各隊真實強度、用 log5 計算每場對戰勝率，從 {day}的戰績出發，把剩下的比賽模擬 {league.simulations.toLocaleString()} 次。
       </PageHead>
       {headline && (
-        <Answer title={contenders.length <= 1 ? `${headline.leader.team}，幾乎確定拿下半季第一`
-          : contenders.length === 2 ? "剩最後幾場，幾乎是兩隊的事" : `剩最後幾場，還有 ${contenders.length} 隊有機會`}>
+        <Answer title={`${day}當時，${contenders.length <= 1 ? `${headline.leader.team}幾乎確定拿下半季第一`
+          : contenders.length === 2 ? "第一名幾乎是兩隊的事" : `還有 ${contenders.length} 隊有機會拿第一`}`}>
           <span data-testid="season-takeaway">
-            <strong>{headline.leader.team}</strong>在快照當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場，在 {headline.simulations.toLocaleString()} 次模擬中有{" "}
+            <strong>{headline.leader.team}</strong>當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場，在 {headline.simulations.toLocaleString()} 次模擬中有{" "}
             <strong>{formatPercent(headline.leader.simulation.first_place_probability, 1)}</strong> 拿下半季第一
             {headline.runnerUp ? `；最大威脅是${headline.runnerUp.team}（${formatPercent(headline.runnerUp.simulation.first_place_probability, 1)}）` : ""}
             {headline.shutOut.length > 0 ? `。${headline.shutOut.length} 隊在所有模擬中都沒拿到第一。` : "。"}
@@ -42,7 +43,7 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
       )}
 
       <section className="card odds" aria-labelledby="odds-title">
-        <h2 id="odds-title">拿下半季第一的機率</h2>
+        <h2 id="odds-title">{day}當時，拿下半季第一的機率</h2>
         <ul className="prob-list" data-testid="title-odds">
           {teams.map((t, rank) => (
             <li key={t.team} className={t.simulation.first_place_probability === 0 ? "prob-out" : undefined}>

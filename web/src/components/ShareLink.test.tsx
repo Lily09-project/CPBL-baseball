@@ -34,4 +34,13 @@ describe("ShareLink", () => {
     expect((field as HTMLInputElement).value).toMatch(/\/share\/season\/$/);
     expect(field).toHaveFocus();
   });
+
+  it("copies the page's own address when the page has no prepared share page", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    render(<ShareLink hash="#/matchup?batter=1&pitcher=2" label="複製這組對戰的網址" />);
+    fireEvent.click(screen.getByRole("button", { name: "複製這組對戰的網址" }));
+    expect(await screen.findByText(/同一組對戰/)).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith(new URL("#/matchup?batter=1&pitcher=2", window.location.href).href);
+  });
 });
