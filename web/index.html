@@ -38,7 +38,21 @@
   </head>
   <body>
     <noscript>這個網站需要啟用 JavaScript 才能執行分析與模擬。</noscript>
-    <div id="root"></div>
+    <!-- Painted as soon as the stylesheet arrives; React replaces it on mount, so a slow phone never shows a blank page. -->
+    <div id="root">
+      <div class="site-header">
+        <div class="site-header-inner">
+          <span class="brand">
+            <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+              <circle cx="22" cy="22" r="20" class="ball" />
+              <path d="M10 8c5.5 7.5 5.5 20.5 0 28M34 8c-5.5 7.5-5.5 20.5 0 28" class="seam" />
+            </svg>
+            <span class="brand-text"><strong>中職數據實驗室</strong><span>CPBL Scouting Lab</span></span>
+          </span>
+        </div>
+      </div>
+      <div class="boot" role="status"><span class="spinner" aria-hidden="true"></span>球員與戰績資料載入中…</div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -60,6 +60,7 @@
     {
       "file": "data-trust.png",
       "route": "/data",
+      "waitFor": "main:not(:has-text('正在核對'))",
       "viewport": {
         "width": 1440,
         "height": 1340
@@ -73,6 +74,14 @@
       "file": "radar.png",
       "route": "/compare?type=batter&ids=0000000132,0000002297",
       "element": "[data-testid=player-radar]"
+    },
+    {
+      "file": "favourites.png",
+      "route": "/favorites",
+      "storage": {
+        "cpbl:players:batter": ["0000002707", "0000001804", "0000006888", "0000000132", "0000002297"]
+      },
+      "waitFor": "[data-testid=favourites-batter] table"
     }
   ]
 }
