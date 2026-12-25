@@ -88,6 +88,11 @@
   margin-top: var(--space-4);
 }
 
+/* Phones only (Talent.tsx): secondary text and the small-sample list open on request. */
+.fold > :not(summary) {
+  margin-block: var(--space-2);
+}
+
 th .badge {
   margin-left: var(--space-2);
 }

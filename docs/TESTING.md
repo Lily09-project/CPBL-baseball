@@ -46,7 +46,7 @@
 |`recovery`、`rollback`|匯出中斷復原；兩份 dist 的回滾|未能復原|
 |`security`|Bandit、pip-audit、npm audit|中高風險程式問題或高風險套件漏洞|
 |`full`、`release`|主要檢查一次跑完|任一步失敗|
-|`benchmark`|每頁冷載入 3 次取中位數：標題出現、LCP、CLS、選單點擊延遲、DOM、記憶體；另測三種網速。加 `--previous <舊 dist>` 可前後比較|標題 > 1.5 秒、LCP > 2.5 秒、CLS > 0.1、點擊 > 200 毫秒|
+|`benchmark`|每頁冷載入 3 次取中位數：標題出現、程式接手（React 畫出標題）、LCP、CLS、選單點擊延遲、DOM、記憶體；另測三種網速。加 `--previous <舊 dist>` 可前後比較|標題或程式接手 > 1.5 秒、LCP > 2.5 秒、CLS > 0.1、點擊 > 200 毫秒|
 |`stress`|同一分頁連續換頁 100、500、1000 次；1 至 50 名同時訪客；資料回應 503 後復原。加 `--seconds` 可延長|頁面錯誤、記憶體或 DOM 持續成長、訪客載入失敗|
 |`accessibility`|每頁在 1440 與 320 寬度執行 axe（WCAG 2.2 A/AA），並檢查鍵盤焦點看得見|任何違規|
 |`visual`|11 種寬度（320 至 2560）檢查橫向溢出並截圖。加 `--previous` 會列出畫面變動比例|出現橫向捲動|
@@ -56,5 +56,7 @@
 |`architecture`|Python 與前端的循環匯入、前端分層；列出百行以上函式|循環匯入或分層錯誤|
 |`dependencies`|版本釘選、完整性雜湊、未使用套件、Actions 釘選|任一不符|
 |`documentation`|必要文件、相對連結、本表是否涵蓋全部模式|缺漏或斷鏈|
+
+2026-12-25 在 Windows 本機的結果：pytest 248 項通過、1 項略過（只適用 POSIX 檔案權限）；Vitest 162 項通過，`src/lib` 陳述式覆蓋率 98.01%；Playwright 四種視窗合計 388 項通過、8 項略過（只適用另一種螢幕寬度）。
 
 `benchmark` 與 `stress` 在本機測量，不含 CDN 與真實網路，也不是 Lighthouse 分數。自動化無障礙檢查不能取代螢幕報讀軟體實測。

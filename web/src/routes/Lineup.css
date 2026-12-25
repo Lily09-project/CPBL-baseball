@@ -39,6 +39,10 @@
   padding: 4px 0;
   border-bottom: 1px solid var(--rule);
   color: var(--muted);
+}
+
+/* On the labels, not the row: its column widths are in em and must match .slot. */
+.slots-head span {
   font-size: 0.8125rem;
 }
 
@@ -83,11 +87,21 @@
   border-bottom-color: var(--ink);
 }
 
+/* A link to this batter against the chosen pitcher. */
 .slot-stat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--step--1);
   color: var(--muted);
+  text-decoration-color: var(--line-strong);
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.slot-stat:hover {
+  color: var(--teal);
 }
 
 .slot-move {

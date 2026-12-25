@@ -1,8 +1,9 @@
-import { expect, openRoute, test } from "./fixtures";
+import { expect, menuLink, openRoute, test } from "./fixtures";
 
 test("the other pages' code is fetched while idle, so the first menu click needs no download", async ({ page }) => {
   const season = page.waitForRequest(/assets\/Season-[^/]+\.js/);
   await openRoute(page, "/");
+  const link = await menuLink(page, "季末模擬");
   await (await season).response();
   // The page counts as loaded once its shared chunks and CSS have arrived too.
   await page.waitForLoadState("networkidle");
@@ -14,7 +15,7 @@ test("the other pages' code is fetched while idle, so the first menu click needs
       if (document.querySelector("main")?.textContent?.includes("頁面載入中")) w.sawPlaceholder = true;
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
-  await page.getByRole("navigation").getByRole("link", { name: "季末模擬" }).click();
+  await link.click();
   await expect(page.locator("main h1").first()).toHaveText("季末戰績模擬");
   expect(await page.evaluate(() => (window as unknown as { sawPlaceholder: boolean }).sawPlaceholder)).toBe(false);
 });
@@ -59,6 +60,7 @@ test("on phones, player-name links in lists are full 44px tap targets", async ({
   test.skip((page.viewportSize()?.width ?? 1440) > 640, "phone layout only");
   await openRoute(page, "/talent?type=batter");
   const trap = page.getByTestId("traps").locator("a").first();
+  await page.getByTestId("traps").locator("summary").click();
   await expect(trap).toBeVisible();
   expect((await trap.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 

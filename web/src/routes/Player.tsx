@@ -88,7 +88,8 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
       <header className="profile-head" data-role={player.type}>
         <div className="profile-identity">
           <span className="muted">
-            {[player.team, player.position, player.type === "batter" ? "打者" : "投手"].filter((part, i, all) => part && all.indexOf(part) === i).join("・")}
+            <a href={routeToHash({ name: "team", team: player.team })}>{player.team}</a>
+            {[player.position, player.type === "batter" ? "打者" : "投手"].filter((part, i, all) => part && all.indexOf(part) === i).map((part) => `・${part}`)}
           </span>
           <h1>{player.name}</h1>
           <div className="row profile-facts">
@@ -126,6 +127,12 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
             <a className="btn btn-primary" href={routeToHash({ name: "lineup", pitcher: player.player_id })}>
               <Icon name="diamond" size={18} />
               在打線實驗室模擬
+            </a>
+          )}
+          {player.trials > 0 && (
+            <a className="btn" href={routeToHash({ name: "matchup", [player.type]: player.player_id })}>
+              <Icon name="bat" size={18} />
+              打者對投手
             </a>
           )}
           <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>

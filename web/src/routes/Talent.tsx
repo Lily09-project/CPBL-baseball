@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
+import { useDataset, useDocumentTitle, useIsPhone, useRoute } from "../app/hooks";
 import { ChartFrame } from "../components/charts";
 import { FavouriteButton } from "../components/FavouriteButton";
 import { ScrollRegion } from "../components/ScrollRegion";
@@ -34,6 +34,10 @@ export const TALENT_METRICS: Record<PlayerType, TalentMetric[]> = {
 };
 
 const PAGE = 20;
+/** Phones start with fewer rows; one press shows the rest. */
+const PHONE_ROWS = 10;
+const PLOT_ROWS = 12;
+const PHONE_PLOT_ROWS = 5;
 
 function TalentBoard({ players, league }: { players: PlayerSummary[]; league: LeagueData }) {
   const [route, navigate] = useRoute();
@@ -43,13 +47,18 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
   const metric = metrics.find((m) => m.key === params.metric) ?? (metrics[0] as TalentMetric);
   const sort = params.sort ?? "posterior";
   const query = params.q ?? "";
-  const [shown, setShown] = useState(PAGE);
+  const phone = useIsPhone();
+  // null is the starting length, so turning the phone does not undo 顯示更多.
+  const [extra, setExtra] = useState<number | null>(null);
+  const shown = extra ?? (phone ? PHONE_ROWS : PAGE);
+  const [wholePlot, setWholePlot] = useState(false);
   const rankingHeading = useRef<HTMLHeadingElement>(null);
   const nameFilter = useRef<HTMLInputElement>(null);
   // The qualifier toggle lives in the URL like every other filter, so it survives back/forward and sharing.
   const onlyQualified = !params.all;
   const update = (patch: Partial<typeof params>) => {
-    setShown(PAGE);
+    setExtra(null);
+    setWholePlot(false);
     navigate({ ...params, ...patch, name: "talent" }, { replace: true });
   };
 
@@ -87,7 +96,8 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
     .slice(0, 5);
 
   const visible = ranked.slice(0, shown);
-  const plotCount = Math.min(visible.length, 12);
+  const plotted = ranked.slice(0, PLOT_ROWS);
+  const plotCount = phone && !wholePlot ? Math.min(plotted.length, PHONE_PLOT_ROWS) : plotted.length;
 
   const lead = ranked[0];
   const leadTalent = lead?.talent[metric.key];
@@ -172,24 +182,29 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
           {plotCount > 0 ? (
             <IntervalList
               title={`前 ${plotCount} 名的${metric.label}`}
-              rows={visible.slice(0, 12)}
+              rows={plotted.slice(0, plotCount)}
               metric={metric}
               reference={prior?.mean ?? 0}
               format={fmt}
               unit={type === "batter" ? "打席" : "對戰打者"}
-              table={<TalentTable rows={visible.slice(0, 12)} metric={metric} />}
+              table={<TalentTable rows={plotted} metric={metric} />}
+              more={plotCount < plotted.length && (
+                <button type="button" className="btn show-more" onClick={() => setWholePlot(true)}>顯示全部 {plotted.length} 名</button>
+              )}
             />
           ) : (
             <ChartFrame title={`${metric.label}：沒有符合條件的球員`} summary="沒有符合條件的球員" table={<TalentTable rows={[]} metric={metric} />}>
               <p className="muted">沒有符合條件的球員。</p>
             </ChartFrame>
           )}
+          <Fold when={phone} summary="怎麼讀這張圖">
           <p className="muted small chart-guide">
-            怎麼讀：◆ 離 ● 越遠，代表原始數據裡的運氣成分越大；樣本越多，長條越短。點名字可看球員檔案。
+            {!phone && "怎麼讀："}◆ 離 ● 越遠，代表原始數據裡的運氣成分越大；樣本越多，長條越短。點名字可看球員檔案。
           </p>
           <p className="muted small">
             先驗：Beta(α={prior?.alpha.toFixed(1)}, β={prior?.beta.toFixed(1)})，相當於先看過約 {prior ? Math.round(prior.alpha + prior.beta) : "—"} 次聯盟平均的{type === "batter" ? "打席" : "對戰打者"}。
           </p>
+          </Fold>
         </div>
         <div className="card" data-testid="traps">
           <h2>小樣本陷阱</h2>
@@ -197,7 +212,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
             {team || "全聯盟"}{name && `名字含「${name}」的球員`}中，原始數據與收縮後估計差距最大的球員：他們的數字最容易誤導人。
           </p>
           {traps.length === 0 && <p className="muted">沒有符合條件、且至少 10 {type === "batter" ? "打席" : "對戰打者"}的球員。</p>}
-          {traps.length > 0 && <ol className="traps">
+          {traps.length > 0 && <Fold when={phone} summary={`看這 ${traps.length} 位球員`}><ol className="traps">
             {traps.map(({ p, gap }) => (
               <li key={p.player_id}>
                 <a href={routeToHash({ name: "player", type, id: p.player_id })}>{p.name}</a>
@@ -210,7 +225,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
                 </span>
               </li>
             ))}
-          </ol>}
+          </ol></Fold>}
         </div>
       </section>
 
@@ -231,13 +246,18 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
           <p className="muted">沒有符合條件的球員，請放寬球隊、名稱或門檻篩選。</p>
         )}
         {shown < ranked.length && (
-          <button type="button" className="btn show-more" onClick={() => setShown((s) => s + PAGE)}>
+          <button type="button" className="btn show-more" onClick={() => setExtra(shown + PAGE)}>
             顯示更多（剩 {ranked.length - shown} 人）
           </button>
         )}
       </section>
     </div>
   );
+}
+
+/** On phones a secondary block waits behind its title; elsewhere it is simply there. */
+function Fold({ when, summary, children }: { when: boolean; summary: string; children: ReactNode }) {
+  return when ? <details className="fold"><summary>{summary}</summary>{children}</details> : children;
 }
 
 /**
@@ -253,6 +273,7 @@ function IntervalList({
   format,
   unit,
   table,
+  more,
 }: {
   title: string;
   rows: PlayerSummary[];
@@ -261,6 +282,7 @@ function IntervalList({
   format: (v: number) => string;
   unit: string;
   table: ReactNode;
+  more?: ReactNode;
 }) {
   // Rows without an estimate (no interval) are left out of the chart; the table keeps them.
   const plotted = rows.flatMap((p) => {
@@ -311,6 +333,7 @@ function IntervalList({
         <span>{format(min - pad)}</span>
         <span>{format(max + pad)}</span>
       </p>
+      {more}
       <details className="data-table">
         <summary>以表格檢視資料</summary>
         <ScrollRegion label={`${title}（資料表）`}>{table}</ScrollRegion>

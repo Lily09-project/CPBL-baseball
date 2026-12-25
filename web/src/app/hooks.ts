@@ -14,12 +14,16 @@ export function useDataset<K extends keyof DataFiles>(name: K | null): DatasetSt
   const loader = useContext(LoaderContext);
   // Remember which file the state belongs to, so switching files (for example
   // batter → pitcher details) never hands back the previous file's data.
-  const [state, setState] = useState<{ name: K | null; value: DatasetState<DataFiles[K]> }>({ name, value: { status: "loading" } });
+  // A file another page already loaded is there on the first render, so moving between pages shows no spinner.
+  const [state, setState] = useState<{ name: K | null; value: DatasetState<DataFiles[K]> }>(() => {
+    const data = name === null ? undefined : loader?.peek?.(name);
+    return { name, value: data === undefined ? { status: "loading" } : { status: "ready", data } };
+  });
   useEffect(() => {
     if (!loader || name === null) return;
     let alive = true;
     loader.load(name).then(
-      (data) => alive && setState({ name, value: { status: "ready", data } }),
+      (data) => alive && setState((old) => (old.name === name && old.value.status === "ready" && old.value.data === data ? old : { name, value: { status: "ready", data } })),
       (error: unknown) => alive && setState({ name, value: { status: "error", error: error instanceof Error ? error : new Error(String(error)) } }),
     );
     return () => {
@@ -46,6 +50,19 @@ export function useRoute(): [Route, (route: Route, options?: { replace?: boolean
     }
   }, []);
   return [parseRoute(hash), navigate];
+}
+
+const PHONE = "(max-width: 640px)";
+const phoneQuery = () => (typeof window.matchMedia === "function" ? window.matchMedia(PHONE) : null);
+const subscribePhone = (callback: () => void) => {
+  const query = phoneQuery();
+  query?.addEventListener("change", callback);
+  return () => query?.removeEventListener("change", callback);
+};
+
+/** True at phone widths, the same 640px the stylesheets use. For showing fewer rows first, never for hiding anything for good. */
+export function useIsPhone(): boolean {
+  return useSyncExternalStore(subscribePhone, () => phoneQuery()?.matches ?? false, () => false);
 }
 
 export function useDocumentTitle(title: string): void {

@@ -73,6 +73,8 @@ test("the small-sample sidebar follows the name filter", async ({ page }) => {
   await openRoute(page, `/talent?type=batter&q=${encodeURIComponent("陳")}`);
   const traps = page.getByTestId("traps");
   await expect(traps).toContainText("名字含「陳」");
+  const fold = traps.locator("summary"); // phones keep the list closed until asked
+  if (await fold.count()) await fold.click();
   const names = await traps.locator("li a").allInnerTexts();
   expect(names.length).toBeGreaterThan(0);
   for (const name of names) expect(name).toContain("陳");

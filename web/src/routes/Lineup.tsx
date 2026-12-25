@@ -10,6 +10,7 @@ import {
   completeLineup,
   defaultLineup,
   extraBaseProbability,
+  groupByTeam,
   hasBatter,
   hasPitcher,
   lineupCdfs,
@@ -64,8 +65,6 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
   const byId = useMemo(() => new Map(players.map((p) => [`${p.type}:${p.player_id}`, p])), [players]);
   const batters = useMemo(() => players.filter((p) => p.type === "batter" && hasBatter(sim, p.player_id)), [players, sim]);
   const pitchers = useMemo(() => players.filter((p) => p.type === "pitcher" && hasPitcher(sim, p.player_id)), [players, sim]);
-  const groupByTeam = (list: PlayerSummary[]) =>
-    teams.map((t) => ({ team: t, items: list.filter((p) => p.team === t).sort((a, b) => b.trials - a.trials) })).filter((g) => g.items.length > 0);
 
   const a = params.a;
   const b = params.b;
@@ -238,7 +237,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
               <label htmlFor="pitcher">對手投手</label>
               <select id="pitcher" className="input" value={pitcher ?? ""} onChange={(e) => update({ pitcher: e.target.value || undefined })}>
                 <option value="">聯盟平均投手</option>
-                {groupByTeam(pitchers).map((g) => (
+                {groupByTeam(teams, pitchers).map((g) => (
                   <optgroup key={g.team} label={g.team}>
                     {g.items.map((p) => (
                       <option key={p.player_id} value={p.player_id}>
@@ -253,7 +252,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
           <div className="slots-head" aria-hidden="true">
             <span>棒次</span>
             <span>打者（打席）</span>
-            <span>對戰上壘・長打</span>
+            <span>對戰上壘・長打（可點）</span>
             <span>調整</span>
           </div>
           <ol className="slots" data-testid="lineup-slots">
@@ -289,7 +288,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                       value={id}
                       onChange={(e) => update({ ids: ids.map((x, i) => (i === slot ? e.target.value : x)) })}
                     >
-                      {groupByTeam(batters).map((g) => (
+                      {groupByTeam(teams, batters).map((g) => (
                         <optgroup key={g.team} label={g.team}>
                           {g.items.map((p) => (
                             <option key={p.player_id} value={p.player_id} disabled={p.player_id !== id && ids.includes(p.player_id)}>
@@ -300,9 +299,10 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                       ))}
                     </select>
                   </div>
-                  <span className="slot-stat" title="對上指定投手的上壘機率／長打機率">
+                  <a className="slot-stat" href={routeToHash({ name: "matchup", batter: id, pitcher })} title="看這一棒對投手的完整對戰機率">
                     上壘 {formatPercent(onBaseProbability(probs), 0)}・長打 {formatPercent(extraBaseProbability(probs), 1)}
-                  </span>
+                    <span className="visually-hidden">，看{name("batter", id)}的對戰機率</span>
+                  </a>
                   <span className="slot-move">
                     <button type="button" id={`slot-${slot}-up`} className="btn icon" aria-label={`${name("batter", id)} 往前一棒`} disabled={slot === 0} onClick={() => move(slot, slot - 1)}>
                       ↑

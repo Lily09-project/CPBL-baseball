@@ -590,7 +590,7 @@ details:not(.data-table) > summary {
   cursor: pointer;
 }
 
-details.data-table summary {
+details:is(.data-table, .fold) summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -602,11 +602,11 @@ details.data-table summary {
   cursor: pointer;
 }
 
-details.data-table summary::-webkit-details-marker {
+details:is(.data-table, .fold) summary::-webkit-details-marker {
   display: none;
 }
 
-details.data-table summary::before {
+details:is(.data-table, .fold) summary::before {
   content: "+" / "";
   display: inline-grid;
   place-items: center;
@@ -618,11 +618,11 @@ details.data-table summary::before {
   line-height: 1;
 }
 
-details.data-table[open] summary::before {
+details:is(.data-table, .fold)[open] summary::before {
   content: "−" / "";
 }
 
-details.data-table summary:hover {
+details:is(.data-table, .fold) summary:hover {
   color: var(--ink);
 }
 

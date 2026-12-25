@@ -51,4 +51,12 @@ This section replaces earlier notes on the masthead, front page, section openers
 - **Favourites.** A star is the only control for saving a player: outline when off, filled green when on, always with the player's name for screen readers. The header link carries the count. In the favourites table the best estimate of each column is green and bold.
 - **Decision lab.** `web/scripts/lab-skin.css` is added when the lab is staged for this site. It changes colours, corners, type and decoration only; the lab's own source stays as it is.
 
+## Dark page, menu and new pages (2026-12-25)
+
+- **Two palettes, one set of names.** Light stays the default and the system preference is not followed. `:root[data-theme="dark"]` in `tokens.css` redefines the same tokens and nothing else, so components never ask which theme is on. Both palettes meet the contrast contract above. Print always uses the light one. `#121614` in `public/theme.js` repeats the dark `--bg` because it colours the browser toolbar before any stylesheet is read; `e2e/theme.spec.ts` checks that they match.
+- **Menu.** `src/lib/nav.json` is the only list. Wide screens show every page; at 760px and below, the four marked `phone` stay in the bar and the rest open under 更多, which closes on Escape (focus returns to it), on a press outside and on choosing a page. Labels never wrap. `stage-decision-lab.mjs` writes the same list above the decision lab, which stays light.
+- **Dates in headlines.** The data is frozen, so a headline about the race starts with the date it describes (「9 月 30 日當時」).
+- **Matchup.** One hundred squares show how often each outcome happens; the bars beside them compare this plate appearance (bar) with the batter's usual (diamond) and the league (dashed line). Outcome colours: hit green, home run ink, walk navy, strikeout clay, other outs an outline.
+- **Static front page.** The front page is in `index.html` before the script arrives and must be identical to the page React draws: `src/prerender.test.tsx` compares the words, `e2e/first-paint.spec.ts` the positions.
+
 The source collection is MIT licensed. Token and component adaptations retain its notice in THIRD_PARTY_DESIGN_NOTICES.txt.

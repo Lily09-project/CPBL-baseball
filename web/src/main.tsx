@@ -1,14 +1,36 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { createLoader } from "./lib/data";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/theme.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root element");
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const loader = createLoader(import.meta.env.BASE_URL);
+let started = false;
+const start = () => {
+  if (started) return;
+  started = true;
+  createRoot(root).render(
+    <StrictMode>
+      <App loader={loader} />
+    </StrictMode>,
+  );
+};
+
+// The front page is already on screen as static HTML (scripts/prerender.mjs). Taking over only once
+// its data has been verified means the same page replaces itself, with no spinner in between. A
+// failed check takes over too and shows the error; so does a link followed before the data is here.
+const html = document.documentElement;
+if (html.dataset.boot === "home" && root.querySelector("[data-prerendered]")) {
+  window.addEventListener("hashchange", () => {
+    delete html.dataset.boot;
+    start();
+  }, { once: true });
+  void Promise.allSettled([loader.load("league.json"), loader.load("provenance.json")]).then(start);
+} else {
+  delete html.dataset.boot;
+  start();
+}

@@ -4,7 +4,7 @@ import { ChartFrame } from "../components/chartFrame";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { Icon, type IconName } from "../components/Icon";
 import { ErrorState, Loading } from "../components/States";
-import { formatDate, formatDateTime, formatPercent, formatSigned } from "../lib/format";
+import { formatDate, formatDateTime, formatMonthDay, formatPercent, formatSigned } from "../lib/format";
 import { leagueHeadline, type LeagueHeadline } from "../lib/insights";
 import { seasonSentence, seasonStatus } from "../lib/season";
 import { routeToHash } from "../lib/router";
@@ -13,7 +13,7 @@ import "./Home.css";
 
 
 /** The three experiments, each told as the question it answers plus a preview of the answer. */
-function questions(headline: LeagueHeadline | null, simulations: number): {
+function questions(headline: LeagueHeadline | null, simulations: number, day: string): {
   href: string; title: string; body: string; answer: ReactNode; cta: string; icon: IconName;
 }[] {
   return [
@@ -35,8 +35,8 @@ function questions(headline: LeagueHeadline | null, simulations: number): {
     },
     {
       href: routeToHash({ name: "season" }),
-      title: "誰最可能拿下半季第一？",
-      body: `從快照當時的戰績出發，把剩餘賽程模擬 ${simulations.toLocaleString("zh-TW")} 次，量化每隊的最終勝場區間。`,
+      title: `${day}當時，誰最可能拿下半季第一？`,
+      body: `從那天的戰績出發，把剩餘賽程模擬 ${simulations.toLocaleString("zh-TW")} 次，量化每隊的最終勝場區間。`,
       answer: headline ? (
         <>
           {headline.leader.team} <strong>{formatPercent(headline.leader.simulation.first_place_probability, 1)}</strong>
@@ -66,12 +66,14 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
           {headline ? (
             <>
               <h1 id="home-title" className="hero-title">
-                <span className="phrase">{headline.leader.team}，</span>
+                {/* The data is frozen, so the headline itself carries the date and never reads as today. */}
+                <span className="phrase">{formatMonthDay(provenance.generated_at)}當時，</span>
+                <span className="phrase">{headline.leader.team}</span>
                 <span className="phrase">離半季第一最近</span>
               </h1>
               <p className="hero-figure">{(100 * headline.leader.simulation.first_place_probability).toFixed(1)}<small>%</small></p>
               <p className="lede">
-                {headline.leader.team}拿下半季第一的機率。快照當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場
+                {headline.leader.team}拿下半季第一的機率。{formatMonthDay(provenance.generated_at)}當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場
                 {headline.runnerUp && `；${headline.runnerUp.team}緊追在後，${formatPercent(headline.runnerUp.simulation.first_place_probability, 1)}`}。
               </p>
             </>
@@ -90,7 +92,7 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
 
         <div className="hero-odds">
             <ChartFrame
-              title="半季第一機率・六隊合計 100%"
+              title={`${formatMonthDay(provenance.generated_at)}當時的半季第一機率・六隊合計 100%`}
               summary={ranked.map((t) => `${t.team} ${formatPercent(t.simulation.first_place_probability, 1)}`).join("，")}
               table={
                 <table>
@@ -185,7 +187,7 @@ function StandingsBoard({ league, provenance, featuredTeam }: { league: LeagueDa
                   <tr key={t.team} className={t.team === featuredTeam ? "featured-team" : undefined}>
                     <th scope="row">
                       <span className="board-rank" aria-hidden="true">{i + 1}</span>
-                      {t.team}
+                      <a href={routeToHash({ name: "team", team: t.team })}>{t.team}</a>
                       {t.team === featuredTeam && <span className="visually-hidden">（半季推演焦點）</span>}
                     </th>
                     <td className="num">
@@ -247,7 +249,7 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
           <h2 id="questions-title">這個實驗室回答三個問題</h2>
         </div>
         <ol className="question-list">
-          {questions(headline, league.simulations).map((q) => (
+          {questions(headline, league.simulations, formatMonthDay(provenance.generated_at)).map((q) => (
             <li key={q.href}>
               <a className="question" href={q.href}>
                 <Icon name={q.icon} size={24} className="question-icon" />

@@ -88,7 +88,7 @@
 }
 
 .histogram .bar {
-  fill: color-mix(in srgb, var(--teal) 24%, var(--bg));
+  fill: var(--bar-rest);
 }
 
 .histogram .bar-hi {

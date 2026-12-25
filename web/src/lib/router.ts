@@ -8,7 +8,9 @@ export type Route =
   | { name: "home" }
   | { name: "talent"; type: "batter" | "pitcher"; metric?: string; sort?: "raw" | "posterior"; team?: string; q?: string; all?: boolean }
   | { name: "lineup"; team?: string; ids?: string[]; pitcher?: string; seed?: number; games?: number; snapshot?: string; a?: SavedLineup; b?: SavedLineup }
+  | { name: "matchup"; batter?: string; pitcher?: string }
   | { name: "teams" }
+  | { name: "team"; team: string }
   | { name: "season"; wins?: number[] }
   | { name: "player"; type: "batter" | "pitcher"; id: string }
   | { name: "compare"; type: "batter" | "pitcher"; ids: string[] }
@@ -67,8 +69,12 @@ export function parseRoute(hash: string): Route {
         b: saved("b"),
       };
     }
+    case "matchup":
+      return { name: "matchup", batter: params.get("batter") || undefined, pitcher: params.get("pitcher") || undefined };
     case "teams":
       return { name: "teams" };
+    case "team":
+      return second ? { name: "team", team: second } : { name: "teams" };
     case "season": {
       const wins = list(params.get("wins"));
       return { name: "season", wins: wins.length > 0 && wins.length <= 6 && wins.every((w) => /^\d{1,2}$/.test(w)) ? wins.map(Number) : undefined };
@@ -105,8 +111,12 @@ export function routeToHash(route: Route): string {
       return `#/lineup${query({ team: route.team, ids: route.ids?.join(","), pitcher: route.pitcher, seed: route.seed, games: route.games, snapshot: route.snapshot, a: route.a?.ids.join(","), ap: route.a?.pitcher, b: route.b?.ids.join(","), bp: route.b?.pitcher })}`;
     case "season":
       return `#/season${query({ wins: route.wins?.join(",") })}`;
+    case "matchup":
+      return `#/matchup${query({ batter: route.batter, pitcher: route.pitcher })}`;
     case "teams":
       return "#/teams";
+    case "team":
+      return `#/team/${encodeURIComponent(route.team)}`;
     case "player":
       return `#/player/${route.type}/${encodeURIComponent(route.id)}`;
     case "compare":

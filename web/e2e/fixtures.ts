@@ -36,9 +36,24 @@ export const test = base.extend<{ watch: { errors: string[] } }>({
 
 export { expect };
 
+/** The static front page looks finished before the app has loaded; nothing on it answers until this. */
+export async function appStarted(page: Page) {
+  await expect(page.locator("[data-prerendered]")).toHaveCount(0);
+}
+
 export async function openRoute(page: Page, hash: string) {
   await page.goto(`./#${hash}`);
+  await appStarted(page);
   await expect(page.locator("main h1").first()).toBeVisible();
+}
+
+/** A link in the site menu. Phones keep the less used pages under 更多, so it is opened when needed. */
+export async function menuLink(page: Page, name: string) {
+  const nav = page.getByRole("navigation", { name: "主要頁面" });
+  const link = nav.getByRole("link", { name, exact: true });
+  if ((await link.count()) === 0) await nav.getByText("更多", { exact: true }).click();
+  await expect(link).toBeVisible();
+  return link;
 }
 
 export async function expectAccessible(page: Page) {

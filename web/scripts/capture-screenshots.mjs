@@ -32,15 +32,18 @@ try {
         for (const [key, value] of Object.entries(lists)) localStorage.setItem(key, JSON.stringify(value));
       }, shot.storage);
     }
+    if (shot.dark) await context.addInitScript(() => localStorage.setItem("cpbl:theme", "dark"));
     const page = await context.newPage();
     let route = shot.route;
     if (shot.firstLinkFrom) {
       await page.goto(`${base}#${shot.firstLinkFrom.route}`);
+      await page.locator("[data-prerendered]").waitFor({ state: "detached" });
       await page.locator(".state-loading").waitFor({ state: "detached" });
       const href = await page.locator(shot.firstLinkFrom.selector).first().getAttribute("href");
       route = href.replace(/^#/, "");
     }
     await page.goto(`${base}#${route}`);
+    await page.locator("[data-prerendered]").waitFor({ state: "detached" });
     await page.locator("main h1").first().waitFor();
     await page.locator(".state-loading").waitFor({ state: "detached" });
     for (const click of shot.clicks ?? []) {

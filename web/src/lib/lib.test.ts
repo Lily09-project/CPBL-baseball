@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { escapeCell, toCsv } from "./csv";
 import { createLoader, IntegrityError, playerDetailsFile, sha256Hex } from "./data";
-import { formatDate, formatDateTime, formatInnings, formatMetric, formatPercent, formatSigned, freshness, ordinalPercentile } from "./format";
+import { formatDate, formatDateTime, formatInnings, formatMetric, formatMonthDay, formatPercent, formatSigned, freshness, ordinalPercentile } from "./format";
 import { gameSeed, mulberry32 } from "./rng";
 import { parseRoute, routeToHash, type Route } from "./router";
 import { searchPlayers } from "./search";
@@ -58,6 +58,7 @@ describe("format", () => {
     expect(formatDate("2026-09-29T20:48:33+00:00")).toBe("2026-09-30");
     expect(formatDate("2026-09-29T15:59:00Z")).toBe("2026-09-29");
     expect(formatDateTime("2026-09-29T20:48:33+00:00")).toBe("2026-09-30 04:48");
+    expect(formatMonthDay("2026-09-29T20:48:33+00:00")).toBe("9 月 30 日");
     expect(formatInnings(49.333)).toBe("49.1");
     expect(formatInnings(51.667)).toBe("51.2");
     expect(formatInnings(15)).toBe("15.0");
@@ -179,6 +180,8 @@ describe("data loader", () => {
     await loader.load("league.json");
     expect(fetcher).toHaveBeenCalledTimes(2); // manifest + league, then cached
     expect(loader.verifiedFiles()).toEqual(["league.json"]);
+    expect(loader.peek("league.json")).toEqual({ teams: [] });
+    expect(loader.peek("players.json")).toBeUndefined();
     await expect(loader.load("players.json")).rejects.toThrow("HTTP 404");
   });
 
@@ -187,6 +190,7 @@ describe("data loader", () => {
       url.endsWith("manifest.json") ? respond(JSON.stringify({ schema_version: "2.0", files: { "league.json": "0".repeat(64) } })) : respond("{}");
     const loader = createLoader("./", fetcher);
     await expect(loader.load("league.json")).rejects.toBeInstanceOf(IntegrityError);
+    expect(loader.peek("league.json")).toBeUndefined();
   });
 
   it("retries the manifest after a failed load instead of caching the rejection", async () => {
