@@ -87,6 +87,8 @@
 | ![球員比較](docs/screenshots/compare.png) | ![資料可信度](docs/screenshots/data-trust.png) |
 | **球隊比較** | **能力雷達圖** |
 | ![球隊比較](docs/screenshots/teams.png) | ![能力雷達圖](docs/screenshots/radar.png) |
+| **收藏球員** | |
+| ![收藏球員](docs/screenshots/favourites.png) | |
 
 截圖取自正式網站。改版上線後在 `web/` 執行 `npm run screenshots` 即可重拍，截圖清單在 `docs/screenshots/shots.json`。
 

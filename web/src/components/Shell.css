@@ -216,6 +216,16 @@
   line-height: var(--leading-display-sm);
 }
 
+/* The static page in index.html, shown until the script has loaded. */
+.boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 50vh;
+  color: var(--muted);
+}
+
 .state-loading {
   min-height: 160px;
   align-content: start;
