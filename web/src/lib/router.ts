@@ -12,6 +12,7 @@ export type Route =
   | { name: "season"; wins?: number[] }
   | { name: "player"; type: "batter" | "pitcher"; id: string }
   | { name: "compare"; type: "batter" | "pitcher"; ids: string[] }
+  | { name: "favorites" }
   | { name: "data" }
   | { name: "not-found"; path: string };
 
@@ -77,6 +78,8 @@ export function parseRoute(hash: string): Route {
       return { name: "not-found", path };
     case "compare":
       return { name: "compare", type: asType(params.get("type")), ids: [...new Set(list(params.get("ids")))].slice(0, MAX_COMPARE) };
+    case "favorites":
+      return { name: "favorites" };
     case "data":
       return { name: "data" };
     default:
@@ -108,6 +111,8 @@ export function routeToHash(route: Route): string {
       return `#/player/${route.type}/${encodeURIComponent(route.id)}`;
     case "compare":
       return `#/compare${query({ type: route.type, ids: route.ids.join(",") })}`;
+    case "favorites":
+      return "#/favorites";
     case "data":
       return "#/data";
     case "not-found":

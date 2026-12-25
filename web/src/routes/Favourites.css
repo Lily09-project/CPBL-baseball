@@ -1,0 +1,51 @@
+/* Contains the text for screen readers, which would otherwise widen the page. */
+.favourites table {
+  position: relative;
+}
+
+.favourites tbody th {
+  min-width: 7.5em;
+}
+
+.favourites-team {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.favourites td[data-best] {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.favourites-trend {
+  padding-left: var(--space-5);
+  white-space: nowrap;
+}
+
+.favourites-undo {
+  margin-left: var(--space-2);
+}
+
+.favourites p[role="status"]:empty {
+  margin: 0;
+}
+
+.sort-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hair);
+  text-underline-offset: 4px;
+}
+
+.favourites th[aria-sort] .sort-button {
+  color: var(--teal);
+  text-decoration-color: currentColor;
+}

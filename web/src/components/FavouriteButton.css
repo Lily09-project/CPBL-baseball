@@ -1,0 +1,45 @@
+.favourite-star {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.favourite-star:hover {
+  color: var(--teal);
+}
+
+.favourite-star:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+:is(.favourite-star[aria-pressed="true"], .favourite-button[data-saved]) .icon {
+  fill: currentColor;
+}
+
+.favourite-star[aria-pressed="true"],
+.favourite-button[data-saved] .icon {
+  color: var(--teal);
+}
+
+.star-cell {
+  width: 32px;
+  padding-inline: 0;
+}
+
+@media (max-width: 640px) {
+  .favourite-star,
+  .star-cell {
+    width: 44px;
+  }
+
+  .favourite-star {
+    height: 44px;
+  }
+}

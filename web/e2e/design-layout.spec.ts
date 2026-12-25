@@ -7,6 +7,7 @@ const ROUTES = [
   "/teams",
   "/player/batter/0000005549",
   "/compare?type=batter&ids=0000005549",
+  "/favorites",
   "/data",
 ];
 test("redesigned pages reflow with 200 percent text and retain reachable navigation", async ({ page }, testInfo) => {
