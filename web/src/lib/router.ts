@@ -8,6 +8,7 @@ export type Route =
   | { name: "home" }
   | { name: "talent"; type: "batter" | "pitcher"; metric?: string; sort?: "raw" | "posterior"; team?: string; q?: string; all?: boolean }
   | { name: "lineup"; team?: string; ids?: string[]; pitcher?: string; seed?: number; games?: number; snapshot?: string; a?: SavedLineup; b?: SavedLineup }
+  | { name: "duel"; a?: SavedLineup; b?: SavedLineup }
   | { name: "matchup"; batter?: string; pitcher?: string }
   | { name: "teams" }
   | { name: "team"; team: string }
@@ -21,6 +22,11 @@ export type Route =
 const MAX_COMPARE = 3;
 const asType = (value: string | null | undefined): "batter" | "pitcher" => (value === "pitcher" ? "pitcher" : "batter");
 const list = (value: string | null) => (value ? value.split(",").map((v) => v.trim()).filter(Boolean) : []);
+const savedLineup = (params: URLSearchParams, key: "a" | "b"): SavedLineup | undefined => {
+  const ids = list(params.get(key));
+  return ids.length === 9 ? { ids, pitcher: params.get(key + "p") ?? undefined } : undefined;
+};
+const savedPair = (route: { a?: SavedLineup; b?: SavedLineup }) => ({ a: route.a?.ids.join(","), ap: route.a?.pitcher, b: route.b?.ids.join(","), bp: route.b?.pitcher });
 
 export function parseRoute(hash: string): Route {
   const raw = hash.replace(/^#/, "") || "/";
@@ -53,10 +59,6 @@ export function parseRoute(hash: string): Route {
     case "lineup": {
       const seed = Number(params.get("seed"));
       const games = Number(params.get("games"));
-      const saved = (key: "a" | "b"): SavedLineup | undefined => {
-        const ids = list(params.get(key));
-        return ids.length === 9 ? { ids, pitcher: params.get(key + "p") ?? undefined } : undefined;
-      };
       return {
         name: "lineup",
         team: params.get("team") ?? undefined,
@@ -65,10 +67,12 @@ export function parseRoute(hash: string): Route {
         seed: Number.isSafeInteger(seed) && seed > 0 && seed <= 0xffffffff ? seed : undefined,
         games: [1000, 5000, 20000].includes(games) ? games : undefined,
         snapshot: params.get("snapshot")?.slice(0, 128),
-        a: saved("a"),
-        b: saved("b"),
+        a: savedLineup(params, "a"),
+        b: savedLineup(params, "b"),
       };
     }
+    case "duel":
+      return { name: "duel", a: savedLineup(params, "a"), b: savedLineup(params, "b") };
     case "matchup":
       return { name: "matchup", batter: params.get("batter") || undefined, pitcher: params.get("pitcher") || undefined };
     case "teams":
@@ -108,7 +112,9 @@ export function routeToHash(route: Route): string {
     case "talent":
       return `#/talent${query({ type: route.type, metric: route.metric, sort: route.sort, team: route.team, q: route.q, all: route.all ? 1 : undefined })}`;
     case "lineup":
-      return `#/lineup${query({ team: route.team, ids: route.ids?.join(","), pitcher: route.pitcher, seed: route.seed, games: route.games, snapshot: route.snapshot, a: route.a?.ids.join(","), ap: route.a?.pitcher, b: route.b?.ids.join(","), bp: route.b?.pitcher })}`;
+      return `#/lineup${query({ team: route.team, ids: route.ids?.join(","), pitcher: route.pitcher, seed: route.seed, games: route.games, snapshot: route.snapshot, ...savedPair(route) })}`;
+    case "duel":
+      return `#/duel${query(savedPair(route))}`;
     case "season":
       return `#/season${query({ wins: route.wins?.join(",") })}`;
     case "matchup":

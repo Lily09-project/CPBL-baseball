@@ -71,6 +71,7 @@ function formatStat(value: number | null | undefined, kind: "int" | "rate3" | "n
 
 function Profile({ player, league, details, snapshotDate }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail>; snapshotDate?: string }) {
   const [focused, setFocused] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
   const definitions = league.metric_definitions[player.type];
   const featuredMetrics = PROFILE_METRICS[player.type].flatMap((key) => definitions.filter((metric) => metric.key === key));
   const labels = Object.fromEntries(definitions.map((d) => [d.key, d.label]));
@@ -129,22 +130,25 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
               在打線實驗室模擬
             </a>
           )}
-          {player.trials > 0 && (
-            <a className="btn" href={routeToHash({ name: "matchup", [player.type]: player.player_id })}>
-              <Icon name="bat" size={18} />
-              打者對投手
-            </a>
-          )}
-          <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
-            <Icon name="compare" size={18} />
-            與相似球員比較
-          </a>
           <FavouriteButton id={player.player_id} type={player.type} name={player.name} />
-          <button className="btn" type="button" onClick={() => window.print()}>列印球探報告</button>
-          <a className="btn" href={import.meta.env.BASE_URL + "decision-lab/?profile=" + player.type + "/" + encodeURIComponent(player.player_id)}>
-            前往{player.type === "batter" ? "代打" : "換投"}評估
-          </a>
-          <ShareLink path={`player/${player.type}/${player.player_id}`} />
+          <button className="btn player-more" type="button" aria-expanded={more} aria-controls="player-more" onClick={() => setMore(!more)}>{more ? "收合" : "更多"}</button>
+          <div id="player-more" className="player-more-items" data-open={more || undefined}>
+            {player.trials > 0 && (
+              <a className="btn" href={routeToHash({ name: "matchup", [player.type]: player.player_id })}>
+                <Icon name="bat" size={18} />
+                打者對投手
+              </a>
+            )}
+            <a className="btn" href={routeToHash({ name: "compare", type: player.type, ids: [player.player_id, ...player.similar.slice(0, 2).map((s) => s.player_id)] })}>
+              <Icon name="compare" size={18} />
+              與相似球員比較
+            </a>
+            <button className="btn" type="button" onClick={() => window.print()}>列印球探報告</button>
+            <a className="btn" href={import.meta.env.BASE_URL + "decision-lab/?profile=" + player.type + "/" + encodeURIComponent(player.player_id)}>
+              前往{player.type === "batter" ? "代打" : "換投"}評估
+            </a>
+            <ShareLink path={`player/${player.type}/${player.player_id}`} />
+          </div>
         </div>
       </header>
       <Shortlist key={player.type} storage={favouriteKey(player.type)}

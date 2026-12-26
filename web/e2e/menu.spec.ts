@@ -1,6 +1,6 @@
 import { expect, openRoute, test } from "./fixtures";
 
-const ALL = ["聯盟脈動", "真實實力", "打者對投手", "球隊比較", "季末模擬", "打線實驗室", "臨場用人決策", "資料可信度"];
+const ALL = ["聯盟脈動", "真實實力", "打者對投手", "球隊比較", "季末模擬", "打線實驗室", "夢幻隊對決", "臨場用人決策", "資料可信度"];
 const BAR = ALL.slice(0, 4);
 
 for (const [where, path] of [["site", "./"], ["decision lab", "./decision-lab/"]] as const) {

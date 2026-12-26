@@ -56,6 +56,13 @@ export async function menuLink(page: Page, name: string) {
   return link;
 }
 
+/** Phones fold a player's secondary actions behind 更多; elsewhere they are already in view. */
+export async function showPlayerActions(page: Page) {
+  await expect(page.locator(".player-actions")).toBeVisible();
+  const more = page.getByRole("button", { name: "更多", exact: true });
+  if (await more.isVisible()) await more.click();
+}
+
 export async function expectAccessible(page: Page) {
   // Let finite animations (the 220 ms page-in fade) settle, or axe can measure
   // half-transparent text and report a false contrast failure.

@@ -5,6 +5,7 @@
   { "href": "#/teams", "label": "球隊比較", "match": ["teams", "team"], "phone": true },
   { "href": "#/season", "label": "季末模擬", "match": ["season"], "phone": false },
   { "href": "#/lineup", "label": "打線實驗室", "match": ["lineup"], "phone": false },
+  { "href": "#/duel", "label": "夢幻隊對決", "match": ["duel"], "phone": false },
   { "href": "decision-lab/", "label": "臨場用人決策", "match": [], "phone": false },
   { "href": "#/data", "label": "資料可信度", "match": ["data"], "phone": false }
 ]

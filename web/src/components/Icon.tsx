@@ -5,6 +5,7 @@
  * the text next to each icon carries the meaning.
  */
 const PATHS = {
+  image: <><path d="M4 4.5h16v15H4Z" /><path d="m4.5 17 5-5.5 4 4 2.5-2.5 3.5 3.5" /><circle cx="15.5" cy="8.8" r="1.2" /></>,
   // A scout's crosshair: 真實實力 looks through the noise at the real player.
   scout: (
     <>

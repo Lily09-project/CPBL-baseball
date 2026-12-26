@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OrderSearchResult } from "../lib/sim";
 import type { OrderValidation } from "../lib/pairedLineup";
+import type { DuelScores } from "../lib/duel";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 
 type Kind = WorkerRequest["kind"];
@@ -28,7 +29,7 @@ export function useSimWorker() {
     setJob({ kind: request.kind });
     setProgress(0);
     setError(null);
-    return new Promise<T extends "simulate" ? number[] : T extends "optimise" ? OrderSearchResult : OrderValidation>((resolve, reject) => {
+    return new Promise<T extends "simulate" ? number[] : T extends "optimise" ? OrderSearchResult : T extends "duel" ? DuelScores : OrderValidation>((resolve, reject) => {
       let target: Worker | null = null;
       const owns = () => pending.current === abort;
       const dispose = () => {
@@ -73,6 +74,7 @@ export function useSimWorker() {
         setProgress(1);
         if (message.type === "simulated") resolve(message.runs as never);
         else if (message.type === "optimised") resolve(message.search as never);
+        else if (message.type === "dueled") resolve(message.scores as never);
         else resolve(message.validation as never);
       };
       pending.current = abort;

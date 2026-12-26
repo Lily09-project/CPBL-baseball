@@ -1,0 +1,241 @@
+/* ---- Win shares: three figures over one bar ---- */
+.duel-board {
+  padding-block: var(--space-4);
+  border-top: 2px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.duel-board dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-3);
+}
+
+.duel-board dl > div:nth-child(2) {
+  text-align: center;
+}
+
+.duel-board dl > div:last-child {
+  text-align: right;
+}
+
+.duel-board dt {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.duel-board dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--display-lg);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.2;
+}
+
+.duel-board [data-side="a"] dd {
+  color: var(--teal);
+}
+
+.duel-board [data-side="b"] dd {
+  color: var(--clay);
+}
+
+.duel-board [data-side="tie"] dd {
+  color: var(--muted);
+  font-size: var(--display-sm);
+  line-height: 2;
+}
+
+.duel-bar {
+  display: flex;
+  height: 14px;
+  background: var(--bg-sunken);
+}
+
+.duel-bar i {
+  flex: 0 1 0;
+}
+
+:is(.duel-bar, .duel-team h2) i[data-side="a"],
+.duel-team[data-side="a"] h2 i {
+  background: var(--teal);
+}
+
+:is(.duel-bar, .duel-team h2) i[data-side="b"],
+.duel-team[data-side="b"] h2 i {
+  background: var(--clay);
+}
+
+.duel-bar i[data-side="tie"] {
+  background: var(--line-strong);
+}
+
+/* ---- The two sides ---- */
+.duel-teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-7);
+  align-items: start;
+}
+
+.duel-team h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.duel-team h2 i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.duel-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.duel-team select.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+}
+
+.duel-note {
+  margin: var(--space-3) 0;
+}
+
+.duel-nine {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.duel-nine:not(.data-table) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.duel-nine summary::-webkit-details-marker {
+  display: none;
+}
+
+.duel-nine summary::after {
+  content: "展開";
+  color: var(--teal);
+  font-weight: 400;
+}
+
+.duel-nine[open] summary::after {
+  content: "收合";
+}
+
+.duel-nine-head,
+.duel-nine li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) minmax(4rem, auto);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.duel-nine-head {
+  color: var(--muted);
+  font-size: var(--meta-size);
+}
+
+.duel-nine-head :last-child,
+.duel-ops {
+  text-align: right;
+}
+
+.duel-nine ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-nine li {
+  padding: 4px 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.duel-slot,
+.duel-ops {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.duel-slot {
+  color: var(--teal);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.duel-team[data-side="b"] .duel-slot {
+  color: var(--clay);
+}
+
+.duel-nine select.input {
+  min-height: 44px;
+  border-color: transparent;
+  border-bottom-color: var(--line-strong);
+  padding-inline: var(--space-2);
+}
+
+.duel-lab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---- One game ---- */
+.duel-game-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.linescore th[scope="row"] {
+  white-space: nowrap;
+}
+
+.linescore td,
+.linescore thead .num {
+  padding-inline: 6px;
+  text-align: center;
+}
+
+.linescore td[data-scored] {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.duel-plays {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-plays li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+@media (max-width: 760px) {
+  .duel-teams {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

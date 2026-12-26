@@ -21,6 +21,9 @@
       "path": "/matchup"
     },
     {
+      "path": "/duel"
+    },
+    {
       "path": "/teams"
     },
     {

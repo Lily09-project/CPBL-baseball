@@ -1,4 +1,4 @@
-import { expect, openRoute, test } from "./fixtures";
+import { expect, openRoute, showPlayerActions, test } from "./fixtures";
 
 test("shortlist persists two distinct selections across reload", async ({ page }) => {
   await openRoute(page, "/player/batter/0000000132");
@@ -9,6 +9,7 @@ test("shortlist persists two distinct selections across reload", async ({ page }
   await page.reload();
   await shelf.locator("summary").click();
   await expect(shelf.locator("li")).toHaveCount(2);
+  await showPlayerActions(page);
   await page.getByRole("link", { name: "前往代打評估" }).click();
   await expect(page.locator('[data-page="evaluation"]').first()).toBeEnabled({ timeout: 15000 });
   await page.getByRole("link", { name: "返回打者檔案" }).click();

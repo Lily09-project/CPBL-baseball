@@ -24,6 +24,7 @@ export const SECTIONS = [
   { slug: "lineup", hash: "/lineup", title: "打線實驗室", image: "lineup", description: "挑 9 名打者對上任一投手，在瀏覽器裡用 Monte Carlo 模擬上千場比賽，比較棒次怎麼排最會得分。" },
   { slug: "season", hash: "/season", title: "季末戰績模擬", image: "season", description: "以畢氏期望勝率與 log5 從快照當時的戰績模擬剩餘賽程 10,000 次，量化各隊拿下半季第一的機率。" },
   { slug: "matchup", hash: "/matchup", title: "打者對投手", image: "lineup", description: "各選一位打者和投手，看這一個打席安打、全壘打、保送、三振的機率。模型估計，不是歷史對戰紀錄。" },
+  { slug: "duel", hash: "/duel", title: "夢幻隊對決", image: "lineup", description: "從全聯盟挑 9 棒和一位投手，和另一隊模擬對打 5,000 場，看誰的贏面大。用球員成績推演，不是真實戰績。" },
   { slug: "teams", hash: "/teams", title: "各隊攻守比較", image: "season", description: "六隊的得失分、打擊與投球成績並排比較，附聯盟排名。" },
   { slug: "data", hash: "/data", title: "資料可信度", image: "data", description: "每個資料檔都在瀏覽器以 SHA-256 重新驗證；官方快照的時間軸與品質檢查全部公開。" },
 ];
