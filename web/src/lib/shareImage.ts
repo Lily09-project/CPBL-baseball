@@ -62,7 +62,6 @@ async function picture(svg: SVGSVGElement, scale: number): Promise<{ image: HTML
     to[i]!.setAttribute("style", COPIED.map((name) => `${name}:${style.getPropertyValue(name)}`).join(";"));
   });
   const width = box.width * scale, height = box.height * scale;
-  copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   if (!copy.hasAttribute("viewBox")) copy.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
   copy.setAttribute("width", String(width));
   copy.setAttribute("height", String(height));
