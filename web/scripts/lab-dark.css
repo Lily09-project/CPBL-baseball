@@ -30,3 +30,74 @@ html:root[data-theme="dark"] body :is(.btn-primary, .lineup-page :is(#lineupAppl
   background: #5fc897;
   color: #121614;
 }
+
+/* The gold buttons stay gold, so their words stay dark. */
+html:root[data-theme="dark"] body :is(#emptyState #customEmptyGuide #demoPreviewBtn, .review-match .replay-match-heading .btn-primary) {
+  color: #123c2e;
+}
+
+html:root[data-theme="dark"] body :is(#emptyState #customEmptyGuide #demoPreviewBtn, .review-match .replay-match-heading .btn-primary):hover {
+  background: #fff0cb;
+  color: #123c2e;
+}
+
+@media (max-width:600px) {
+  html:root[data-theme="dark"] body #lineupJumpOrder {
+    color: #123c2e;
+  }
+}
+
+/* The key shows the same five colours as the rings it explains. */
+html:root[data-theme="dark"] body .score-legend .legend-s4 {
+  background: #4f9a70;
+}
+
+html:root[data-theme="dark"] body .score-legend .legend-s3 {
+  background: #93bba3;
+}
+
+html:root[data-theme="dark"] body .score-legend .legend-s2 {
+  background: #d98d5b;
+}
+
+/* Marks that carry no words (outs, meters, error bars) keep the colours that stand out from a dark panel. */
+html:root[data-theme="dark"] body :is(.demo-outs, #demoSituation) i {
+  background: #ffc366;
+}
+
+html:root[data-theme="dark"] body .scoreboard .outs-ro i.on {
+  border-color: #f2b234;
+  background: #f2b234;
+}
+
+html:root[data-theme="dark"] body .scoreboard .lev .fill {
+  background: linear-gradient(90deg, #d98d5b, #e8a06d);
+}
+
+html:root[data-theme="dark"] body .scoreboard .lev .avg {
+  background: #fff;
+}
+
+html:root[data-theme="dark"] body .dbar .axis {
+  background: var(--muted);
+}
+
+html:root[data-theme="dark"] body :is(.dbar .err, .next-matchup-track .matchup-baseline) {
+  background: var(--text);
+}
+
+html:root[data-theme="dark"] body :is(.dbar .b.p, .next-matchup-track i.favorable) {
+  background: var(--pos);
+}
+
+html:root[data-theme="dark"] body :is(.dbar .b.n, .next-matchup-track i.unfavorable) {
+  background: var(--neg);
+}
+
+html:root[data-theme="dark"] body .next-matchup-track i.neutral {
+  background: var(--muted);
+}
+
+html:root[data-theme="dark"] body .heat .c .u {
+  background: #68b79a;
+}

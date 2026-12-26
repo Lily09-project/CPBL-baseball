@@ -96,6 +96,21 @@
       "waitFor": ".duel-bar i[data-side=b]"
     },
     {
+      "file": "guess.png",
+      "route": "/guess",
+      "viewport": {
+        "width": 1440,
+        "height": 1150
+      },
+      "clicks": ["button:has-text('想不出來')", "button:has-text('想不出來')"]
+    },
+    {
+      "file": "decision-lab-dark.png",
+      "page": "decision-lab/",
+      "dark": true,
+      "waitFor": ".lab-theme"
+    },
+    {
       "file": "dark.png",
       "route": "/",
       "dark": true,
