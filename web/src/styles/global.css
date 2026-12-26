@@ -301,6 +301,24 @@ p.small {
   font-size: var(--step--1);
 }
 
+.head-method summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal);
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.head-method p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
 .answer {
   display: grid;
   gap: var(--space-3);

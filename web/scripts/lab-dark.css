@@ -1,0 +1,32 @@
+/* By hand, on top of what lab-dark.mjs works out: what the light page draws in black is drawn in paper white here. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html:root[data-theme="dark"]:root {
+  --bg: #121614;
+  --panel: #121614;
+  --panel-2: #212824;
+  --line: #313933;
+  --input-border: #737b74;
+  --text: #f3f1ea;
+  --muted: #aeb2ab;
+  --accent: #5fc897;
+  --accent-soft: #1e3a2d;
+  --pos: #5fc897;
+  --clay: #e99a62;
+  --section-tint: #212824;
+  --rf-line: #313933;
+}
+
+html:root[data-theme="dark"] body .btn-primary,
+html:root[data-theme="dark"] body .lineup-page :is(#lineupApply, #lineupRecord:not(:disabled)),
+html:root[data-theme="dark"] body #customPanel #halfSeg button[aria-pressed="true"] {
+  background: #f3f1ea;
+  color: #121614;
+}
+
+html:root[data-theme="dark"] body :is(.btn-primary, .lineup-page :is(#lineupApply, #lineupRecord)):hover:not(:disabled) {
+  background: #5fc897;
+  color: #121614;
+}

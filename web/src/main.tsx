@@ -1,7 +1,9 @@
 import { StrictMode } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { createLoader } from "./lib/data";
+import { takeOver } from "./lib/takeover";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/theme.css";
@@ -13,11 +15,11 @@ let started = false;
 const start = () => {
   if (started) return;
   started = true;
-  createRoot(root).render(
+  takeOver(root, () => flushSync(() => createRoot(root).render(
     <StrictMode>
       <App loader={loader} />
     </StrictMode>,
-  );
+  )));
 };
 
 // The front page is already on screen as static HTML (scripts/prerender.mjs). Taking over only once

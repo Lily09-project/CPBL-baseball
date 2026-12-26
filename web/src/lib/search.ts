@@ -1,5 +1,9 @@
 import type { PlayerSummary } from "./types";
 
+/** The search window lives in the site frame; a page opens it with this. */
+export const SEARCH_EVENT = "cpbl:search";
+export const openSearch = (): void => { window.dispatchEvent(new Event(SEARCH_EVENT)); };
+
 const normalise = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 
 /**

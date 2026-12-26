@@ -1,7 +1,7 @@
 import { expect, openRoute, test } from "./fixtures";
 
-const ALL = ["聯盟脈動", "真實實力", "打者對投手", "球隊比較", "季末模擬", "打線實驗室", "夢幻隊對決", "臨場用人決策", "資料可信度"];
-const BAR = ALL.slice(0, 4);
+const ALL = ["首頁", "猜球員", "真實實力", "打者對投手", "球隊比較", "季末模擬", "打線實驗室", "夢幻隊對決", "教練決策", "資料可信度"];
+const BAR = ALL.slice(0, 5);
 
 for (const [where, path] of [["site", "./"], ["decision lab", "./decision-lab/"]] as const) {
   test(`the ${where} shows the same menu, on one line, with every page reachable`, async ({ page }) => {
@@ -21,7 +21,7 @@ for (const [where, path] of [["site", "./"], ["decision lab", "./decision-lab/"]
     if (!phone) return expect(more).toBeHidden();
 
     await more.click();
-    await expect(links).toHaveText([...BAR, ...ALL.slice(4)]);
+    await expect(links).toHaveText([...BAR, ...ALL.slice(5)]);
     await page.keyboard.press("Escape");
     await expect(links).toHaveText(BAR);
     await expect(more).toBeFocused();

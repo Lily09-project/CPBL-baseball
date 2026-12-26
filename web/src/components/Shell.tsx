@@ -6,6 +6,7 @@ import { favouriteKey } from "../lib/favourites";
 import { MODEL_CARD_URL, REPO_URL } from "../lib/links";
 import NAV from "../lib/nav.json";
 import { routeToHash, type Route } from "../lib/router";
+import { SEARCH_EVENT } from "../lib/search";
 import { useStoredList } from "../lib/storedList";
 import { setTheme, useTheme } from "../lib/theme";
 import { CommandPalette } from "./CommandPalette";
@@ -18,7 +19,7 @@ type NavItem = (typeof NAV)[number];
 const navHref = (item: NavItem) => (item.href.startsWith("#") ? item.href : `${import.meta.env.BASE_URL}${item.href}`);
 
 /**
- * One flat list from tablets up. Phones keep the four everyday pages in the bar and put the rest
+ * One flat list from tablets up. Phones keep the five everyday pages in the bar and put the rest
  * under 更多, so no label has to break over two lines.
  */
 function SiteNav({ route }: { route: Route }) {
@@ -97,8 +98,13 @@ export function Shell({ children }: { children: ReactNode }) {
         setPaletteOpen(true);
       }
     };
+    const onAsk = () => setPaletteOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(SEARCH_EVENT, onAsk);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(SEARCH_EVENT, onAsk);
+    };
   }, []);
 
   const age = provenance.status === "ready" ? freshness(provenance.data.generated_at, new Date()) : null;

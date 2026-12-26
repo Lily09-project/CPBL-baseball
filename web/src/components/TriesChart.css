@@ -1,0 +1,28 @@
+/* Drawn on the green board and, for the saved picture, on plain paper: the fills are the same on both. */
+.tries {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+}
+
+.tries rect {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.tries path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+.tries [data-state="hit"] rect {
+  fill: #1f8a5b;
+  stroke: #1f8a5b;
+}
+
+.tries [data-state="miss"] rect {
+  fill: #a54800;
+  stroke: #a54800;
+}

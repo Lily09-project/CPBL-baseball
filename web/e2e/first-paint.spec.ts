@@ -47,10 +47,11 @@ test("the front page can be read before the script arrives, and nothing moves wh
   await expect(page.locator(".boot")).toBeHidden();
   const league = await fetchJson<League>(page, "league.json");
   const leader = [...league.teams].sort((a, b) => b.simulation.first_place_probability - a.simulation.first_place_probability)[0]!;
-  await expect(title).toHaveText(`9 月 30 日當時，${leader.team}離半季第一最近`);
+  await expect(title).toHaveText("想先看哪位中職球員？");
+  await expect(page.locator("#odds-title")).toHaveText(`9 月 30 日當時，${leader.team}離半季第一最近`);
   await expect(page.locator(".hero-figure")).toHaveText(`${(leader.simulation.first_place_probability * 100).toFixed(1)}%`);
 
-  const places = () => page.evaluate(() => ["#home-title", ".hero-figure", ".hero-odds", "[data-testid=standings]", ".site-nav", ".site-tools", ".site-footer"]
+  const places = () => page.evaluate(() => ["#home-title", ".start-search", ".start-daily", ".start-play", ".hero-figure", ".hero-odds", "[data-testid=standings]", ".site-nav", ".site-tools", ".site-footer"]
     .map((selector) => { const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect(); return [x, y, width, height].map(Math.round); }));
   const words = () => page.locator("#main").innerText();
   const before = await places(), read = await words();
@@ -104,4 +105,13 @@ test("the open page's data is requested before the other pages' code", async ({ 
   const later = page.waitForRequest(/\/Season-.*\.js$/);
   release();
   await later;
+});
+
+test("the search opened and the menu used before the app has loaded are not lost", async ({ page }) => {
+  const release = await holdScript(page);
+  await page.goto("./", { waitUntil: "commit" });
+  await page.locator(".start-search").click();
+  release();
+  await expect(page.locator("[data-prerendered]")).toHaveCount(0);
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeFocused();
 });

@@ -99,6 +99,8 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
   const plotted = ranked.slice(0, PLOT_ROWS);
   const plotCount = phone && !wholePlot ? Math.min(plotted.length, PHONE_PLOT_ROWS) : plotted.length;
 
+  // Phones start with the two main choices; a link that already carries a filter opens the rest.
+  const [moreOpen] = useState(() => Boolean(team || query || sort === "raw" || !onlyQualified));
   const lead = ranked[0];
   const leadTalent = lead?.talent[metric.key];
   return (
@@ -128,6 +130,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
             ))}
           </select>
         </div>
+        <Fold when={phone} summary="更多篩選：排序、球隊、姓名" open={moreOpen}>
         <fieldset className="segmented">
           <legend className="label">排序依據</legend>
           {(["posterior", "raw"] as const).map((s) => (
@@ -161,6 +164,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
             排行至少需要{type === "batter" ? " 1 個打席" : "對戰 1 名打者"}。沒有樣本時，估計值只反映聯盟平均。
           </p>
         )}
+        </Fold>
         <div className="talent-filter-results">
           <p className="muted small" role="status">符合篩選條件的球員共 {ranked.length.toLocaleString("zh-TW")} 人</p>
           {ranked.length > 0 ? (
@@ -256,8 +260,8 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
 }
 
 /** On phones a secondary block waits behind its title; elsewhere it is simply there. */
-function Fold({ when, summary, children }: { when: boolean; summary: string; children: ReactNode }) {
-  return when ? <details className="fold"><summary>{summary}</summary>{children}</details> : children;
+function Fold({ when, summary, open, children }: { when: boolean; summary: string; open?: boolean; children: ReactNode }) {
+  return when ? <details className="fold" open={open}><summary>{summary}</summary>{children}</details> : children;
 }
 
 /**
@@ -393,8 +397,8 @@ export default function Talent() {
   const league = useDataset("league.json");
   return (
     <div className="page stack">
-      <PageHead title="真實實力估計">
-        {pitcher ? "投 30 個打者就有 35% 三振率，是實力還是運氣？" : "40 個打席打出 .450 的上壘率，是實力還是運氣？"}我們用全聯盟的分布估計先驗，把每位球員的原始數據收縮成更可信的「真實實力」，並附上 80% 可信區間。
+      <PageHead title="真實實力估計" method="先看全聯盟球員的成績怎麼分布（統計上叫先驗），再把每位球員的原始數據往聯盟平均拉近，叫做「收縮」。80% 可信區間的意思是：真正的實力有八成機會落在這個範圍。">
+        {pitcher ? "投 30 個打者就有 35% 三振率，是實力還是運氣？" : "40 個打席打出 .450 的上壘率，是實力還是運氣？"}樣本越少，運氣成分越大。這裡先把運氣扣掉，再排名。
       </PageHead>
 
       <Gate<[PlayerSummary[], LeagueData]> states={[players, league]}>{(p, l) => <TalentBoard players={p} league={l} />}</Gate>

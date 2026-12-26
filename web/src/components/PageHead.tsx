@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
-/** The page's static name; the conclusion follows in <Answer>. */
-export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
+/** The page's static name; the conclusion follows in <Answer>. `method` holds the technical terms, one press away. */
+export function PageHead({ title, method, children }: { title: string; method?: ReactNode; children?: ReactNode }) {
   return (
     <header className="page-head">
       <h1>{title}</h1>
       {children && <p className="lede">{children}</p>}
+      {method && <details className="head-method"><summary>怎麼算的</summary><p>{method}</p></details>}
     </header>
   );
 }

@@ -1,4 +1,4 @@
-import { expect, fetchJson, menuLink, openRoute, test } from "./fixtures";
+import { expect, fetchJson, menuLink, openRoute, showTalentFilters, test } from "./fixtures";
 
 interface IndexedPlayer {
   player_id: string;
@@ -48,6 +48,7 @@ test.describe("post-relayout QA: keyboard focus survives actions that redraw the
 test.describe("post-relayout QA: talent filters and boundary players", () => {
   test("the qualifier toggle is kept in the URL across navigation, and an unknown team falls back to the league", async ({ page }) => {
     await openRoute(page, "/talent");
+    await showTalentFilters(page);
     const toggle = page.getByLabel("只看達比較門檻");
     await toggle.uncheck();
     await expect(page).toHaveURL(/all=1/);
@@ -92,7 +93,7 @@ test.describe("post-relayout QA: talent filters and boundary players", () => {
       await page.setViewportSize({ width, height: 900 });
       await openRoute(page, "/");
       await expect(page.getByTestId("standings")).toBeVisible();
-      for (const selector of [".question-list > li", ".trust-list > li"]) {
+      for (const selector of [".start-play > li", ".question-list > li", ".trust-list > li"]) {
         const tops = await page.locator(selector).evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
         const rows = [...new Set(tops)].map((top) => tops.filter((value) => value === top).length);
         expect(rows.every((count) => count === rows[0]), `${selector} at ${width}px: ${rows.join("+")}`).toBe(true);

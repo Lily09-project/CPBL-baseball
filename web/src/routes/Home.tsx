@@ -4,10 +4,13 @@ import { ChartFrame } from "../components/chartFrame";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { Icon, type IconName } from "../components/Icon";
 import { ErrorState, Loading } from "../components/States";
+import { TriesChart } from "../components/TriesChart";
 import { formatDate, formatDateTime, formatMonthDay, formatPercent, formatSigned } from "../lib/format";
+import { MAX_TRIES } from "../lib/guess";
 import { leagueHeadline, type LeagueHeadline } from "../lib/insights";
 import { seasonSentence, seasonStatus } from "../lib/season";
 import { routeToHash } from "../lib/router";
+import { openSearch } from "../lib/search";
 import type { LeagueData, Provenance } from "../lib/types";
 import "./Home.css";
 
@@ -20,15 +23,15 @@ function questions(headline: LeagueHeadline | null, simulations: number, day: st
     {
       href: routeToHash({ name: "talent", type: "batter" }),
       title: "誰的好成績只是運氣？",
-      body: "把小樣本的運氣成分收縮回聯盟平均，附 80% 可信區間，揪出被數字騙到的「小樣本陷阱」。",
-      answer: <>每位球員都附 <strong>80% 可信區間</strong>，打擊與投手分開排行</>,
+      body: "打席少的時候，成績很容易被運氣拉高或拉低。這裡把運氣扣掉再排名，看誰是真的強。",
+      answer: <>每位都附上<strong>實力的合理範圍</strong>，打者和投手分開排</>,
       cta: "看真實實力排行",
       icon: "scout",
     },
     {
       href: routeToHash({ name: "lineup" }),
       title: "棒次怎麼排最會得分？",
-      body: "挑 9 名打者對上任一投手，在瀏覽器裡用壘包－出局數馬可夫鏈模擬上千場比賽，並自動搜尋更好的棒次。",
+      body: "挑 9 名打者對上任一投手，馬上模擬上千場比賽，也能請它自動找更好的棒次。",
       answer: <>可一鍵載入<strong>球隊預設打線</strong>，再自己調整棒次比較</>,
       cta: "開始排打線",
       icon: "diamond",
@@ -51,26 +54,65 @@ function questions(headline: LeagueHeadline | null, simulations: number, day: st
   ];
 }
 
-/** The lead story: who is closest to first place, and the whole field beside it. */
+/** What a fan can do straight away: look somebody up, play today's puzzle, or put two sides together. */
+function Start({ league, day }: { league: LeagueData; day: string }) {
+  const play: { href: string; icon: IconName; title: string; body: string }[] = [
+    { href: routeToHash({ name: "duel" }), icon: "trophy", title: "組夢幻隊打一場", body: "全聯盟任你挑 9 棒和一位投手，馬上打 5,000 場。" },
+    { href: routeToHash({ name: "matchup" }), icon: "bat", title: "打者對投手", body: "選兩個人對決，看安打、全壘打和三振的機會。" },
+    { href: routeToHash({ name: "teams" }), icon: "compare", title: "六隊比一比", body: "哪一隊最會打、哪一隊最會投，排在一起看。" },
+  ];
+  return (
+    <section className="start" aria-labelledby="home-title">
+      <div className="start-find">
+        <h1 id="home-title" className="hero-title"><span className="phrase">想先看</span><span className="phrase">哪位中職球員？</span></h1>
+        <p className="lede">打者和投手的成績、強項、和誰最像，輸入名字就查得到。成績截至 {day}。</p>
+        <button type="button" className="start-search" onClick={openSearch}>
+          <Icon name="search" size={22} /><span>輸入球員或球隊名稱</span><strong>找球員</strong>
+        </button>
+        <div className="start-teams">
+          <p id="start-teams-title">或從球隊開始</p>
+          <ul aria-labelledby="start-teams-title">
+            {league.teams.map((t) => <li key={t.team}><a href={routeToHash({ name: "team", team: t.team })}>{t.team}</a></li>)}
+          </ul>
+        </div>
+      </div>
+      <a className="start-daily" href={routeToHash({ name: "guess" })}>
+        <span className="start-daily-kicker"><span>每日一題</span><span>{MAX_TRIES} 次機會</span></span>
+        <span className="start-daily-name" aria-hidden="true">？？？</span>
+        <strong>猜猜我是誰</strong>
+        <span className="start-daily-body">只給成績，不給名字。猜錯一次，多一個提示。</span>
+        <TriesChart results={[]} total={MAX_TRIES} />
+        <span className="start-daily-cta">玩今天這一題</span>
+      </a>
+      <ul className="start-play">
+        {play.map((item) => (
+          <li key={item.href}><a href={item.href}><Icon name={item.icon} size={24} /><strong>{item.title}</strong><span>{item.body}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The standings story: who was closest to first place, and the whole field beside it. */
 function Hero({ league, provenance }: { league: LeagueData; provenance: Provenance }) {
   const headline = leagueHeadline(league);
   const passed = provenance.snapshots.filter((s) => s.quality_status === "pass").length;
   const season = seasonSentence(seasonStatus(provenance.generated_at));
   const ranked = [...league.teams].sort((a, b) => b.simulation.first_place_probability - a.simulation.first_place_probability);
   return (
-    <section className="hero" aria-labelledby="home-title" data-testid="headline-insight">
+    <section className="hero" aria-labelledby="odds-title" data-testid="headline-insight">
         <div className="hero-story">
           <p className="hero-kicker">
             以 {formatDate(provenance.generated_at)} 的戰績，模擬剩餘賽程 {league.simulations.toLocaleString("zh-TW")} 次
           </p>
           {headline ? (
             <>
-              <h1 id="home-title" className="hero-title">
+              <h2 id="odds-title" className="hero-title">
                 {/* The data is frozen, so the headline itself carries the date and never reads as today. */}
                 <span className="phrase">{formatMonthDay(provenance.generated_at)}當時，</span>
                 <span className="phrase">{headline.leader.team}</span>
                 <span className="phrase">離半季第一最近</span>
-              </h1>
+              </h2>
               <p className="hero-figure">{(100 * headline.leader.simulation.first_place_probability).toFixed(1)}<small>%</small></p>
               <p className="lede">
                 {headline.leader.team}拿下半季第一的機率。{formatMonthDay(provenance.generated_at)}當時 {headline.leader.simulation.current_wins} 勝、剩 {headline.leader.simulation.games_remaining} 場
@@ -78,14 +120,11 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
               </p>
             </>
           ) : (
-            <h1 id="home-title" className="hero-title">聯盟脈動</h1>
+            <h2 id="odds-title" className="hero-title">半季第一機率</h2>
           )}
           <div className="row hero-actions">
             <a className="btn btn-primary" href={routeToHash({ name: "season" })}>
               看完整季末模擬
-            </a>
-            <a className="btn" href={routeToHash({ name: "duel" })}>
-              組夢幻隊打一場
             </a>
           </div>
         </div>
@@ -165,14 +204,14 @@ function StandingsBoard({ league, provenance, featuredTeam }: { league: LeagueDa
         </div>
         <ScrollRegion label="戰績與運氣">
           <table data-testid="standings" className="board-table">
-            <caption className="visually-hidden">各隊戰績、畢氏期望勝率與實際減期望勝場</caption>
+            <caption className="visually-hidden">各隊戰績、期望勝率與實際減期望勝場</caption>
             <thead>
               <tr>
                 <th scope="col">球隊</th>
                 <th scope="col" className="num">勝-敗</th>
                 <th scope="col" className="num board-wide">勝率</th>
                 <th scope="col" className="num board-wide">得失分差</th>
-                <th scope="col" className="num">畢氏勝率</th>
+                <th scope="col" className="num">期望勝率</th>
                 <th scope="col" className="board-luck" aria-hidden="true">
                   <span>← 少贏</span>
                   <span>多贏 →</span>
@@ -229,7 +268,7 @@ function StandingsBoard({ league, provenance, featuredTeam }: { league: LeagueDa
             </div>
           )}
         </dl>
-        <p className="board-note">畢氏期望勝率只看得失分，比勝敗紀錄更能反映球隊真實強度；兩者的差距通常會隨賽季進行回歸。</p>
+        <p className="board-note">「期望勝率」只看得分和失分（畢氏公式），比勝敗更能看出球隊真正的強弱。實際和期望差很多，通常是運氣，打久了會慢慢拉近。</p>
       </aside>
     </section>
   );
@@ -241,12 +280,13 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
   return (
     <>
       <div className="front-body">
+      <Start league={league} day={formatMonthDay(provenance.generated_at)} />
       <Hero league={league} provenance={provenance} />
       <StandingsBoard league={league} provenance={provenance} featuredTeam={headline?.leader.team} />
 
       <section aria-labelledby="questions-title" className="questions">
         <div className="section-head">
-          <h2 id="questions-title">這個實驗室回答三個問題</h2>
+          <h2 id="questions-title">想看得更深？從這三個問題開始</h2>
         </div>
         <ol className="question-list">
           {questions(headline, league.simulations, formatMonthDay(provenance.generated_at)).map((q) => (
@@ -301,7 +341,7 @@ export default function Home() {
     <div className="page front">
       {failed && failed.status === "error" ? (
         <div className="front-body">
-          <h1 className="hero-title">聯盟脈動</h1>
+          <h1 className="hero-title">中職數據實驗室</h1>
           <ErrorState error={failed.error} />
         </div>
       ) : league.status === "ready" && provenance.status === "ready" ? (
@@ -309,7 +349,7 @@ export default function Home() {
       ) : (
         // Hold the hero's space so nothing in the first screen moves when the data lands.
         <div className="front-pending front-body">
-          <h1 className="hero-title">聯盟脈動</h1>
+          <h1 className="hero-title">中職數據實驗室</h1>
           <Loading />
         </div>
       )}

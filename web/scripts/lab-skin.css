@@ -120,6 +120,40 @@ html body .site-footer {
   border-top: 3px double #111;
 }
 
+/* ---- Light and dark, at the end of the masthead ---- */
+html body .site-header-inner {
+  display: flex;
+  align-items: center;
+}
+
+html body .lab-theme {
+  display: grid;
+  flex: 0 0 auto;
+  order: 1;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+html body .lab-theme:hover {
+  background: none;
+  color: var(--accent);
+}
+
+html body .lab-theme-sun,
+html[data-theme="dark"] body .lab-theme-moon {
+  display: none;
+}
+
+html[data-theme="dark"] body .lab-theme-sun {
+  display: block;
+}
+
 /* ---- This site's menu, above the lab's own masthead. It scrolls away; the masthead still sticks. ---- */
 html body .site-nav {
   position: relative;

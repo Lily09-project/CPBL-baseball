@@ -56,6 +56,13 @@ export async function menuLink(page: Page, name: string) {
   return link;
 }
 
+/** Phones fold the talent page's less used filters behind 更多篩選; elsewhere they are already in view. */
+export async function showTalentFilters(page: Page) {
+  const summary = page.locator(".talent-controls summary");
+  if ((await summary.count()) > 0 && !(await page.getByLabel("只看達比較門檻").isVisible())) await summary.click();
+  await expect(page.getByLabel("只看達比較門檻")).toBeVisible();
+}
+
 /** Phones fold a player's secondary actions behind 更多; elsewhere they are already in view. */
 export async function showPlayerActions(page: Page) {
   await expect(page.locator(".player-actions")).toBeVisible();
