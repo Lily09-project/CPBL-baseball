@@ -11,6 +11,7 @@ import { setTheme, useTheme } from "../lib/theme";
 import { CommandPalette } from "./CommandPalette";
 import "./Shell.css";
 import { Icon } from "./Icon";
+import { InstallHint } from "./InstallHint";
 
 type NavItem = (typeof NAV)[number];
 /** The decision lab is a separate page next to this one; every other entry is a hash route. */
@@ -181,6 +182,7 @@ export function Shell({ children }: { children: ReactNode }) {
               原始碼<span className="visually-hidden">（在新分頁開啟 GitHub）</span>
             </a>
           </p>
+          <InstallHint />
         </div>
       </footer>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

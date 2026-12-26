@@ -1,4 +1,4 @@
-import { expect, fetchJson, openRoute, test } from "./fixtures";
+import { expect, fetchJson, openRoute, test, showPlayerActions } from "./fixtures";
 
 interface IndexedPlayer { player_id: string; name: string; team: string; type: "batter" | "pitcher"; qualified: boolean; trials: number }
 
@@ -46,6 +46,7 @@ test("the player page copies its share link", async ({ page }) => {
   const players = await fetchJson<IndexedPlayer[]>(page, "players.json");
   const pitcher = players.find((p) => p.type === "pitcher" && p.qualified)!;
   await page.goto(`./#/player/pitcher/${pitcher.player_id}`);
+  await showPlayerActions(page);
   await page.getByRole("button", { name: "複製分享連結" }).click();
   await expect(page.getByRole("status").filter({ hasText: "已複製" })).toBeVisible();
   const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied);

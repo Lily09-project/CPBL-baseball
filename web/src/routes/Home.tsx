@@ -84,8 +84,8 @@ function Hero({ league, provenance }: { league: LeagueData; provenance: Provenan
             <a className="btn btn-primary" href={routeToHash({ name: "season" })}>
               看完整季末模擬
             </a>
-            <a className="btn" href={routeToHash({ name: "lineup" })}>
-              自己排一次打線
+            <a className="btn" href={routeToHash({ name: "duel" })}>
+              組夢幻隊打一場
             </a>
           </div>
         </div>

@@ -5,6 +5,7 @@ const ROUTES = [
   "/lineup",
   "/season",
   "/matchup",
+  "/duel",
   "/teams",
   "/team/%E7%B5%B1%E4%B8%807-ELEVEn%E7%8D%85",
   "/player/batter/0000005549",

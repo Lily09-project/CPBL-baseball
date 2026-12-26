@@ -87,6 +87,15 @@
       }
     },
     {
+      "file": "duel.png",
+      "route": "/duel",
+      "viewport": {
+        "width": 1440,
+        "height": 1150
+      },
+      "waitFor": ".duel-bar i[data-side=b]"
+    },
+    {
       "file": "dark.png",
       "route": "/",
       "dark": true,

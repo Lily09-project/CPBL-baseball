@@ -1,4 +1,4 @@
-import { expect, expectAccessible, fetchJson, menuLink, openRoute, test } from "./fixtures";
+import { expect, expectAccessible, fetchJson, menuLink, openRoute, test, showPlayerActions } from "./fixtures";
 
 interface Player { player_id: string; name: string; team: string; type: "batter" | "pitcher"; trials: number; qualified: boolean }
 interface League { teams: { team: string; wins: number; losses: number; luck_wins: number; simulation: { first_place_probability: number } }[] }
@@ -74,6 +74,7 @@ test.describe("打者對投手", () => {
 
   test("the player page and the lineup lab lead here with the same people", async ({ page }) => {
     await openRoute(page, "/player/batter/0000000132");
+    await showPlayerActions(page);
     await page.locator("main").getByRole("link", { name: "打者對投手", exact: true }).click();
     await expect(page.getByLabel("打者", { exact: true })).toHaveValue("0000000132");
     const pitcher = await page.getByLabel("投手", { exact: true }).inputValue();

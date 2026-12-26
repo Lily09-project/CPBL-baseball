@@ -77,7 +77,13 @@
   font-weight: 700;
 }
 
-/* ---- Outcome colours, shared by both charts. 其他出局 is an outline, so it steps back. ---- */
+/* ---- Outcome colours, shared by both charts and the saved picture. 其他出局 is an outline, so it steps back. ---- */
+svg [data-outcome="hit"] { fill: var(--teal); }
+svg [data-outcome="home_run"] { fill: var(--ink); }
+svg [data-outcome="walk"] { fill: var(--navy); }
+svg [data-outcome="strikeout"] { fill: var(--clay); }
+svg [data-outcome="out"] { fill: var(--bg-sunken); stroke: var(--line-strong); }
+
 [data-outcome="hit"] {
   background: var(--teal);
 }

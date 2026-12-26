@@ -1,7 +1,7 @@
 import { expect, expectAccessible, openRoute, test } from "./fixtures";
 
 const ROUTES = [
-  "/", "/talent", "/lineup", "/season", "/matchup", "/teams", "/team/%E4%B8%AD%E4%BF%A1%E5%85%84%E5%BC%9F",
+  "/", "/talent", "/lineup", "/season", "/matchup", "/duel", "/teams", "/team/%E4%B8%AD%E4%BF%A1%E5%85%84%E5%BC%9F",
   "/player/batter/0000005549", "/compare?type=batter&ids=0000005549,0000000132", "/favorites", "/data", "/nowhere",
 ];
 const look = (page: import("@playwright/test").Page) => page.evaluate(() => ({

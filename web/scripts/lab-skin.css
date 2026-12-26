@@ -170,6 +170,16 @@ html body .site-nav .nav-more {
   display: none;
 }
 
+@media (min-width: 761px) and (max-width: 900px) {
+  html body .site-nav > ul {
+    gap: 10px;
+  }
+
+  html body .site-nav a {
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 760px) {
   html body .site-nav > ul {
     gap: 0;

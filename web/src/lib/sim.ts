@@ -133,23 +133,34 @@ export interface GameResult {
   plateAppearances: number;
 }
 
-export function simulateGame(lineup: readonly (readonly number[])[], rng: Rng, innings = 9): GameResult {
+export type Lineup = readonly (readonly number[])[];
+export type OnPlay = (batter: number, event: GameEvent, before: BaseOutState, after: EventResult) => void;
+
+/** One side's turn at bat, from the given batter until three outs. */
+export function playInning(lineup: Lineup, firstBatter: number, rng: Rng, onPlay?: OnPlay): GameResult {
+  let state: BaseOutState = { outs: 0, bases: 0 };
+  let runs = 0;
+  let plateAppearances = 0;
+  while (state.outs < 3 && plateAppearances < MAX_PA_PER_INNING) {
+    const batter = (firstBatter + plateAppearances) % lineup.length;
+    const event = drawEvent(lineup[batter] as readonly number[], rng());
+    const result = applyEvent(state, event, rng);
+    onPlay?.(batter, event, state, result);
+    runs += result.runs;
+    state = result;
+    plateAppearances += 1;
+  }
+  return { runs, plateAppearances };
+}
+
+export function simulateGame(lineup: Lineup, rng: Rng, innings = 9): GameResult {
   if (lineup.length === 0) throw new Error("lineup must contain at least one batter");
-  let batter = 0;
   let runs = 0;
   let plateAppearances = 0;
   for (let inning = 0; inning < innings; inning += 1) {
-    let state: BaseOutState = { outs: 0, bases: 0 };
-    let inningPa = 0;
-    while (state.outs < 3 && inningPa < MAX_PA_PER_INNING) {
-      const cdf = lineup[batter % lineup.length] as readonly number[];
-      const result = applyEvent(state, drawEvent(cdf, rng()), rng);
-      runs += result.runs;
-      state = result;
-      batter += 1;
-      inningPa += 1;
-      plateAppearances += 1;
-    }
+    const half = playInning(lineup, plateAppearances, rng);
+    runs += half.runs;
+    plateAppearances += half.plateAppearances;
   }
   return { runs, plateAppearances };
 }

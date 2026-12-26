@@ -2,6 +2,7 @@ import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame } from "../components/chartFrame";
 import { Icon } from "../components/Icon";
 import { Answer, PageHead } from "../components/PageHead";
+import { SaveImage } from "../components/SaveImage";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { ShareLink } from "../components/ShareLink";
 import { EmptyState, Gate } from "../components/States";
@@ -87,6 +88,20 @@ function HundredGrid({ duel, title }: { duel: View; title: string }) {
         ))}
       </ul>
     </ChartFrame>
+  );
+}
+
+/** The hundred squares as one drawing, for the saved picture. */
+function HundredPicture({ duel }: { duel: View }) {
+  const counts = outOfHundred(duel.outcomes);
+  const cells = OUTCOMES.flatMap(({ key }) => Array.from({ length: counts[key] }, () => key));
+  return (
+    <>
+      <svg data-share viewBox="0 0 440 110" width="440" height="110">
+        {cells.map((key, i) => <rect key={i} data-outcome={key} x={(i % 20) * 22 + 1.5} y={Math.floor(i / 20) * 22 + 1.5} width="18" height="18" />)}
+      </svg>
+      <ul className="legend">{OUTCOMES.map(({ key, short }) => <li key={key}><i data-swatch data-outcome={key} />{short} {counts[key]}</li>)}</ul>
+    </>
   );
 }
 
@@ -230,6 +245,18 @@ function MatchupView({ players, sim, batterId, pitcherId }: { players: PlayerSum
           <Icon name="diamond" size={18} />排整套打線對{pitcher.name}
         </a>
         <ShareLink hash={address} label="複製這組對戰的網址" />
+        <SaveImage chart={<HundredPicture duel={duel} />} card={{
+          file: "cpbl-matchup",
+          kicker: `${batter.team} ${batter.name} 對 ${pitcher.team} ${pitcher.name}`,
+          title: `${batter.name}上壘機率 ${pct(duel.onBase)}，${versusUsual(duel.onBase, batterUsual.onBase)}`,
+          figures: [
+            { label: `${batter.name}平常上壘`, value: pct(batterUsual.onBase) },
+            { label: "聯盟平均上壘", value: pct(league.onBase) },
+            ...small.map((p) => ({ label: `${p.name}樣本少，只能參考`, value: `${p.trials} ${UNIT[p.type]}` })),
+          ],
+          chartTitle: "如果重來 100 次",
+          note: "用兩人成績推估，不是歷史對戰紀錄。",
+        }} />
       </div>
 
       <section className="grid grid-2">
