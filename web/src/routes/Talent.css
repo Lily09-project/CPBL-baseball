@@ -45,6 +45,7 @@
   }
 
   .talent-query,
+  .talent-controls .fold,
   .talent-controls .check {
     grid-column: 1 / -1;
   }

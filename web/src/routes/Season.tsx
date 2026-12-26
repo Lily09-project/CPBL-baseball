@@ -27,8 +27,8 @@ function SeasonView({ league, provenance }: { league: LeagueData; provenance: Pr
 
   return (
     <div className="stack">
-      <PageHead title="季末戰績模擬">
-        以畢氏期望勝率作為各隊真實強度、用 log5 計算每場對戰勝率，從 {day}的戰績出發，把剩下的比賽模擬 {league.simulations.toLocaleString()} 次。
+      <PageHead title="季末戰績模擬" method="每隊的強弱用得分和失分推算（畢氏期望勝率），兩隊對戰誰會贏用 log5 公式計算，再一場一場抽籤打完剩下的賽程。">
+        從 {day}的戰績出發，把剩下的比賽打 {league.simulations.toLocaleString()} 次，看誰最常拿第一。
       </PageHead>
       {headline && (
         <Answer title={`${day}當時，${contenders.length <= 1 ? `${headline.leader.team}幾乎確定拿下半季第一`

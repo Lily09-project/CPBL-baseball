@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
-import { expect, expectAccessible, fetchJson, openRoute, test } from "./fixtures";
+import { expect, expectAccessible, fetchJson, openRoute, showTalentFilters, test } from "./fixtures";
 
 interface League {
   teams: { team: string; pythag_win_pct: number; simulation: { first_place_probability: number } }[];
 }
 
-test.describe("F1 聯盟脈動", () => {
+test.describe("F1 首頁", () => {
   test("standings show six teams with Pythagorean expectation from the export", async ({ page }) => {
     await openRoute(page, "/");
     const league = await fetchJson<League>(page, "league.json");
@@ -35,6 +35,7 @@ test.describe("F2 真實實力", () => {
     const table = page.getByTestId("talent-table");
     const posteriorFirst = await table.locator("tbody tr").first().locator("th").innerText();
 
+    await showTalentFilters(page);
     await page.getByRole("radio", { name: "原始數據" }).check();
     await expect(page).toHaveURL(/sort=raw/);
     await page.getByLabel("只看達比較門檻").uncheck();

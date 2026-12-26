@@ -46,6 +46,7 @@ const CARDS = [
     foot: `模擬 ${league.simulations.toLocaleString("en-US")} 次・非官方分析` },
   { name: "data", kicker: "資料可信度", title: "資料可信度", deck: "每個數字都能追溯到官方快照，並在瀏覽器重新驗證。", icon: "shield",
     figure: `${passed}/${provenance.snapshots.length}`, claim: "份官方快照通過品質檢查・SHA-256 驗證" },
+  { name: "guess", kicker: "每日一題", title: "猜猜我是誰", deck: "只給成績，不給名字。六次機會，猜錯一次多一個提示。", icon: "ball" },
   { name: "batter", kicker: "球員檔案・打者", title: "打者真實實力", deck: "收縮後估計、80% 可信區間、快照軌跡與相似球員。", icon: "scout" },
   { name: "pitcher", kicker: "球員檔案・投手", title: "投手真實實力", deck: "收縮後估計、80% 可信區間、快照軌跡與相似球員。", icon: "ball" },
 ];

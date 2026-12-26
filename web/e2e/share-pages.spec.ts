@@ -24,7 +24,7 @@ test("each player has a share page with its own preview that forwards to the pro
 });
 
 test("section share pages exist and their preview images are served", async ({ request, baseURL }) => {
-  for (const slug of ["talent", "lineup", "season", "data"]) {
+  for (const slug of ["talent", "lineup", "season", "data", "guess"]) {
     const html = await (await request.get(`${baseURL}share/${slug}/`)).text();
     const image = meta(html, "og:image")!;
     expect(image.endsWith(`/og/${slug}.png`)).toBe(true);

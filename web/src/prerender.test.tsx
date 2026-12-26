@@ -30,8 +30,9 @@ it("the static front page is the page the app shows, word for word", async () =>
 
   const still = document.createElement("div");
   still.innerHTML = renderHome(files);
-  expect(still.querySelector("h1")!.textContent).toBe("9 月 30 日當時，甲隊離半季第一最近");
-  expect(settled(still.querySelector(".hero")!.outerHTML)).toBe(settled(live.container.querySelector(".hero")!.outerHTML));
+  expect(still.querySelector("h1")!.textContent).toBe("想先看哪位中職球員？");
+  expect(still.querySelector("#odds-title")!.textContent).toBe("9 月 30 日當時，甲隊離半季第一最近");
+  for (const part of [".start", ".hero"]) expect(settled(still.querySelector(part)!.outerHTML)).toBe(settled(live.container.querySelector(part)!.outerHTML));
   for (const part of ["header.site-header", "main", "footer"]) {
     expect(still.querySelector(part)!.textContent).toBe(live.container.querySelector(part)!.textContent);
   }

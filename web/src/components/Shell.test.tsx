@@ -16,7 +16,7 @@ const more = () => screen.getByText("更多").closest("details")!;
 describe("the site menu", () => {
   it("only lists pages the router knows, and marks each of them as current", () => {
     for (const item of NAV.filter((i) => i.href.startsWith("#"))) expect(item.match as string[]).toContain(parseRoute(item.href).name);
-    expect(NAV.filter((i) => i.phone)).toHaveLength(4);
+    expect(NAV.filter((i) => i.phone)).toHaveLength(5);
   });
 
   it("keeps every page reachable on phones: four in the bar, the rest under 更多", () => {
