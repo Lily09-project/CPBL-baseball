@@ -100,8 +100,10 @@
 | ![打者對投手](docs/screenshots/matchup.png) | ![球隊專頁](docs/screenshots/team.png) |
 | **夢幻隊對決** | **收藏球員** |
 | ![夢幻隊對決](docs/screenshots/duel.png) | ![收藏球員](docs/screenshots/favourites.png) |
-| **深色** | |
-| ![深色首頁](docs/screenshots/dark.png) | |
+| **猜猜我是誰** | **深色首頁** |
+| ![猜猜我是誰，打開兩個提示](docs/screenshots/guess.png) | ![深色首頁](docs/screenshots/dark.png) |
+| **臨場用人決策（深色）** | |
+| ![臨場用人決策的深色畫面](docs/screenshots/decision-lab-dark.png) | |
 
 在 `web/` 執行 `npm run screenshots` 會從正式網站重拍；後面加網址可改拍本機的建置結果。截圖清單在 `docs/screenshots/shots.json`。
 

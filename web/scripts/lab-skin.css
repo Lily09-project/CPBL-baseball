@@ -79,6 +79,12 @@ html body :is(#customPanel, #resultBody, #lineupPage, #reviewPage, #replayPanel)
   background: none;
 }
 
+/* The two teams of a day are written in white and gold, so their heading keeps its dark board. */
+html body #reviewPage .review-match > .replay-match-heading {
+  padding: 10px 14px;
+  background: #10291f;
+}
+
 html body #customPanel :is(.state-control, .base-setting) {
   border: 0;
   background: var(--panel-2);

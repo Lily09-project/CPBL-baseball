@@ -42,10 +42,16 @@ try {
       const href = await page.locator(shot.firstLinkFrom.selector).first().getAttribute("href");
       route = href.replace(/^#/, "");
     }
-    await page.goto(`${base}#${route}`);
-    await page.locator("[data-prerendered]").waitFor({ state: "detached" });
-    await page.locator("main h1").first().waitFor();
-    await page.locator(".state-loading").waitFor({ state: "detached" });
+    if (shot.page) {
+      // A page with its own address, such as decision-lab/, rather than a route of the app.
+      route = shot.page;
+      await page.goto(new URL(route, base).href, { waitUntil: "networkidle" });
+    } else {
+      await page.goto(`${base}#${route}`);
+      await page.locator("[data-prerendered]").waitFor({ state: "detached" });
+      await page.locator("main h1").first().waitFor();
+      await page.locator(".state-loading").waitFor({ state: "detached" });
+    }
     for (const click of shot.clicks ?? []) {
       await page.locator(click).first().click();
     }
