@@ -105,3 +105,56 @@ test("the front page starts with search, the puzzle and things to play with", as
   await page.getByRole("link", { name: /猜猜我是誰/ }).click();
   await expect(page.locator("main h1")).toHaveText("猜猜我是誰");
 });
+
+test("a missed day can be made up, is kept apart from the run of days, and later days stay shut", async ({ page }) => {
+  await at(page, "2026-12-29"); // puzzle 4; the first three are over
+  await page.addInitScript(() => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("cpbl:guess:history", JSON.stringify(["2:1", "3:2"])); } });
+  await openRoute(page, "/guess");
+  const players = await fetchJson<PlayerSummary[]>(page, "players.json");
+  const answer = dailyPlayer(players, 1)!;
+  const past = page.getByTestId("guess-past");
+  await expect(past.getByRole("listitem")).toHaveCount(3);
+  await expect(past.getByRole("listitem").nth(0)).toContainText(`第 2 次猜中，是${dailyPlayer(players, 3)!.name}`);
+  await expect(past.getByRole("listitem").nth(2)).toContainText("12/26（六）");
+  await expect(past).not.toContainText(answer.name);
+  await expectAccessible(page);
+
+  await past.getByRole("link", { name: /^補玩 ?第 1 題$/ }).click();
+  await expect(page).toHaveURL(/#\/guess\?day=1$/);
+  await expect(page.getByTestId("guess-board")).toContainText("第 1 題・12/26（六）補玩");
+  await page.getByRole("button", { name: /^想不出來/ }).click();
+  await page.reload();
+  await expect(page.getByTestId("guess-hints").locator("[data-open]")).toHaveCount(1);
+  await guess(page, answer.name);
+  await expect(page.getByTestId("page-answer")).toContainText(`第 2 次猜中，是${answer.name}`);
+  await expect(page.getByTestId("guess-record")).toContainText("另外補玩 1 題，猜中 1 題");
+  await expect(page.getByTestId("guess-record")).toContainText("連續猜中2 天");
+  await expect(past.getByRole("listitem").nth(2)).toContainText(`補玩第 2 次猜中，是${answer.name}`);
+  expect(await page.evaluate(() => [localStorage.getItem("cpbl:guess:history"), localStorage.getItem("cpbl:guess:makeup"), localStorage.getItem("cpbl:guess:today")])).toEqual(['["2:1","3:2"]', '["1:2"]', null]);
+  await expectAccessible(page);
+
+  // Playing it again is allowed and changes nothing.
+  await page.reload();
+  await expect(page.getByText("這題你玩過了，第 2 次猜中")).toBeVisible();
+  await guess(page, answer.name);
+  expect(await page.evaluate(() => localStorage.getItem("cpbl:guess:makeup"))).toBe('["1:2"]');
+  await page.getByRole("link", { name: "回到今天的題目" }).click();
+  await expect(page.getByTestId("guess-board")).toContainText("第 4 題");
+
+  await page.goto("./#/guess?day=5");
+  await expect(page.getByText("這一題還沒開放")).toBeVisible();
+  await page.goto("./#/guess?day=0");
+  await expect(page.getByText("沒有這一題")).toBeVisible();
+});
+
+test("a puzzle left unfinished at midnight goes on with the attempts already spent", async ({ page }) => {
+  await at(page, "2026-12-26");
+  await openRoute(page, "/guess");
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: /^想不出來/ }).click();
+  await at(page, "2026-12-27");
+  await page.reload();
+  await expect(page.getByTestId("guess-hints").locator("[data-open]")).toHaveCount(0);
+  await page.getByTestId("guess-past").getByRole("link", { name: /^補玩 ?第 1 題$/ }).click();
+  await expect(page.getByTestId("guess-hints").locator("[data-open]")).toHaveCount(2);
+  await expect(page.getByTestId("guess-board")).toContainText("還有 4 次機會");
+});

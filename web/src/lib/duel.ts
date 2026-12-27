@@ -146,5 +146,16 @@ export function sideNames(presets: readonly Preset[], a: DuelTeam, b: DuelTeam):
   return nameA === nameB ? { a: `${nameA}（先攻）`, b: `${nameB}（後攻）` } : { a: nameA, b: nameB };
 }
 
+/** In a challenge the sides are people, whatever lineup either of them picked. */
+export const CHALLENGE_NAMES: Record<Side, string> = { a: "你的隊伍", b: "對方的隊伍" };
+
+/** The outcome in one line; a challenge says it to the person who opened it. */
+export function duelHeadline({ win, loss, close }: { win: number; loss: number; close: boolean }, names: Record<Side, string>, challenge: boolean): string {
+  if (close) return challenge ? "這張戰帖難分勝負，兩隊勢均力敵" : `${names.a}和${names.b}，勢均力敵`;
+  const chance = Math.round(100 * Math.max(win, loss));
+  if (!challenge) return `${names[loss > win ? "b" : "a"]}贏面大，每 100 場贏 ${chance} 場`;
+  return win > loss ? `這張戰帖你贏面大，每 100 場贏 ${chance} 場` : `對方贏面大，每 100 場贏 ${chance} 場，換幾個人再試試`;
+}
+
 /** The batter's estimated OPS against this pitcher. */
 export const opsAgainst = (sim: SimInputs, batterId: string, pitcherId: string) => estimatedOps(matchupProbabilities(sim, batterId, pitcherId));

@@ -107,11 +107,11 @@ function Routes({ route }: { route: Route }) {
     case "lineup":
       return <Lineup />;
     case "duel":
-      return <Duel a={route.a} b={route.b} />;
+      return <Duel a={route.a} b={route.b} challenge={route.challenge} />;
     case "matchup":
       return <Matchup batter={route.batter} pitcher={route.pitcher} />;
     case "guess":
-      return <Guess practice={route.practice} />;
+      return <Guess practice={route.practice} day={route.day} />;
     case "teams":
       return <Teams />;
     case "team":

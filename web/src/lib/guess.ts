@@ -13,12 +13,20 @@ export const MAX_TRIES = 6;
 export const REGULAR_TRIALS = 200;
 export const TODAY_KEY = "cpbl:guess:today";
 export const HISTORY_KEY = "cpbl:guess:history";
+/** Days played after they were over: "3:2" or "3:x" when finished, "3>id,id" while still going. */
+export const MAKEUP_KEY = "cpbl:guess:makeup";
+const OPEN_MAKEUPS = 10;
 const HISTORY_DAYS = 300;
 const FIRST_DAY = Date.UTC(2026, 11, 26);
 const SKIP = "skip-";
 
 /** Which puzzle a moment belongs to; the day changes at midnight in Taipei. A wrong clock before the first day gets the first one. */
 export const puzzleNumber = (now: Date): number => Math.max(1, Math.floor((now.getTime() + TAIPEI_OFFSET_MS - FIRST_DAY) / 86_400_000) + 1);
+
+/** The day of a puzzle, "2026-12-26". */
+export const puzzleDate = (puzzle: number): string => new Date(FIRST_DAY + (puzzle - 1) * 86_400_000).toISOString().slice(0, 10);
+/** Only days that are over can be made up; today's and later ones wait for their day. */
+export const isPast = (puzzle: number, today: number): boolean => Number.isInteger(puzzle) && puzzle >= 1 && puzzle < today;
 
 /** Same order in every browser: sorted by id first, then shuffled with a fixed seed. */
 function shuffled(players: readonly PlayerSummary[], seed: number): PlayerSummary[] {
@@ -66,6 +74,26 @@ export const storeAttempts = (puzzle: number, attempts: readonly string[]): stri
 export function recordResult(history: readonly string[], puzzle: number, game: Game): string[] {
   if (!game.over || history.some((line) => line.startsWith(`${puzzle}:`))) return [...history];
   return [...history, `${puzzle}:${game.won ? game.attempts.length : "x"}`].slice(-HISTORY_DAYS);
+}
+
+/** How a finished puzzle went: the attempt that got it, 0 for a miss, undefined when it is not in the list. */
+export function resultOf(lines: readonly string[], puzzle: number): number | undefined {
+  const found = lines.map((line) => /^(\d{1,6}):([1-6x])$/.exec(line)).find((match) => match && Number(match[1]) === puzzle);
+  return found ? (found[2] === "x" ? 0 : Number(found[2])) : undefined;
+}
+
+export const makeupAttempts = (makeups: readonly string[], puzzle: number): string[] =>
+  makeups.find((line) => line.startsWith(`${puzzle}>`))?.slice(`${puzzle}>`.length).split(",").filter(Boolean) ?? [];
+
+/** Keep a made-up day where it stands. A finished one stays as it was the first time. */
+export function storeMakeup(makeups: readonly string[], puzzle: number, game: Game): string[] {
+  if (resultOf(makeups, puzzle) !== undefined) return [...makeups];
+  const others = makeups.filter((line) => !line.startsWith(`${puzzle}>`));
+  if (game.over) return [...others, `${puzzle}:${game.won ? game.attempts.length : "x"}`].slice(-HISTORY_DAYS);
+  // Unfinished days take more room; only the latest few are kept, so the list always fits.
+  const open = others.filter((line) => line.includes(">"));
+  const dropped = open.slice(0, Math.max(0, open.length - OPEN_MAKEUPS + 1));
+  return [...others.filter((line) => !dropped.includes(line)), `${puzzle}>${game.attempts.join(",")}`];
 }
 
 export interface Tally { played: number; won: number; streak: number; best: number; byAttempt: number[] }

@@ -9,7 +9,7 @@ import { ShareLink } from "../components/ShareLink";
 import { SnapshotNotice } from "../components/SnapshotNotice";
 import { EmptyState, Gate } from "../components/States";
 import {
-  BEST_NAME, DUEL_GAMES, DUEL_SEED, duelCdfs, duelPresets, knownTeam, LAST_INNING, MARGIN_CAP, opsAgainst, presetOf, replayDuel, sideNames, summarizeDuel,
+  BEST_NAME, CHALLENGE_NAMES, DUEL_GAMES, DUEL_SEED, duelCdfs, duelHeadline, duelPresets, knownTeam, LAST_INNING, MARGIN_CAP, opsAgainst, presetOf, replayDuel, sideNames, summarizeDuel,
   type DuelScores, type DuelTeam, type Preset, type Side,
 } from "../lib/duel";
 import { formatPercent } from "../lib/format";
@@ -137,7 +137,7 @@ function OneGame({ sim, a, b, names, people }: { sim: SimInputs; a: DuelTeam; b:
   );
 }
 
-function DuelView({ league, players, sim, provenance, route }: { league: LeagueData; players: PlayerSummary[]; sim: SimInputs; provenance: Provenance; route: { a?: SavedLineup; b?: SavedLineup } }) {
+function DuelView({ league, players, sim, provenance, route }: { league: LeagueData; players: PlayerSummary[]; sim: SimInputs; provenance: Provenance; route: { a?: SavedLineup; b?: SavedLineup; challenge?: boolean } }) {
   const [, navigate] = useRoute();
   const { run, cancel, progress, error } = useSimWorker();
   const [scores, setScores] = useState<(DuelScores & { key: string }) | null>(null);
@@ -153,7 +153,11 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
   }, [league, players, sim]);
   const presets = useMemo(() => duelPresets(players, sim, people.teams), [players, sim, people]);
   const given = { a: knownTeam(sim, route.a), b: knownTeam(sim, route.b) };
-  const a = given.a ?? presets[0], b = given.b ?? presets[1];
+  // A challenge needs the other side's lineup. The answering side starts from a club and picks from the clubs:
+  // one tap on the league's best nine would settle it before anybody chose a player.
+  const challenge = Boolean(route.challenge && given.b);
+  const clubs = useMemo(() => presets.filter((p) => p.name !== BEST_NAME), [presets]);
+  const a = given.a ?? (challenge ? clubs[0] : presets[0]), b = given.b ?? presets[1];
   const unknown = (route.a && !given.a) || (route.b && !given.b);
   const key = a && b ? JSON.stringify([a.ids, a.pitcher, b.ids, b.pitcher]) : "";
 
@@ -174,17 +178,24 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
 
   if (!a || !b) return <EmptyState title="湊不出兩支隊伍"><p>目前的資料裡沒有足夠的打者或投手。</p></EmptyState>;
 
-  const names = sideNames(presets, a, b);
+  const names = challenge ? CHALLENGE_NAMES : sideNames(presets, a, b);
   const result = scores?.key === key ? summarizeDuel(scores) : null;
-  const go = (side: Side, team: DuelTeam) => navigate({ name: "duel", a: { ids: a.ids, pitcher: a.pitcher }, b: { ids: b.ids, pitcher: b.pitcher }, [side]: team }, { replace: true });
+  const go = (side: Side, team: DuelTeam) => navigate({ name: "duel", a: { ids: a.ids, pitcher: a.pitcher }, b: { ids: b.ids, pitcher: b.pitcher }, [side]: team, challenge }, { replace: true });
   const swap = () => navigate({ name: "duel", a: { ids: b.ids, pitcher: b.pitcher }, b: { ids: a.ids, pitcher: a.pitcher } }, { replace: true });
-  const leader: Side = result && result.loss > result.win ? "b" : "a";
-  const chance = result && (leader === "a" ? result.win : result.loss);
-  const headline = !result || chance === null ? "兩隊對打中…" : result.close ? `${names.a}和${names.b}，勢均力敵` : `${names[leader]}贏面大，每 100 場贏 ${Math.round(100 * chance)} 場`;
+  const headline = result ? duelHeadline(result, names, challenge) : "兩隊對打中…";
+  // Whoever opens it meets this side's nine as the opponent.
+  const challengeHash = routeToHash({ name: "duel", b: { ids: a.ids, pitcher: a.pitcher }, challenge: true });
   const share = (value: number | undefined) => (value === undefined ? "—" : formatPercent(value, 1));
 
   return (
     <div className="stack">
+      {challenge && (
+        <section className="duel-invite" aria-labelledby="duel-invite-title" data-testid="duel-invite">
+          <h2 id="duel-invite-title">有人向你下戰帖</h2>
+          <p>對方派{people.nameOf(b.pitcher, "pitcher")}先發，第四棒是{people.nameOf(b.ids[3]!, "batter")}。在「{names.a}」換上你要的 9 棒和投手，每換一次就重打 {GAMES} 場。</p>
+          <p><a href={routeToHash({ name: "duel" })}>不接戰帖，自己配兩隊</a></p>
+        </section>
+      )}
       <Answer title={headline}>
         {result
           ? `模擬 ${GAMES} 場：平均比分 ${result.runsA.toFixed(1)} 比 ${result.runsB.toFixed(1)}，勝率誤差約 ±${(100 * result.winMargin).toFixed(1)} 個百分點。`
@@ -192,7 +203,7 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
         <strong>這是用球員成績推演的比賽，不是真實戰績。</strong>
       </Answer>
       <p role="status" className="visually-hidden">{result ? headline : ""}</p>
-      {unknown && <p className="notice notice-warn">網址裡的陣容有這份資料找不到的球員，已換成預設陣容。</p>}
+      {unknown && <p className="notice notice-warn">{route.challenge && !given.b ? "這張戰帖的陣容有這份資料找不到的球員，沒辦法照原樣對打，已換成預設陣容。" : "網址裡的陣容有這份資料找不到的球員，已換成預設陣容。"}</p>}
       {error && (
         <div className="notice notice-warn" role="alert">
           <p>模擬失敗：{error}</p>
@@ -218,15 +229,22 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
       </section>
 
       <section className="duel-teams" aria-label="兩隊陣容">
-        <TeamPanel side="a" title={names.a} team={a} opponent={b} presets={presets} people={people} sim={sim} onChange={(team) => go("a", team)} />
+        <TeamPanel side="a" title={names.a} team={a} opponent={b} presets={challenge ? clubs : presets} people={people} sim={sim} onChange={(team) => go("a", team)} />
         <TeamPanel side="b" title={names.b} team={b} opponent={a} presets={presets} people={people} sim={sim} onChange={(team) => go("b", team)} />
       </section>
+      <section className="duel-challenge" aria-labelledby="duel-challenge-title" data-testid="duel-challenge">
+        <div>
+          <h2 id="duel-challenge-title">{challenge ? "換你回敬對方" : "向朋友下戰帖"}</h2>
+          <p>{challenge ? "把你現在的陣容做成戰帖傳回去，看對方能不能贏你。" : `把「${names.a}」的 9 棒和投手做成網址。朋友打開後組一隊來打，看誰的贏面大。`}</p>
+        </div>
+        <ShareLink key={challengeHash} hash={challengeHash} label={challenge ? "複製回敬的戰帖" : "複製戰帖網址"} copied="已複製。貼給朋友，對方打開就能組隊挑戰。" />
+      </section>
       <div className="row">
-        <button type="button" className="btn" onClick={swap}><Icon name="compare" size={18} />兩隊互換</button>
-        <ShareLink hash={routeToHash({ name: "duel", a: { ids: a.ids, pitcher: a.pitcher }, b: { ids: b.ids, pitcher: b.pitcher } })} label="複製這組對戰的網址" />
+        {!challenge && <button type="button" className="btn" onClick={swap}><Icon name="compare" size={18} />兩隊互換</button>}
+        {!challenge && <ShareLink hash={routeToHash({ name: "duel", a: { ids: a.ids, pitcher: a.pitcher }, b: { ids: b.ids, pitcher: b.pitcher } })} label="複製這組對戰的網址" />}
         <SaveImage disabled={!result} chart={result && <Histogram counts={result.counts} labels={MARGIN_LABELS} highlightFrom={MARGIN_CAP + 1} labelEvery={2} height={260} />} card={{
           file: "cpbl-duel",
-          kicker: `夢幻隊對決 · ${names.a} 對 ${names.b}`,
+          kicker: `夢幻隊對決 · ${challenge ? "接戰帖" : `${names.a} 對 ${names.b}`}`,
           title: headline,
           figures: [
             { label: `${names.a}勝`, value: share(result?.win) },
@@ -275,7 +293,7 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
   );
 }
 
-export default function Duel({ a, b }: { a?: SavedLineup; b?: SavedLineup }) {
+export default function Duel({ a, b, challenge }: { a?: SavedLineup; b?: SavedLineup; challenge?: boolean }) {
   useDocumentTitle("夢幻隊對決");
   const league = useDataset("league.json");
   const players = useDataset("players.json");
@@ -285,7 +303,7 @@ export default function Duel({ a, b }: { a?: SavedLineup; b?: SavedLineup }) {
     <div className="page stack">
       <PageHead title="夢幻隊對決">從全聯盟挑 9 棒和一位投手，和另一隊打打看，誰的贏面大？</PageHead>
       <Gate<[LeagueData, PlayerSummary[], SimInputs, Provenance]> states={[league, players, sim, provenance]}>
-        {(l, p, s, v) => <DuelView league={l} players={p} sim={s} provenance={v} route={{ a, b }} />}
+        {(l, p, s, v) => <DuelView league={l} players={p} sim={s} provenance={v} route={{ a, b, challenge }} />}
       </Gate>
     </div>
   );

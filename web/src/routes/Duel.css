@@ -72,6 +72,31 @@
   background: var(--line-strong);
 }
 
+/* ---- A challenge: the one received, and the one to send ---- */
+.duel-invite {
+  padding: var(--space-4) var(--space-5);
+  border-left: 4px solid var(--clay);
+  background: var(--bg-sunken);
+}
+
+:is(.duel-invite, .duel-challenge) :is(h2, p) {
+  margin: 0 0 var(--space-1);
+}
+
+.duel-challenge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--rule);
+}
+
+.duel-challenge > :first-child {
+  flex: 1 1 20rem;
+}
+
 /* ---- The two sides ---- */
 .duel-teams {
   display: grid;
