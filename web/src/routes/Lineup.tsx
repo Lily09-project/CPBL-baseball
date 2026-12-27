@@ -500,7 +500,11 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
       <section className="card" id="scenario-panel" tabIndex={-1} aria-labelledby="lineup-scenarios">
         <h2 id="lineup-scenarios">打線方案 A／B</h2>
         <LineupPresets snapshot={snapshot} current={{ ids, pitcher }} isValid={valid}
-          onLoad={(preset) => update({ ids: preset.ids, pitcher: preset.pitcher })} />
+          onLoad={(preset) => update({ ids: preset.ids, pitcher: preset.pitcher })}
+          onCompare={(side, preset) => savePair({
+            ...(params.snapshot !== snapshot ? { a: undefined, b: undefined } : {}),
+            [side]: { ids: preset.ids, pitcher: preset.pitcher },
+          })} />
           <p className="muted small">儲存兩組打線，使用相同場數與種子比較。</p>
         <p className="muted small" data-testid="lineup-comparison-settings">
           資料快照 {formatDate(provenance.generated_at)} · 每組 {games.toLocaleString("zh-TW")} 場 · 種子 {seed}
