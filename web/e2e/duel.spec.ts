@@ -74,3 +74,47 @@ test("a player this snapshot does not have is reported and replaced", async ({ p
   await expect(page.getByText("已換成預設陣容")).toBeVisible();
   await expect(dd(page, "a")).toHaveText(/%$/, { timeout: 20_000 });
 });
+
+test("a lineup sent as a challenge is met by the friend, who can answer with a lineup of their own", async ({ page }) => {
+  await openRoute(page, "/duel");
+  await expect(dd(page, "a")).toHaveText(/%$/, { timeout: 20_000 });
+  const sent = await page.getByTestId("duel-team-a").getByRole("combobox", { name: /第 \d 棒$/ }).evaluateAll((els) => (els as HTMLSelectElement[]).map((el) => el.value));
+  // Without a clipboard the address is shown to be copied by hand.
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+  const box = page.getByTestId("duel-challenge");
+  await box.getByRole("button", { name: "複製戰帖網址" }).click();
+  const url = await box.getByRole("textbox").inputValue();
+  expect(url).toContain("challenge=1");
+
+  await page.goto("about:blank");
+  await page.goto(url);
+  await expect(page.getByTestId("duel-invite")).toContainText("有人向你下戰帖");
+  const theirs = page.getByTestId("duel-team-b");
+  await expect(theirs.getByRole("heading")).toHaveText("對方的隊伍");
+  expect(await theirs.getByRole("combobox", { name: /第 \d 棒$/ }).evaluateAll((els) => (els as HTMLSelectElement[]).map((el) => el.value))).toEqual(sent);
+  await expect(dd(page, "a")).toHaveText(/%$/, { timeout: 20_000 });
+  const share = (await page.getByTestId("duel-board").locator("dd").allTextContents()).map(parseFloat);
+  await expect(page.getByTestId("page-answer")).toContainText(share[0]! > share[2]! ? /你贏面大|勢均力敵/ : /對方贏面大|勢均力敵/);
+  await expectAccessible(page);
+
+  // The league's best nine is not one tap away for the side that answers.
+  const mine = page.getByTestId("duel-team-a");
+  await expect(mine.getByLabel("陣容", { exact: true }).locator("option", { hasText: "全聯盟最強隊" })).toHaveCount(0);
+  await mine.getByLabel("陣容", { exact: true }).selectOption({ label: "台鋼雄鷹" });
+  await expect(page).toHaveURL(/challenge=1/);
+  await expect(page.getByTestId("duel-invite")).toBeVisible();
+  const answer = await mine.getByRole("combobox", { name: /第 \d 棒$/ }).evaluateAll((els) => (els as HTMLSelectElement[]).map((el) => el.value));
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+  await box.getByRole("button", { name: "複製回敬的戰帖" }).click();
+  expect(decodeURIComponent(await box.getByRole("textbox").inputValue())).toContain(`b=${answer.join(",")}`);
+  await page.getByRole("link", { name: "不接戰帖，自己配兩隊" }).click();
+  await expect(page.getByTestId("duel-invite")).toHaveCount(0);
+  await expect(mine.getByRole("heading")).toHaveText("全聯盟最強隊");
+});
+
+test("a challenge naming a player this snapshot does not have says so", async ({ page }) => {
+  await openRoute(page, "/duel?b=1,2,3,4,5,6,7,8,9&bp=1&challenge=1");
+  await expect(page.getByText("這張戰帖的陣容有這份資料找不到的球員")).toBeVisible();
+  await expect(page.getByTestId("duel-invite")).toHaveCount(0);
+  await expect(dd(page, "a")).toHaveText(/%$/, { timeout: 20_000 });
+});

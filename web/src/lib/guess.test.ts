@@ -3,7 +3,8 @@ import batterFile from "../../public/data/player-details-batter.json?raw";
 import pitcherFile from "../../public/data/player-details-pitcher.json?raw";
 import playerFile from "../../public/data/players.json?raw";
 import {
-  candidates, clueFigures, dailyPlayer, gameOf, hintsFor, MAX_TRIES, practicePlayers, puzzleNumber, recordResult, REGULAR_TRIALS, skipAttempt, storeAttempts, storedAttempts, tally,
+  candidates, clueFigures, dailyPlayer, gameOf, hintsFor, isPast, makeupAttempts, MAX_TRIES, practicePlayers, puzzleDate, puzzleNumber, recordResult, REGULAR_TRIALS, resultOf, skipAttempt,
+  storeAttempts, storedAttempts, storeMakeup, tally,
 } from "./guess";
 import type { PlayerDetail, PlayerSummary, PlayerType } from "./types";
 
@@ -90,5 +91,37 @@ describe("a game", () => {
     expect(tally(["4:1", "5:6"], 7).streak).toBe(0);
     expect(tally(["1:1", "3:1"], 3)).toMatchObject({ streak: 1, best: 1 });
     expect(tally(["junk", "9:7", "<b>:1"], 9)).toEqual({ played: 0, won: 0, streak: 0, best: 0, byAttempt: [0, 0, 0, 0, 0, 0] });
+  });
+});
+
+describe("making up a day that was missed", () => {
+  it("knows the date of a puzzle, and opens only days that are over", () => {
+    expect([puzzleDate(1), puzzleDate(7), puzzleDate(367)]).toEqual(["2026-12-26", "2027-01-01", "2027-12-27"]);
+    expect([0, 1, 4, 5, 6, 1.5].map((n) => isPast(n, 5))).toEqual([false, true, true, false, false, false]);
+  });
+
+  it("keeps an unfinished day where it stands, and a finished one as it was the first time", () => {
+    let list = storeMakeup(["1:x"], 3, gameOf(["b"], "a"));
+    expect(list).toEqual(["1:x", "3>b"]);
+    expect([makeupAttempts(list, 3), makeupAttempts(list, 1), resultOf(list, 3), resultOf(list, 1)]).toEqual([["b"], [], undefined, 0]);
+    list = storeMakeup(list, 3, gameOf(["b", "a"], "a"));
+    expect(list).toEqual(["1:x", "3:2"]);
+    expect(storeMakeup(list, 3, gameOf(["a"], "a"))).toEqual(list);
+    expect(resultOf(["junk", "13:2", "3:9", "3:4"], 3)).toBe(4);
+  });
+
+  it("counts the made-up days apart from the run of days", () => {
+    expect(tally(["1:2", "3:1"], 3)).toMatchObject({ played: 2, streak: 1 });
+    expect(tally(storeMakeup(["9>b"], 2, gameOf(["a"], "a")), 3)).toMatchObject({ played: 1, won: 1 });
+  });
+
+  it("always fits what the browser list may hold", () => {
+    let list: string[] = [];
+    for (let day = 1; day <= 400; day++) list = storeMakeup(list, day, gameOf(["a"], "a"));
+    const long = Array.from({ length: MAX_TRIES - 1 }, (_, i) => `000000000${i}`);
+    for (let day = 9000; day < 9030; day++) list = storeMakeup(list, day, gameOf(long, "a"));
+    expect(list.filter((line) => line.includes(">"))).toHaveLength(10);
+    expect(makeupAttempts(list, 9029)).toEqual(long);
+    expect(JSON.stringify(list).length).toBeLessThan(4096);
   });
 });

@@ -8,9 +8,9 @@ export type Route =
   | { name: "home" }
   | { name: "talent"; type: "batter" | "pitcher"; metric?: string; sort?: "raw" | "posterior"; team?: string; q?: string; all?: boolean }
   | { name: "lineup"; team?: string; ids?: string[]; pitcher?: string; seed?: number; games?: number; snapshot?: string; a?: SavedLineup; b?: SavedLineup }
-  | { name: "duel"; a?: SavedLineup; b?: SavedLineup }
+  | { name: "duel"; a?: SavedLineup; b?: SavedLineup; challenge?: boolean }
   | { name: "matchup"; batter?: string; pitcher?: string }
-  | { name: "guess"; practice?: number }
+  | { name: "guess"; practice?: number; day?: number }
   | { name: "teams" }
   | { name: "team"; team: string }
   | { name: "season"; wins?: number[] }
@@ -73,12 +73,12 @@ export function parseRoute(hash: string): Route {
       };
     }
     case "duel":
-      return { name: "duel", a: savedLineup(params, "a"), b: savedLineup(params, "b") };
+      return { name: "duel", a: savedLineup(params, "a"), b: savedLineup(params, "b"), challenge: params.get("challenge") === "1" || undefined };
     case "matchup":
       return { name: "matchup", batter: params.get("batter") || undefined, pitcher: params.get("pitcher") || undefined };
     case "guess": {
-      const practice = params.get("practice");
-      return { name: "guess", practice: practice && /^\d{1,4}$/.test(practice) ? Number(practice) : undefined };
+      const number = (key: string) => (/^\d{1,4}$/.test(params.get(key) ?? "") ? Number(params.get(key)) : undefined);
+      return { name: "guess", practice: number("practice"), day: number("day") };
     }
     case "teams":
       return { name: "teams" };
@@ -119,13 +119,13 @@ export function routeToHash(route: Route): string {
     case "lineup":
       return `#/lineup${query({ team: route.team, ids: route.ids?.join(","), pitcher: route.pitcher, seed: route.seed, games: route.games, snapshot: route.snapshot, ...savedPair(route) })}`;
     case "duel":
-      return `#/duel${query(savedPair(route))}`;
+      return `#/duel${query({ ...savedPair(route), challenge: route.challenge ? 1 : undefined })}`;
     case "season":
       return `#/season${query({ wins: route.wins?.join(",") })}`;
     case "matchup":
       return `#/matchup${query({ batter: route.batter, pitcher: route.pitcher })}`;
     case "guess":
-      return `#/guess${query({ practice: route.practice })}`;
+      return `#/guess${query({ practice: route.practice, day: route.day })}`;
     case "teams":
       return "#/teams";
     case "team":

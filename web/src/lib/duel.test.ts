@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BEST_NAME, duelCdfs, duelPresets, estimatedOps, knownTeam, LAST_INNING, MARGIN_CAP, playDuel, playName, presetOf, REGULATION, replayDuel, sideNames, simulateDuels, summarizeDuel,
+  BEST_NAME, CHALLENGE_NAMES, duelCdfs, duelHeadline, duelPresets, estimatedOps, knownTeam, LAST_INNING, MARGIN_CAP, playDuel, playName, presetOf, REGULATION, replayDuel, sideNames, simulateDuels, summarizeDuel,
 } from "./duel";
 import { gameSeed, mulberry32 } from "./rng";
 import { cumulative, EVENTS, simulateMany, type EventProbabilities, type GameEvent } from "./sim";
@@ -139,5 +139,19 @@ describe("presets and sides", () => {
     expect(knownTeam(sim, { ids, pitcher: "constructor" })).toBeNull();
     expect(knownTeam(sim, { ids: [...ids.slice(0, 8), ids[0]!], pitcher })).toBeNull();
     expect(knownTeam(sim, { ids: [...ids.slice(0, 8), "nobody"], pitcher })).toBeNull();
+  });
+});
+
+describe("the outcome in one line", () => {
+  const names = { a: "甲", b: "乙" };
+  it("names the side with the better chance, or neither", () => {
+    expect(duelHeadline({ win: 0.584, loss: 0.36, close: false }, names, false)).toBe("甲贏面大，每 100 場贏 58 場");
+    expect(duelHeadline({ win: 0.36, loss: 0.584, close: false }, names, false)).toBe("乙贏面大，每 100 場贏 58 場");
+    expect(duelHeadline({ win: 0.47, loss: 0.48, close: true }, names, false)).toBe("甲和乙，勢均力敵");
+  });
+  it("speaks to whoever opened a challenge", () => {
+    expect(duelHeadline({ win: 0.584, loss: 0.36, close: false }, CHALLENGE_NAMES, true)).toBe("這張戰帖你贏面大，每 100 場贏 58 場");
+    expect(duelHeadline({ win: 0.36, loss: 0.584, close: false }, CHALLENGE_NAMES, true)).toBe("對方贏面大，每 100 場贏 58 場，換幾個人再試試");
+    expect(duelHeadline({ win: 0.47, loss: 0.48, close: true }, CHALLENGE_NAMES, true)).toContain("勢均力敵");
   });
 });
