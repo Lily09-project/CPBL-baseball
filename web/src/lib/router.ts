@@ -12,7 +12,7 @@ export type Route =
   | { name: "matchup"; batter?: string; pitcher?: string }
   | { name: "guess"; practice?: number; day?: number }
   | { name: "higher"; seed?: number }
-  | { name: "teams" }
+  | { name: "teams"; left?: string; right?: string }
   | { name: "team"; team: string }
   | { name: "season"; wins?: number[] }
   | { name: "player"; type: "batter" | "pitcher"; id: string }
@@ -86,7 +86,7 @@ export function parseRoute(hash: string): Route {
       return { name: "higher", seed: /^[1-9]\d{0,5}$/.test(seed) ? Number(seed) : undefined };
     }
     case "teams":
-      return { name: "teams" };
+      return { name: "teams", ...(params.get("left") && { left: params.get("left")! }), ...(params.get("right") && { right: params.get("right")! }) };
     case "team":
       return second ? { name: "team", team: second } : { name: "teams" };
     case "season": {
@@ -134,7 +134,7 @@ export function routeToHash(route: Route): string {
     case "higher":
       return `#/higher${query({ seed: route.seed })}`;
     case "teams":
-      return "#/teams";
+      return `#/teams${query({ left: route.left, right: route.right })}`;
     case "team":
       return `#/team/${encodeURIComponent(route.team)}`;
     case "player":

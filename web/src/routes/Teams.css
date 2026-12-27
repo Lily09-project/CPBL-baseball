@@ -4,3 +4,6 @@ td[data-best] .team-rank { color: var(--teal); font-weight: 700; }
 .league-row > * { border-top: 1px solid var(--ink); }
 .team-link { display: inline-block; min-height: 24px; margin-right: var(--space-3); }
 .scroll-region + .btn, [data-testid="team-pitching"] ~ .btn { margin-top: var(--space-3); }
+
+.team-comparison summary { cursor: pointer; padding-block: .5rem; font-weight: 700; }
+.team-comparison .row { flex-wrap: wrap; align-items: end; margin-block: .75rem; }
