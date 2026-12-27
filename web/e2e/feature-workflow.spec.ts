@@ -36,3 +36,26 @@ test("named lineups persist, restore the editor and can be removed", async ({ pa
   await page.getByRole("button", { name: "移除 開幕打線", exact: true }).click();
   await expect(page.getByRole("button", { name: "載入 開幕打線", exact: true })).toHaveCount(0);
 });
+
+test("saved lineups can fill A and B while leaving the editor alone", async ({ page }) => {
+  await openRoute(page, "/lineup");
+  const first = page.getByRole("combobox", { name: "第 1 棒" });
+  const original = await first.inputValue();
+  await page.getByText("我的打線", { exact: true }).click();
+  const save = async (name: string) => {
+    await page.getByLabel("打線名稱").fill(name);
+    await page.getByRole("button", { name: "儲存打線", exact: true }).click();
+  };
+  await save("原本順序");
+  await page.getByRole("button", { name: /往後一棒/ }).first().click();
+  await expect(first).not.toHaveValue(original);
+  const edited = await first.inputValue();
+  await save("調整順序");
+  await page.getByRole("button", { name: "將 原本順序 放入方案 A" }).click();
+  await page.getByRole("button", { name: "將 調整順序 放入方案 B" }).click();
+  await expect(first).toHaveValue(edited);
+  await expect(page.getByTestId("lineup-differences")).toContainText("第 1、2 棒不同");
+  await page.reload();
+  await expect(first).toHaveValue(edited);
+  await expect(page.getByTestId("lineup-differences")).toContainText("第 1、2 棒不同");
+});
