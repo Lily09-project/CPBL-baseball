@@ -304,6 +304,12 @@
   }
 }
 
+@media (max-width: 420px) {
+  .slot-select { grid-column: 2 / -1; }
+  .slot-stat { grid-column: 2; }
+  .slot-move { grid-column: 3; grid-row: 2; }
+}
+
 /* ---- A/B scenarios ---- */
 .lineup-unknown {
   margin: 0 0 var(--space-3);

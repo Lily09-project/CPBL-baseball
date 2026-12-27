@@ -305,10 +305,10 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
                   </a>
                   <span className="slot-move">
                     <button type="button" id={`slot-${slot}-up`} className="btn icon" aria-label={`${name("batter", id)} 往前一棒`} disabled={slot === 0} onClick={() => move(slot, slot - 1)}>
-                      ↑
+                      <span aria-hidden="true">↑</span>
                     </button>
                     <button type="button" id={`slot-${slot}-down`} className="btn icon" aria-label={`${name("batter", id)} 往後一棒`} disabled={slot === ids.length - 1} onClick={() => move(slot, slot + 1)}>
-                      ↓
+                      <span aria-hidden="true">↓</span>
                     </button>
                   </span>
                 </li>
@@ -317,7 +317,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
           </ol>
         </div>
 
-        <div className="card run-panel" id="run-panel" tabIndex={-1} aria-labelledby="run-title">
+        <section className="card run-panel" id="run-panel" tabIndex={-1} aria-labelledby="run-title">
           <h2 id="run-title">執行模擬</h2>
           <fieldset className="segmented">
             <legend className="label">模擬場數</legend>
@@ -494,7 +494,7 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
               </div>
             )}
           </div>
-        </div>
+        </section>
       </section>
 
       <section className="card" id="scenario-panel" tabIndex={-1} aria-labelledby="lineup-scenarios">
