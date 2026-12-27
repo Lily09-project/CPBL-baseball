@@ -1,4 +1,4 @@
-import { useDataset, useDocumentTitle } from "../app/hooks";
+import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, DivergingBars } from "../components/charts";
 import { Answer, PageHead } from "../components/PageHead";
 import { ScrollRegion } from "../components/ScrollRegion";
@@ -59,6 +59,47 @@ function StatTable({ caption, columns, totals, league, testId }: { caption: stri
   );
 }
 
+function TeamComparison({ totals, stamp }: { totals: TeamTotals[]; stamp: string }) {
+  const [route, navigate] = useRoute();
+  if (route.name !== "teams" || totals.length < 2) return null;
+  const left = totals.find((team) => team.team === route.left) ?? totals[0]!;
+  const right = totals.find((team) => team.team === route.right && team !== left) ?? totals.find((team) => team !== left)!;
+  const update = (a: TeamTotals, b: TeamTotals) =>
+    navigate({ name: "teams", left: a.team, right: b.team }, { replace: true });
+  const options = totals.map((t) => <option key={t.team}>{t.team}</option>);
+  const sections = [{ label: "打擊", columns: BATTING }, { label: "投球", columns: PITCHING }];
+  const rows = sections.flatMap(({ label, columns }) => columns.map(column => {
+    const a = column.value(left), b = column.value(right);
+    return { label, column, a, b, leader: a === null || b === null ? "—" : a === b ? "並列" : (column.high ? a > b : a < b) ? left.team : right.team };
+  }));
+  return (
+    <details className="card team-comparison" open={Boolean(route.left && left.team === route.left) || undefined}>
+      <summary>選兩隊並排比較</summary>
+      <p className="small muted">快照 {stamp}。以目前名單加總球員全季成績。</p>
+      <div className="row">
+        <label className="field">球隊 A<select className="input" value={left.team} onChange={(event) => {
+          const picked = totals.find((t) => t.team === event.target.value);
+          if (picked) update(picked, picked === right ? left : right);
+        }}>{options}</select></label>
+        <label className="field">球隊 B<select className="input" value={right.team} onChange={(event) => {
+          const picked = totals.find((t) => t.team === event.target.value);
+          if (picked) update(picked === left ? right : left, picked);
+        }}>{options}</select></label>
+        <button className="btn" type="button" onClick={() => update(right, left)}>交換球隊</button>
+      </div>
+      <ScrollRegion label="兩隊攻守數據">
+        <table data-testid="team-head-to-head">
+          <thead><tr><th scope="col">指標</th><th scope="col">{left.team}</th><th scope="col">{right.team}</th><th scope="col">表現較佳</th></tr></thead>
+          <tbody>{rows.map(({ label, column, a, b, leader }) => (
+            <tr key={column.key}><th scope="row">{label} · {column.label}</th>
+              <td className="num">{a === null ? "—" : column.show(a)}</td><td className="num">{b === null ? "—" : column.show(b)}</td><td>{leader}</td></tr>
+          ))}</tbody>
+        </table>
+      </ScrollRegion>
+    </details>
+  );
+}
+
 function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueData; batters: Details; pitchers: Details; provenance: Provenance }) {
   const bats = Object.values(batters), arms = Object.values(pitchers);
   const total = (team: string, match: (p: PlayerDetail) => boolean) => teamTotals(team, bats.filter(match), arms.filter(match), league.pitching.fip_constant);
@@ -86,6 +127,7 @@ function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueDa
         <div className="card"><ChartFrame title="失分：每場比聯盟平均少幾分（半季）" summary={bars("allowed").map((r) => `${r.label} ${formatSigned(r.value, 2)}`).join("、")} table={table}>
           <DivergingBars rows={bars("allowed")} format={(v) => formatSigned(v, 2)} /></ChartFrame></div>
       </section>
+      <TeamComparison totals={totals} stamp={formatDate(provenance.generated_at)} />
       <section className="card"><h2>打擊</h2><StatTable caption="各隊打擊成績" columns={BATTING} totals={totals} league={all} testId="team-batting" /></section>
       <section className="card"><h2>投球</h2><StatTable caption="各隊投球成績" columns={PITCHING} totals={totals} league={all} testId="team-pitching" />
         <button type="button" className="btn" onClick={() => downloadText(`cpbl-teams-${formatDate(provenance.generated_at)}.csv`, toCsv(

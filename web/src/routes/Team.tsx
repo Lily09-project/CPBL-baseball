@@ -153,6 +153,7 @@ function TeamView({ name, league, players, sim, provenance }: { name: string; le
             ))}
           </ol>
           <div className="row">
+            <a className="btn" href={routeToHash({ name: "teams", left: team.team })}>和其他球隊比較</a>
             <a className="btn btn-primary" href={routeToHash({ name: "lineup", team: team.team })}><Icon name="diamond" size={18} />到打線實驗室調整</a>
             <a className="btn" href={routeToHash({ name: "duel", b: { ids: lineup, pitcher: regularPitcher(players, sim, team.team) } })}>和全聯盟最強隊打一場</a>
             {lineup[0] && <a className="btn" href={routeToHash({ name: "matchup", batter: lineup[0] })}><Icon name="bat" size={18} />看打者對投手</a>}
