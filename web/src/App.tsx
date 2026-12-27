@@ -34,6 +34,7 @@ const pages = {
   duel: page(() => import("./routes/Duel")),
   matchup: page(() => import("./routes/Matchup")),
   guess: page(() => import("./routes/Guess")),
+  higher: page(() => import("./routes/Higher")),
   teams: page(() => import("./routes/Teams")),
   team: page(() => import("./routes/Team")),
   season: page(() => import("./routes/Season")),
@@ -47,6 +48,7 @@ const Lineup = pages.lineup.Page;
 const Duel = pages.duel.Page;
 const Matchup = pages.matchup.Page;
 const Guess = pages.guess.Page;
+const Higher = pages.higher.Page;
 const Teams = pages.teams.Page;
 const Team = pages.team.Page;
 const Season = pages.season.Page;
@@ -112,6 +114,8 @@ function Routes({ route }: { route: Route }) {
       return <Matchup batter={route.batter} pitcher={route.pitcher} />;
     case "guess":
       return <Guess practice={route.practice} day={route.day} />;
+    case "higher":
+      return <Higher seed={route.seed} />;
     case "teams":
       return <Teams />;
     case "team":

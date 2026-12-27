@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useDataset, useDocumentTitle } from "../app/hooks";
 import { ChartFrame, ContributionBars, IntervalPlot, PercentileBar, TrendLine } from "../components/charts";
 import { FavouriteButton } from "../components/FavouriteButton";
+import { PlayerCard } from "../components/PlayerCard";
 import { ScrollRegion } from "../components/ScrollRegion";
 import { EmptyState, Gate } from "../components/States";
 import { playerDetailsFile } from "../lib/data";
@@ -69,7 +70,8 @@ function formatStat(value: number | null | undefined, kind: "int" | "rate3" | "n
   return kind === "rate3" ? formatMetric(value, "rate3") : value.toFixed(2);
 }
 
-function Profile({ player, league, details, snapshotDate }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail>; snapshotDate?: string }) {
+function Profile({ player, league, details, capturedAt }: { player: PlayerDetail; league: LeagueData; details: Record<string, PlayerDetail>; capturedAt?: string }) {
+  const snapshotDate = capturedAt && formatDate(capturedAt);
   const [focused, setFocused] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const definitions = league.metric_definitions[player.type];
@@ -151,6 +153,7 @@ function Profile({ player, league, details, snapshotDate }: { player: PlayerDeta
           </div>
         </div>
       </header>
+      <PlayerCard player={player} everyone={Object.values(details)} capturedAt={capturedAt} />
       <Shortlist key={player.type} storage={favouriteKey(player.type)}
         title={player.type === "batter" ? "收藏的打者" : "收藏的投手"}
         options={new Map(Object.values(details).filter(p => p.type === player.type).map(p => [p.player_id, p.name + " · " + p.team]))}
@@ -357,7 +360,7 @@ export default function Player({ type, id }: { type: PlayerType; id: string }) {
   const details = useDataset(playerDetailsFile(type));
   const league = useDataset("league.json");
   const provenance = useDataset("provenance.json");
-  const snapshotDate = provenance.status === "ready" ? formatDate(provenance.data.generated_at) : undefined;
+  const capturedAt = provenance.status === "ready" ? provenance.data.generated_at : undefined;
   const player = details.status === "ready" ? details.data[`${id}:${type}`] : undefined;
   useDocumentTitle(player ? player.name : "球員檔案");
   return (
@@ -365,7 +368,7 @@ export default function Player({ type, id }: { type: PlayerType; id: string }) {
       <Gate<[Record<string, PlayerDetail>, LeagueData]> states={[details, league]} heading="球員檔案">
         {(d, l) =>
           player ? (
-            <Profile player={player} league={l} details={d} snapshotDate={snapshotDate} />
+            <Profile player={player} league={l} details={d} capturedAt={capturedAt} />
           ) : (
             <div className="stack">
               <header className="page-head"><h1>球員檔案</h1></header>

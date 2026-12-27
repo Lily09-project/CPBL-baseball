@@ -57,6 +57,7 @@ function questions(headline: LeagueHeadline | null, simulations: number, day: st
 /** What a fan can do straight away: look somebody up, play today's puzzle, or put two sides together. */
 function Start({ league, day }: { league: LeagueData; day: string }) {
   const play: { href: string; icon: IconName; title: string; body: string }[] = [
+    { href: routeToHash({ name: "higher" }), icon: "chart", title: "比大小", body: "兩位球員比一項成績，猜誰高，看你能連對幾題。" },
     { href: routeToHash({ name: "duel" }), icon: "trophy", title: "組夢幻隊打一場", body: "全聯盟任你挑 9 棒和一位投手，馬上打 5,000 場。" },
     { href: routeToHash({ name: "matchup" }), icon: "bat", title: "打者對投手", body: "選兩個人對決，看安打、全壘打和三振的機會。" },
     { href: routeToHash({ name: "teams" }), icon: "compare", title: "六隊比一比", body: "哪一隊最會打、哪一隊最會投，排在一起看。" },
