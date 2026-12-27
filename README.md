@@ -38,6 +38,8 @@
 
 ## 目錄
 
+- [獨立驗收](#獨立驗收)
+- [收藏與比較](#收藏與比較)
 - [想做什麼，從這裡開始](#想做什麼從這裡開始)
 - [3 分鐘 Demo 路線](#3-分鐘-demo-路線)
 - [功能](#功能)
@@ -330,11 +332,25 @@ npm run dev                                           # 開發伺服器
 <!-- acceptance-review -->
 ## 獨立驗收
 
+啟用專案的 Python 虛擬環境並裝好測試依賴後，從專案根目錄執行以下指令。工具會在暫存目錄重建目前的 Git 提交，並把指令、結果與日誌保存到 `reports/verification/`。
+
+```sh
+python verify.py recovery
+python verify.py stress
+python verify.py full
+```
+
+驗證畫面操作時，先依快速開始準備資料，再到 `web/` 執行 `npm run build` 和 `npm run e2e -- team-comparison.spec.ts feature-workflow.spec.ts`。Playwright 會跑桌面亮色、桌面暗色、平板和手機四種設定。
+
+### 歷史壓力測試紀錄
+
 隔離環境對 `18f691f` 的建置執行 30 分鐘連續切頁，共 22,727 次，瀏覽器錯誤 0。模擬資料回應 503 後，重新載入至可用約 156.2 毫秒。重現可在乾淨提交執行 `python verify.py stress --seconds 1800`。
 
 [測試與驗收證據](docs/TESTING.md) · [效能與截圖](docs/PERFORMANCE.md) · [回滾演練](docs/RECOVERY.md) · [版本紀錄](CHANGELOG.md)
 
 ## 收藏與比較
+
+兩隊比較網址可帶入 A、B 的選擇。若在其中一欄選到另一欄的球隊，兩隊會互換。從「我的打線」可將兩組已命名的陣容分別帶入方案 A、B，畫面會列出棒次差異並保留編輯中的打線。
 
 「收藏球員」頁可放打者與投手各 20 位，在排行或球員檔案按星號加入，並可直接帶入比較、打者對投手或打線實驗室。球員檔案也能管理同一份名單。可從相似球員加入，依順序開啟多人比較。由球員頁進入臨場決策時，可返回原球員檔案。兩站資料日期可能不同，進入後請依當天名單選擇球員。
 

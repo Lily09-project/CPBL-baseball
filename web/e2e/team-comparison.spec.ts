@@ -15,4 +15,8 @@ test("compares two teams and restores their selection from the address", async (
   await expect(page.getByTestId("team-head-to-head")).toBeVisible();
   await expect(left).toHaveValue(b);
   await expect(right).toHaveValue(a);
+  await right.selectOption(b);
+  await expect(left).toHaveValue(a);
+  await expect(right).toHaveValue(b);
+  await expect(page.getByTestId("team-head-to-head").locator("thead th").nth(2)).toHaveText(b);
 });
