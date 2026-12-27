@@ -27,6 +27,9 @@
       "path": "/guess"
     },
     {
+      "path": "/higher?seed=12"
+    },
+    {
       "path": "/teams"
     },
     {

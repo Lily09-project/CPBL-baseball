@@ -40,11 +40,12 @@ describe("matchup and team addresses", () => {
 describe("challenge and earlier puzzle addresses", () => {
   const nine = { ids: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], pitcher: "10" };
   it("come back as they were written", () => {
-    for (const route of [{ name: "duel", b: nine, challenge: true }, { name: "duel", a: nine, b: nine, challenge: true }, { name: "guess", day: 12 }] as const) expect(parseRoute(routeToHash(route))).toEqual(route);
+    for (const route of [{ name: "duel", b: nine, challenge: true }, { name: "duel", a: nine, b: nine, challenge: true }, { name: "guess", day: 12 }, { name: "higher", seed: 999_999 }] as const) expect(parseRoute(routeToHash(route))).toEqual(route);
     expect(routeToHash({ name: "duel", a: nine, b: nine, challenge: false })).not.toContain("challenge");
   });
   it("ignore values that make no sense", () => {
     expect(parseRoute("#/duel?challenge=yes")).toMatchObject({ challenge: undefined });
     for (const day of ["-1", "1.5", "x", "123456", ""]) expect(parseRoute(`#/guess?day=${day}`)).toMatchObject({ day: undefined });
+    for (const seed of ["0", "-1", "1.5", "x", "1234567", ""]) expect(parseRoute(`#/higher?seed=${seed}`)).toEqual({ name: "higher", seed: undefined });
   });
 });

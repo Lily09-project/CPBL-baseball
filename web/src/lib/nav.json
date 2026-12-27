@@ -4,6 +4,7 @@
   { "href": "#/talent?type=batter", "label": "真實實力", "match": ["talent", "player", "compare"], "phone": true },
   { "href": "#/matchup", "label": "打者對投手", "match": ["matchup"], "phone": true },
   { "href": "#/teams", "label": "球隊比較", "match": ["teams", "team"], "phone": true },
+  { "href": "#/higher", "label": "比大小", "match": ["higher"], "phone": false },
   { "href": "#/season", "label": "季末模擬", "match": ["season"], "phone": false },
   { "href": "#/lineup", "label": "打線實驗室", "match": ["lineup"], "phone": false },
   { "href": "#/duel", "label": "夢幻隊對決", "match": ["duel"], "phone": false },

@@ -219,6 +219,7 @@ function GuessBoard({ puzzle, mode, again, missed, players, answer, details, pro
               <a className="btn btn-primary" href={routeToHash({ name: "player", type: answer.type, id: answer.player_id })}>看{answer.name}的完整數據</a>
               {missed !== undefined && <a className="btn" href={routeToHash({ name: "guess", day: missed })}>補玩第 {missed} 題</a>}
               <button type="button" className="btn" onClick={another}><Icon name="ball" size={18} />{practice ? "再練習一題" : "再玩一題練習題"}</button>
+              <a className="btn" href={routeToHash({ name: "higher" })}>換玩比大小</a>
               {mode !== "today" && <a className="btn" href={routeToHash({ name: "guess" })}>回到今天的題目</a>}
               <SaveImage chart={<TriesChart results={resultsOf(game)} total={MAX_TRIES} />} card={{
                 file: "cpbl-guess",
