@@ -134,3 +134,7 @@
 首頁與資料頁切換 10 次後再切換 20 次。垃圾回收後監聽器 185 → 185，節點 792 → 792，JS 堆積用量 5398516 → 5541216 bytes。短期變化不能排除長期記憶體洩漏。較早的兩小時匯出測試見[原報告](VERIFICATION_REPORT.md)。
 
 [逐頁數據](verification/rollback.json) · [桌面截圖](verification/1440.png) · [手機截圖](verification/390.png) · [回滾方法](RECOVERY.md)
+
+## 收尾效能複測
+
+候選版 `e858ebc` 與上一版在同一部 GitHub Actions runner 使用相同資料快照量測，兩份資料清單的 SHA-256 相同。所有路徑符合驗收預算，互動最高 56 毫秒。數字反映該次隔離環境，實際裝置速度隨環境而異。見 [前後量測與建置資料](https://github.com/Lily09-project/CPBL-baseball/actions/runs/52310074646)。

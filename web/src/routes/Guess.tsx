@@ -56,7 +56,7 @@ function GuessForm({ people, used, onGuess, onSkip }: { people: PlayerSummary[];
     <form className="guess-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <label htmlFor={id}>你猜是哪位{ROLE[people[0]?.type ?? "batter"]}？</label>
       <div className="guess-entry">
-        <input id={id} className="input" role="combobox" autoComplete="off" aria-expanded={shown.length > 0} aria-controls={`${id}-list`} aria-autocomplete="list"
+        <input id={id} className="input" role="combobox" autoComplete="off" aria-expanded={shown.length > 0} aria-controls={shown.length > 0 ? `${id}-list` : undefined} aria-autocomplete="list"
           aria-activedescendant={shown[active] ? `${id}-${active}` : undefined} placeholder="輸入姓名或球隊" value={query}
           onChange={(e) => { setQuery(e.target.value); setChosen(null); setActive(0); }}
           onKeyDown={(e) => {
@@ -71,7 +71,7 @@ function GuessForm({ people, used, onGuess, onSkip }: { people: PlayerSummary[];
           }} />
         <button type="submit" className="btn btn-primary" disabled={!chosen}>就猜這位</button>
       </div>
-      <ul id={`${id}-list`} role="listbox" aria-label="可以猜的球員" className="guess-options">
+      <ul hidden={shown.length === 0} id={`${id}-list`} role="listbox" aria-label="可以猜的球員" className="guess-options">
         {shown.map((p, i) => (
           <li key={p.player_id} id={`${id}-${i}`} role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onClick={() => choose(p)}>
             <strong>{p.name}</strong><span>{p.team}</span>

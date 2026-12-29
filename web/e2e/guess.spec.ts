@@ -87,11 +87,13 @@ test("the puzzle can be played with the keyboard alone", async ({ page }) => {
   await at(page, "2026-12-26");
   await openRoute(page, "/guess");
   const answer = dailyPlayer(await fetchJson<PlayerSummary[]>(page, "players.json"), 1)!;
+  await expect(page.getByRole("listbox", { name: "可以猜的球員" })).toHaveCount(0);
   await input(page).focus();
   await page.keyboard.type(answer.name);
+  await expect(page.getByRole("listbox", { name: "可以猜的球員" })).toBeVisible();
   await expect(page.getByRole("option", { name: answer.name })).toBeVisible();
   await page.keyboard.press("Enter"); // takes the name from the list
-  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(page.getByRole("listbox", { name: "可以猜的球員" })).toHaveCount(0);
   await page.keyboard.press("Enter"); // makes the guess
   await expect(page.getByTestId("page-answer")).toContainText(`第 1 次猜中，是${answer.name}`);
 });

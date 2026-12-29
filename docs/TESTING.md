@@ -60,3 +60,17 @@
 2026-12-25 在 Windows 本機的結果：pytest 248 項通過、1 項略過（只適用 POSIX 檔案權限）；Vitest 162 項通過，`src/lib` 陳述式覆蓋率 98.01%；Playwright 四種視窗合計 388 項通過、8 項略過（只適用另一種螢幕寬度）。
 
 `benchmark` 與 `stress` 在本機測量，不含 CDN 與真實網路，也不是 Lighthouse 分數。自動化無障礙檢查不能取代螢幕報讀軟體實測。
+
+## 既有功能收尾驗收
+
+候選版 `e858ebc` 的完整端對端測試共通過 493 項。瀏覽器短測應先等待首頁資料就緒，再記錄回收後仍保留的 DOM 節點。短測、長測及負向案例均沿用原有上限。
+
+開發環境可執行以下驗收指令。隔離環境測試故障與壓力，正式站執行部署後煙霧測試。
+
+```sh
+python verify.py stress
+python verify.py stress --seconds 1800
+python verify.py stress --seconds 7200
+```
+
+長測的執行狀態與產物見 [GitHub Actions](https://github.com/Lily09-project/CPBL-baseball/actions/runs/52304376539)。

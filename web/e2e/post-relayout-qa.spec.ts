@@ -25,6 +25,16 @@ test.describe("post-relayout QA: keyboard focus survives actions that redraw the
     await expect(slots.nth(0).getByRole("button", { name: /往後一棒/ })).toBeFocused();
   });
 
+  test("a narrow lineup gives the selected batter a full row", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openRoute(page, "/lineup");
+    const slot = page.getByTestId("lineup-slots").locator("li").first();
+    const player = (await slot.getByRole("combobox").boundingBox())!;
+    const move = (await slot.getByRole("button", { name: /往後一棒/ }).boundingBox())!;
+    expect(player.width).toBeGreaterThan(200);
+    expect(move.y).toBeGreaterThanOrEqual(player.y + player.height);
+  });
+
   test("cancelling a running order search returns focus to the run button", async ({ page }) => {
     await openRoute(page, "/lineup");
     await expect(page.getByTestId("lineup-slots").locator("li")).toHaveCount(9);
