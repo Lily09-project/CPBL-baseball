@@ -1,3 +1,7 @@
+.team-radar { position: relative; width: min(100%, 15rem); aspect-ratio: 1; margin-inline: auto; }
+.team-radar span { position: absolute; inset: 0; background: var(--ink); opacity: 0.08; }
+.team-radar .team-radar-values { opacity: 0.8; background: var(--teal); }
+
 .team-rank { display: block; color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
 td[data-best],
 td[data-best] .team-rank { color: var(--teal); font-weight: 700; }

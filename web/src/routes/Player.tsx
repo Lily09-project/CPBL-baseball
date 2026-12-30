@@ -1,3 +1,4 @@
+import { dailySeries, dayNumber } from "../lib/trajectory";
 import { Shortlist } from "../components/Shortlist";
 import { useState } from "react";
 import { useDataset, useDocumentTitle } from "../app/hooks";
@@ -81,6 +82,14 @@ function Profile({ player, league, details, capturedAt }: { player: PlayerDetail
   const plus = plusScore(player, leagueBaseline(Object.values(details)));
   const stats = player.type === "batter" ? BATTER_STATS : PITCHER_STATS;
   const trajectory = player.trajectory;
+  const [range, setRange] = useState(0);
+  const daily = dailySeries(trajectory.series);
+  const last = daily.at(-1);
+  const first = range && last
+    ? daily.find((point) => dayNumber(point.t) >= dayNumber(last.t) - range)
+    : daily[0];
+  const change = first && last && first !== last ? last.v - first.v : null;
+  const digits = trajectory.metric === "ops" ? 3 : 2;
   const trajectoryFmt = (v: number) => (trajectory.metric === "ops" ? formatMetric(v, "rate3") : v.toFixed(2));
 
   return (
@@ -263,6 +272,18 @@ function Profile({ player, league, details, capturedAt }: { player: PlayerDetail
         </div>
         <div className="card">
           <h2>{trajectory.metric === "ops" ? "OPS" : "ERA"} 快照軌跡</h2>
+          <div className="row">
+            <label className="field">快照比較期間
+              <select className="input" value={range} onChange={(event) => setRange(Number(event.target.value))}>
+                <option value={0}>全部</option><option value={7}>最後 7 天</option><option value={14}>最後 14 天</option>
+              </select>
+            </label>
+            <p aria-live="polite" data-testid="snapshot-change">
+              {change === null ? "此期間沒有兩個不同日期的快照。"
+                : <>{first!.t} 至 {last!.t}：{trajectoryFmt(first!.v)} → {trajectoryFmt(last!.v)}（{formatSigned(change, digits)}）。</>}
+            </p>
+          </div>
+          <p className="muted small">比較的是同一賽季累積數值，ERA 下降代表失分率降低。最後 7 或 14 天以最後一筆快照日期為準。</p>
           {trajectory.series.length >= 2 ? (
             <ChartFrame
               title={`跨 ${trajectory.series.length} 份官方快照的 ${trajectory.metric === "ops" ? "OPS" : "ERA"}`}

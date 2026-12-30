@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, DivergingBars } from "../components/charts";
 import { Answer, PageHead } from "../components/PageHead";
@@ -100,6 +101,50 @@ function TeamComparison({ totals, stamp }: { totals: TeamTotals[]; stamp: string
   );
 }
 
+const RADAR_COLUMNS = [...BATTING.slice(0, 3), ...PITCHING.slice(0, 3)];
+
+function TeamRadar({ totals, league }: { totals: TeamTotals[]; league: TeamTotals }) {
+  const [picked, setPicked] = useState("");
+  const team = totals.find((item) => item.team === picked) ?? totals[0];
+  if (!team) return null;
+  const axes = RADAR_COLUMNS.map((column) => {
+    const all = totals.map(column.value);
+    const value = column.value(team);
+    const average = column.value(league);
+    const rank = rankOf(value, all, column.high);
+    const count = all.filter((number) => number !== null).length;
+    return { column, value, average, rank, score: rank === null ? null : count === 1 ? 1 : (count - rank) / (count - 1) };
+  });
+  function shape(scores: readonly number[]) {
+    return scores.map((score, index) => {
+      const angle = index * Math.PI / 3 - Math.PI / 2;
+      return (50 + 48 * score * Math.cos(angle)) + "% " + (50 + 48 * score * Math.sin(angle)) + "%";
+    }).join(", ");
+  }
+  return <section className="card stack" aria-label="球隊戰力雷達圖">
+    <h2>球隊戰力雷達圖</h2>
+    <label className="field">選擇雷達圖球隊<select className="input" value={team.team} onChange={(event) => setPicked(event.target.value)}>
+      {totals.map((item) => <option key={item.team}>{item.team}</option>)}
+    </select></label>
+    {axes.every(({ score }) => score !== null) && <div aria-hidden="true" className="team-radar">
+      {[1, 0.75, 0.5, 0.25].map((level) => <span key={level} style={{ clipPath: "polygon(" + shape(axes.map(() => level)) + ")" }} />)}
+      <span className="team-radar-values" style={{ clipPath: "polygon(" + shape(axes.map(({ score }) => score!)) + ")" }} />
+    </div>}
+    <p className="small muted">從正上方順時針依下表排序。越靠外代表聯盟名次越前。弱項依數值方向與聯盟整體比較。</p>
+    <ScrollRegion label="聯盟對照">
+      <table><thead><tr><th scope="col">指標</th><th scope="col">{team.team}</th><th scope="col">全聯盟</th><th scope="col">名次</th><th scope="col">判讀</th></tr></thead>
+        <tbody>{axes.map(({ column, value, average, rank }) => <tr key={column.key}>
+          <th scope="row">{column.label}</th>
+          <td>{value === null ? "—" : column.show(value)}</td>
+          <td>{average === null ? "—" : column.show(average)}</td>
+          <td>{rank ?? "—"}</td>
+          <td>{value === null || average === null ? "資料不足" : value === average ? "與聯盟相同" : (column.high ? value < average : value > average) ? "弱項" : "優於聯盟"}</td>
+        </tr>)}</tbody>
+      </table>
+    </ScrollRegion>
+  </section>;
+}
+
 function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueData; batters: Details; pitchers: Details; provenance: Provenance }) {
   const bats = Object.values(batters), arms = Object.values(pitchers);
   const total = (team: string, match: (p: PlayerDetail) => boolean) => teamTotals(team, bats.filter(match), arms.filter(match), league.pitching.fip_constant);
@@ -128,6 +173,7 @@ function TeamsView({ league, batters, pitchers, provenance }: { league: LeagueDa
           <DivergingBars rows={bars("allowed")} format={(v) => formatSigned(v, 2)} /></ChartFrame></div>
       </section>
       <TeamComparison totals={totals} stamp={formatDate(provenance.generated_at)} />
+      <TeamRadar totals={totals} league={all} />
       <section className="card"><h2>打擊</h2><StatTable caption="各隊打擊成績" columns={BATTING} totals={totals} league={all} testId="team-batting" /></section>
       <section className="card"><h2>投球</h2><StatTable caption="各隊投球成績" columns={PITCHING} totals={totals} league={all} testId="team-pitching" />
         <button type="button" className="btn" onClick={() => downloadText(`cpbl-teams-${formatDate(provenance.generated_at)}.csv`, toCsv(
