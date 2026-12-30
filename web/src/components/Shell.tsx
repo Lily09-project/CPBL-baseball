@@ -13,6 +13,7 @@ import { CommandPalette } from "./CommandPalette";
 import "./Shell.css";
 import { Icon } from "./Icon";
 import { InstallHint } from "./InstallHint";
+import { PageGuide } from "./PageGuide";
 
 type NavItem = (typeof NAV)[number];
 /** The decision lab is a separate page next to this one; every other entry is a hash route. */
@@ -189,6 +190,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </a>
           </p>
           <InstallHint />
+          <PageGuide key={routeToHash(route)} />
         </div>
       </footer>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

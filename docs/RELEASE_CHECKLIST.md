@@ -80,6 +80,8 @@ git diff --check
 
 ## 前端改版驗收
 
+- [ ] 在 web 目錄執行 `npm run e2e -- page-guide.spec.ts`。確認鍵盤跳轉、空清單與回到頁首行為，並核對球隊比較頁選擇的球隊仍然相同。
+
 - [ ] 在 320、360、390、430 px 下查看教練決策頁的兩段標題。將文字放大至 200%，核對球隊排名與數值可讀。
 - [ ] 在 web 目錄執行 `npm run e2e -- design-layout.spec.ts` 與 `npm run e2e -- --config=playwright.engines.config.ts`，核對溢出、導覽與資料復原。
 - [ ] 外部人工驗收待驗。部署版本核對一致後，再驗證正式資料畫面，執行 `npm run screenshots` 更新 README 圖片。
