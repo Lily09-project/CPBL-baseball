@@ -105,6 +105,7 @@ const RADAR_COLUMNS = [...BATTING.slice(0, 3), ...PITCHING.slice(0, 3)];
 
 function TeamRadar({ totals, league }: { totals: TeamTotals[]; league: TeamTotals }) {
   const [picked, setPicked] = useState("");
+  const [weakOnly, setWeakOnly] = useState(false);
   const team = totals.find((item) => item.team === picked) ?? totals[0];
   if (!team) return null;
   const axes = RADAR_COLUMNS.map((column) => {
@@ -113,8 +114,10 @@ function TeamRadar({ totals, league }: { totals: TeamTotals[]; league: TeamTotal
     const average = column.value(league);
     const rank = rankOf(value, all, column.high);
     const count = all.filter((number) => number !== null).length;
-    return { column, value, average, rank, score: rank === null ? null : count === 1 ? 1 : (count - rank) / (count - 1) };
+    const weak = value !== null && average !== null && (column.high ? value < average : value > average);
+    return { column, value, average, rank, weak, score: rank === null ? null : count === 1 ? 1 : (count - rank) / (count - 1) };
   });
+  const weaknesses = axes.filter((axis) => axis.weak);
   function shape(scores: readonly number[]) {
     return scores.map((score, index) => {
       const angle = index * Math.PI / 3 - Math.PI / 2;
@@ -131,14 +134,16 @@ function TeamRadar({ totals, league }: { totals: TeamTotals[]; league: TeamTotal
       <span className="team-radar-values" style={{ clipPath: "polygon(" + shape(axes.map(({ score }) => score!)) + ")" }} />
     </div>}
     <p className="small muted">從正上方順時針依下表排序。越靠外代表聯盟名次越前。弱項依數值方向與聯盟整體比較。</p>
+    <label><input type="checkbox" checked={weakOnly} onChange={(event) => setWeakOnly(event.target.checked)} /> 只看弱項（{weaknesses.length}）</label>
+    {weakOnly && <p role="status">{weaknesses.length ? "下表只列弱項，雷達圖仍顯示全部六項。" : "可比較的指標中沒有弱項。"}</p>}
     <ScrollRegion label="聯盟對照">
       <table><thead><tr><th scope="col">指標</th><th scope="col">{team.team}</th><th scope="col">全聯盟</th><th scope="col">名次</th><th scope="col">判讀</th></tr></thead>
-        <tbody>{axes.map(({ column, value, average, rank }) => <tr key={column.key}>
+        <tbody>{(weakOnly ? weaknesses : axes).map(({ column, value, average, rank, weak }) => <tr key={column.key}>
           <th scope="row">{column.label}</th>
           <td>{value === null ? "—" : column.show(value)}</td>
           <td>{average === null ? "—" : column.show(average)}</td>
           <td>{rank ?? "—"}</td>
-          <td>{value === null || average === null ? "資料不足" : value === average ? "與聯盟相同" : (column.high ? value < average : value > average) ? "弱項" : "優於聯盟"}</td>
+          <td>{value === null || average === null ? "資料不足" : value === average ? "與聯盟相同" : weak ? <strong>弱項</strong> : "優於聯盟"}</td>
         </tr>)}</tbody>
       </table>
     </ScrollRegion>
