@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, Histogram } from "../components/charts";
+import { LineupPresets } from "../components/LineupPresets";
 import { Icon } from "../components/Icon";
 import { Answer, PageHead } from "../components/PageHead";
 import { SaveImage } from "../components/SaveImage";
@@ -140,6 +141,7 @@ function OneGame({ sim, a, b, names, people }: { sim: SimInputs; a: DuelTeam; b:
 function DuelView({ league, players, sim, provenance, route }: { league: LeagueData; players: PlayerSummary[]; sim: SimInputs; provenance: Provenance; route: { a?: SavedLineup; b?: SavedLineup; challenge?: boolean } }) {
   const [, navigate] = useRoute();
   const { run, cancel, progress, error } = useSimWorker();
+  const [saveSide, setSaveSide] = useState<Side>("a");
   const [scores, setScores] = useState<(DuelScores & { key: string }) | null>(null);
   const [attempt, setAttempt] = useState(0);
   const people = useMemo<People>(() => {
@@ -232,6 +234,18 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
         <TeamPanel side="a" title={names.a} team={a} opponent={b} presets={challenge ? clubs : presets} people={people} sim={sim} onChange={(team) => go("a", team)} />
         <TeamPanel side="b" title={names.b} team={b} opponent={a} presets={presets} people={people} sim={sim} onChange={(team) => go("b", team)} />
       </section>
+      {!challenge && <div className="card stack">
+        <label className="field">儲存或載入到哪一隊
+          <select className="input" value={saveSide} onChange={(event) => setSaveSide(event.target.value === "b" ? "b" : "a")}>
+            <option value="a">球隊 A</option><option value="b">球隊 B</option>
+          </select>
+        </label>
+        <LineupPresets title="我的夢幻陣容" snapshot={provenance.snapshot_id} current={saveSide === "a" ? a : b}
+          isValid={(lineup) => Boolean(knownTeam(sim, lineup))} onLoad={(lineup) => {
+            const team = knownTeam(sim, lineup);
+            if (team) go(saveSide, team);
+          }} />
+      </div>}
       <section className="duel-challenge" aria-labelledby="duel-challenge-title" data-testid="duel-challenge">
         <div>
           <h2 id="duel-challenge-title">{challenge ? "換你回敬對方" : "向朋友下戰帖"}</h2>

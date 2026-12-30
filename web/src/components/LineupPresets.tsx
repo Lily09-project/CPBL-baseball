@@ -26,12 +26,13 @@ function readPresets(): Preset[] {
   }
 }
 
-export function LineupPresets({ snapshot, current, isValid, onLoad, onCompare }: {
+export function LineupPresets({ snapshot, current, isValid, onLoad, onCompare, title = "我的打線" }: {
+  title?: string;
   snapshot: string;
   current: SavedLineup;
   isValid: (lineup: SavedLineup) => boolean;
   onLoad: (lineup: SavedLineup) => void;
-  onCompare: (side: "a" | "b", lineup: SavedLineup) => void;
+  onCompare?: (side: "a" | "b", lineup: SavedLineup) => void;
 }) {
   const nameId = useId();
   const [presets, setPresets] = useState(readPresets);
@@ -52,7 +53,7 @@ export function LineupPresets({ snapshot, current, isValid, onLoad, onCompare }:
 
   return (
     <details>
-      <summary>我的打線</summary>
+      <summary>{title}</summary>
       <p className="muted">將上方打線儲存在這個瀏覽器，下次可以直接載入。</p>
       <form className="stack" onSubmit={(event) => {
         event.preventDefault();
@@ -83,7 +84,7 @@ export function LineupPresets({ snapshot, current, isValid, onLoad, onCompare }:
             <div className="row">
               <button className="btn" type="button" disabled={!usable} aria-label={`載入 ${preset.name}`}
                 onClick={() => { onLoad(preset); setMessage(`已載入「${preset.name}」到上方編輯區。`); }}>載入</button>
-              {(["A", "B"] as const).map((side) => (
+              {onCompare && (["A", "B"] as const).map((side) => (
                 <button key={side} className="btn" type="button" disabled={!usable}
                   aria-label={`將 ${preset.name} 放入方案 ${side}`} onClick={() => {
                     onCompare(side === "A" ? "a" : "b", preset);
