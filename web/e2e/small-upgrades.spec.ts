@@ -43,4 +43,13 @@ test("team radar follows the team picker and exposes raw figures", async ({ page
   await expect(radar.getByRole("columnheader", { name: second! })).toBeVisible();
   await expect(radar.locator("tbody tr")).toHaveCount(6);
   await expect(radar.getByText("弱項", { exact: true }).first()).toBeVisible();
+  const rows = radar.locator("tbody tr");
+  const expected = await rows.filter({ hasText: "弱項" }).allTextContents();
+  const toggle = radar.getByRole("checkbox", { name: /只看弱項/ });
+  await toggle.check();
+  await expect(rows).toHaveText(expected);
+  await picker.selectOption({ index: 0 });
+  await expect(rows.filter({ hasNotText: "弱項" })).toHaveCount(0);
+  await toggle.uncheck();
+  await expect(rows).toHaveCount(6);
 });
