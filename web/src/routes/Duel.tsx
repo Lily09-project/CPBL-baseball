@@ -230,6 +230,12 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
         )}
       </section>
 
+      {result && <section className="card" aria-label="模擬關鍵表現">
+        <h2>勝負關鍵</h2>
+        <p>每場平均分差（{names.a} 減 {names.b}）為 {(result.runsA - result.runsB).toFixed(2)} 分。
+          一分差共 {(result.counts[MARGIN_CAP - 1]! + result.counts[MARGIN_CAP + 1]!).toLocaleString("zh-TW")} 場，
+          六分以上分差共 {(result.counts[0]! + result.counts.at(-1)!).toLocaleString("zh-TW")} 場。</p>
+      </section>}
       <section className="duel-teams" aria-label="兩隊陣容">
         <TeamPanel side="a" title={names.a} team={a} opponent={b} presets={challenge ? clubs : presets} people={people} sim={sim} onChange={(team) => go("a", team)} />
         <TeamPanel side="b" title={names.b} team={b} opponent={a} presets={presets} people={people} sim={sim} onChange={(team) => go("b", team)} />

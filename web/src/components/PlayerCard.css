@@ -151,3 +151,13 @@
     display: none;
   }
 }
+
+.player-card { border-radius: var(--panel); background: var(--bg-raised); box-shadow: var(--elevation); }
+.player-card-face {
+  border-radius: inherit;
+  background: repeating-linear-gradient(125deg, #ffffff05 0 16px, transparent 16px 32px), var(--board);
+}
+.player-card-face .card-highlight { color: #ffdf9b; padding-block: .6rem; border-block: 1px solid #ffffff38; }
+.card-highlight strong { font-size: 1.45em; font-variant-numeric: tabular-nums; }
+.player-card-ranks li { border-radius: var(--radius-s); padding: .5rem; }
+.player-card-ranks li:first-child { background-color: var(--accent-soft); }

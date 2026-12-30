@@ -23,13 +23,14 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
   const unknown = ids.length - players.length;
   const definitions = league.metric_definitions[type];
   // How many metrics each player leads outright, by league percentile.
-  const wins = players.map((player) => ({
+  const leaders = players.map((player) => ({
     player,
-    wins: definitions.filter((d) => {
+    metrics: definitions.filter((d) => {
       const own = player.percentiles[d.key];
-      return own != null && players.every((p) => p === player || (p.percentiles[d.key] ?? -1) < own);
-    }).length,
+      return own != null && players.some(p => p !== player && p.percentiles[d.key] != null) && players.every((p) => p === player || (p.percentiles[d.key] ?? -1) < own);
+    }),
   }));
+  const wins = leaders.map(({ player, metrics }) => ({ player, wins: metrics.length }));
   const front = wins.filter((w) => w.wins === Math.max(...wins.map((x) => x.wins)));
   const [matching, setMatching] = useState(false);
   const anchor = players[0];
@@ -97,6 +98,11 @@ function CompareView({ details, league, provenance, type, ids }: { details: Reco
           {players.length > 1 && (
             <section className="card compare-summary" aria-labelledby="compare-summary-title">
               <h2 id="compare-summary-title">同指標並列比較</h2>
+              <ul aria-label="各球員領先項目">
+                {leaders.map(({ player, metrics }) => <li key={player.player_id}>
+                  <strong>{player.name}</strong> {metrics.map((metric) => metric.label).join("、") || "沒有單獨領先的項目"}
+                </li>)}
+              </ul>
               <ScrollRegion label="球員指標比較表">
                 <table>
                   <thead>

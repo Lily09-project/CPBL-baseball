@@ -1,46 +1,76 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import "./ScrollRegion.css";
 
-/**
- * A horizontally scrollable table wrapper that keyboard users can focus and
- * scroll. When the table is wider than the screen and there is more to the
- * right, a short visible hint says so (phones show no scrollbar until you swipe).
- */
-export function ScrollRegion({ label, children, stickyHead = false }: { label: string; children: ReactNode; stickyHead?: boolean }) {
+interface ScrollRegionProps {
+  label: string;
+  children: ReactNode;
+  stickyHead?: boolean;
+}
+
+/** Show paging controls only while the content extends beyond its viewport. */
+export function ScrollRegion({ label, children, stickyHead = false }: ScrollRegionProps) {
   const region = useRef<HTMLDivElement>(null);
-  const [more, setMore] = useState(false);
-  // A sideways scroll box would trap a sticky header, so the header only sticks
-  // to the page while the whole table fits (wide screens, normal text size).
-  const [fits, setFits] = useState(false);
+  const id = useId();
+  const [position, setPosition] = useState<number | null>(null);
 
   useEffect(() => {
     const node = region.current;
     if (!node) return;
     const check = () => {
-      setMore(node.scrollWidth - node.clientWidth - node.scrollLeft > 1);
-      const table = node.firstElementChild as HTMLElement | null;
-      setFits(table ? table.scrollWidth <= node.clientWidth + 1 : false);
+      const distance = node.scrollWidth - node.clientWidth;
+      if (!node.clientWidth || distance <= 1) {
+        setPosition(null);
+      } else if (node.scrollLeft <= 0.5) {
+        setPosition(0);
+      } else if (distance - node.scrollLeft <= 0.5) {
+        setPosition(100);
+      } else {
+        setPosition(Math.max(1, Math.min(99, Math.round(100 * node.scrollLeft / distance))));
+      }
     };
     check();
     node.addEventListener("scroll", check, { passive: true });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
     observer?.observe(node);
-    if (node.firstElementChild) observer?.observe(node.firstElementChild);
+    for (const child of node.children) observer?.observe(child);
+    const changes = new MutationObserver(records => {
+      for (const record of records) {
+        for (const child of record.removedNodes) if (child instanceof Element) observer?.unobserve(child);
+        for (const child of record.addedNodes) if (child instanceof Element) observer?.observe(child);
+      }
+      check();
+    });
+    changes.observe(node, {childList:true});
     return () => {
       node.removeEventListener("scroll", check);
       observer?.disconnect();
+      changes.disconnect();
     };
   }, []);
 
+  function move(direction: number) {
+    const node = region.current;
+    if (node) node.scrollBy({ left: direction * Math.max(1, Math.floor(node.clientWidth * 0.8)), behavior: "instant" });
+  }
+
   return (
     <div className="scroll-wrap">
-      <div ref={region} className={stickyHead && fits ? "table-scroll table-sticky" : "table-scroll"} role="region" aria-label={label} tabIndex={0}>
+      {position !== null && (
+        <div className="table-pager" role="group" aria-label={label + "橫向捲動"}>
+          <button type="button" aria-controls={id} aria-label="向左捲動" disabled={position === 0} onClick={() => move(-1)}>
+            <span aria-hidden="true">←</span> 向左
+          </button>
+          <span className="table-track" aria-hidden="true">
+            <span style={{ left: position + "%" }} />
+          </span>
+          <button type="button" aria-controls={id} aria-label="向右捲動" disabled={position === 100} onClick={() => move(1)}>
+            向右 <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      )}
+      <div id={id} ref={region} className={stickyHead && position === null ? "table-scroll table-sticky" : "table-scroll"} role="region" aria-label={label} tabIndex={0}>
         {children}
       </div>
-      {more && (
-        <p className="scroll-hint" aria-hidden="true" data-testid="scroll-hint">
-          向右滑動看更多欄位 →
-        </p>
-      )}
     </div>
   );
 }
