@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g transform="rotate(25 100 100)" fill="none" stroke="#fff" opacity=".19">
+    <circle cx="100" cy="100" r="94" fill="#ffffff36" stroke-width="2"/>
+    <path id="seams" d="M42 26Q114 100 42 174M158 26Q86 100 158 174" stroke-width="2"/>
+    <use href="#seams" stroke-width="13" stroke-dasharray="2 7"/>
+  </g>
+</svg>

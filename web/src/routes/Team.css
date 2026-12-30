@@ -199,3 +199,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Give the entire rank scale its own line when the labels need the space. */
+.place-rows { container-type: inline-size; }
+@container (max-width: 22rem) {
+  .place-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: .5rem .8rem;
+    gap: .65rem .25rem;
+  }
+  .place-track { grid-area: 2 / 1 / 3 / -1; }
+  .place-value { flex-wrap: wrap; }
+}

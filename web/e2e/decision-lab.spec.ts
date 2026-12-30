@@ -82,3 +82,19 @@ for (const theme of ["light", "dark"]) test(`every view of the decision lab stay
   await expect(page.locator("#replayPanel")).toBeVisible();
   await readable("the replay");
 });
+
+test("the mobile decision lab masthead keeps each title on a single line", async ({ page }) => {
+  await page.goto("./decision-lab/");
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    const heading = page.locator(".site-header .brand h1");
+    await expect(heading).toBeVisible();
+    const lines = await heading.locator("span:not(.brand-sep)").evaluateAll((parts) =>
+      parts.map((part) => {
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        return new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top))).size;
+      }));
+    expect(lines, String(width)).toEqual([1, 1]);
+  }
+});
