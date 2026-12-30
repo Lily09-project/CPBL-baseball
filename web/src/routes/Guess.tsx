@@ -307,6 +307,18 @@ function GuessView({ players, provenance, practice, day }: { players: PlayerSumm
             : <EmptyState title="這一題的成績讀不到"><p>請重新整理，或明天再來。</p></EmptyState>;
         }}
       </Gate>
+      {mode !== "practice" && <section className="card" aria-label="近期每日成績">
+        <h2>最近七題</h2>
+        <p>連續猜中 {tally(history.ids, today).streak} 天，補玩與練習另計。</p>
+        <div className="daily-strip">{Array.from({ length: Math.min(7, today) }, (_, i) => {
+          const day = today - i;
+          const score = resultOf(history.ids, day);
+          return <div key={day} data-win={!!score}>
+            <strong>{i ? "第 " + day + " 題" : "今天"}</strong>
+            <span>{score === undefined ? "未完成" : outcome(score)}</span>
+          </div>;
+        })}</div>
+      </section>}
       {mode !== "practice" && <PastDays today={today} current={mode === "makeup" && resultOf(makeups.ids, puzzle) === undefined && resultOf(history.ids, puzzle) === undefined ? puzzle : undefined} players={players} history={history.ids} makeups={makeups.ids} />}
     </>
   );

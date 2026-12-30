@@ -13,6 +13,7 @@ import { CommandPalette } from "./CommandPalette";
 import "./Shell.css";
 import { Icon } from "./Icon";
 import { InstallHint } from "./InstallHint";
+import { PageTools } from "./PageTools";
 import { PageGuide } from "./PageGuide";
 
 type NavItem = (typeof NAV)[number];
@@ -190,6 +191,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </a>
           </p>
           <InstallHint />
+          <PageTools key={"tools"+routeToHash(route)} href={routeToHash(route)} />
           <PageGuide key={routeToHash(route)} />
         </div>
       </footer>

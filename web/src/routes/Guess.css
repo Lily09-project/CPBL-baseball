@@ -317,3 +317,7 @@
     padding-inline: 6px;
   }
 }
+
+.daily-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; }
+.daily-strip > div { display: grid; padding: .7rem; background: var(--bg-sunken); border-radius: var(--radius-m); }
+.daily-strip [data-win="true"] { color: var(--teal); background: var(--teal-soft); }

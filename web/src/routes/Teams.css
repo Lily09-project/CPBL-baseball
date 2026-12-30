@@ -11,3 +11,7 @@ td[data-best] .team-rank { color: var(--teal); font-weight: 700; }
 
 .team-comparison summary { cursor: pointer; padding-block: .5rem; font-weight: 700; }
 .team-comparison .row { flex-wrap: wrap; align-items: end; margin-block: .75rem; }
+
+.team-radar .rival-values { background: var(--clay); opacity: .55; }
+.radar-key strong { color: var(--teal); }
+.radar-key span { color: var(--clay); font-weight: 700; }

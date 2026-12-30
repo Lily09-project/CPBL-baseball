@@ -36,6 +36,7 @@ export function PlayerCard({ player, everyone, capturedAt }: { player: PlayerDet
       <div className="player-card-face">
         <p className="player-card-kicker"><span>球員卡</span><span>{player.team}・{role}</span></p>
         <h2 id="player-card-title">{headline.split(/(?<=，)/).map((part) => <span key={part}>{part}</span>)}</h2>
+        {best[0] && <p className="card-highlight">代表指標 · {best[0].label} <strong>{best[0].value}</strong> 聯盟第 {best[0].rank} / {best[0].of} 名</p>}
         <dl>
           {figures.map((figure) => <div key={figure.label}><dt>{figure.label}</dt><dd>{figure.value}</dd></div>)}
         </dl>
