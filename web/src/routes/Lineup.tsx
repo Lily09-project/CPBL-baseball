@@ -499,6 +499,10 @@ function LineupLab({ players, sim, league, provenance }: { players: PlayerSummar
 
       <section className="card" id="scenario-panel" tabIndex={-1} aria-labelledby="lineup-scenarios">
         <h2 id="lineup-scenarios">打線方案 A／B</h2>
+        <details><summary className="workbench-title">只比較棒次調整</summary><div className="workbench">
+          <p>以目前陣容作為 A，將指定棒次移至第一棒作為 B，再按下方比較。投手、人選和種子相同，會取代現有 A／B。</p>
+          {ids.slice(1).map((id,i)=><button key={id} className="btn" onClick={()=>savePair({a:{ids,pitcher},b:{ids:moveSlot(ids,i+1,0),pitcher}})}>{i+2} 棒 {name("batter",id)} 改打第一棒</button>)}
+        </div></details>
         <LineupPresets snapshot={snapshot} current={{ ids, pitcher }} isValid={valid}
           onLoad={(preset) => update({ ids: preset.ids, pitcher: preset.pitcher })}
           onCompare={(side, preset) => savePair({

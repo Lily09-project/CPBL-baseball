@@ -1,3 +1,4 @@
+import { Scout } from "../components/Scout";
 import { useRef, useState, type ReactNode } from "react";
 import { useDataset, useDocumentTitle, useIsPhone, useRoute } from "../app/hooks";
 import { ChartFrame } from "../components/charts";
@@ -181,6 +182,7 @@ function TalentBoard({ players, league }: { players: PlayerSummary[]; league: Le
         </div>
       </section>
 
+      {league.metric_definitions?.[type]?.length > 0 && <Scout key={type} players={players.filter(p => p.type === type && p.trials > 0)} metrics={league.metric_definitions[type]} />}
       <section className="grid grid-2">
         <div className="card">
           {plotCount > 0 ? (

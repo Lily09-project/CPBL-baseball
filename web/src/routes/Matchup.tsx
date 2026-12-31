@@ -1,3 +1,4 @@
+import { Coach } from "../components/Scout";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame } from "../components/chartFrame";
 import { Icon } from "../components/Icon";
@@ -216,6 +217,7 @@ function MatchupView({ players, sim, batterId, pitcherId }: { players: PlayerSum
         <strong>這是模型估計，不是兩人的歷史對戰紀錄</strong>：公開資料沒有逐場對戰。
       </Answer>
 
+      <Coach key={address} choices={batters.filter(p=>p.team===batter.team&&p.player_id!==batter.player_id).slice(0,4).map(p=>({name:p.name,value:matchup(sim,p.player_id,pitcher.player_id).duel.onBase}))}/>
       <section className="matchup-pick" aria-label="選擇打者與投手">
         <Picker player={batter} options={batters} onPick={(id) => go({ batter: id })} />
         {swapped && (
