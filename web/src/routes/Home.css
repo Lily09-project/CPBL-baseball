@@ -8,16 +8,16 @@
   min-width: 0;
 }
 
-/* Everything below the start block is laid out when it is about to be seen: on a slow phone, measuring all of it
-   first held the whole page back by half a second. The margin keeps focus rings from being cut at the edge. */
-.front-body > .start ~ * {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 40rem;
-  overflow-clip-margin: 8px;
-}
-
+/* On wide screens an offscreen 40rem placeholder can move the footer during
+   hydration. Keep deferred layout on slow phones, excluding the settings bar. */
 @media (max-width: 40rem) {
-  html:not([data-painted]) [data-prerendered] .front-body > .start ~ * {
+  .front-body > .start ~ :not(.desk-bar) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 40rem;
+    overflow-clip-margin: 8px;
+  }
+
+  html:not([data-painted]) [data-prerendered] .front-body > .start ~ :not(.desk-bar) {
     content-visibility: hidden;
   }
 }
