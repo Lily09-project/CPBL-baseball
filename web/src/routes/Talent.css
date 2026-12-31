@@ -325,3 +325,10 @@ td.team {
     display: none !important;
   }
 }
+
+@media (max-width: 560px) {
+  /* Leave room for subpixel rounding above the 44px touch minimum. */
+  table.talent-ranked tbody th a {
+    min-height: 46px;
+  }
+}
