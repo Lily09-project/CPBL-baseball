@@ -350,7 +350,7 @@ function IntervalList({
 
 function TalentTable({ rows, metric, withRank = false }: { rows: PlayerSummary[]; metric: TalentMetric; withRank?: boolean }) {
   return (
-    <table data-testid={withRank ? "talent-table" : undefined}>
+    <table className={withRank ? "talent-ranked" : undefined} data-testid={withRank ? "talent-table" : undefined}>
       <thead>
         <tr>
           {withRank && <th scope="col" className="num">#</th>}
