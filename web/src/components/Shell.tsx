@@ -1,3 +1,4 @@
+import { DeskBoot } from "./Desk";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useDataset, useRoute } from "../app/hooks";
 import { DATA_FROZEN } from "../lib/dataPolicy";
@@ -190,7 +191,7 @@ export function Shell({ children }: { children: ReactNode }) {
               原始碼<span className="visually-hidden">（在新分頁開啟 GitHub）</span>
             </a>
           </p>
-          <InstallHint />
+          <DeskBoot /><InstallHint />
           <PageTools key={"tools"+routeToHash(route)} href={routeToHash(route)} />
           <PageGuide key={routeToHash(route)} />
         </div>

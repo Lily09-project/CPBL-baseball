@@ -1,3 +1,4 @@
+import { MatchShelf } from "../components/Scout";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDataset, useDocumentTitle, useRoute } from "../app/hooks";
 import { ChartFrame, Histogram } from "../components/charts";
@@ -246,6 +247,7 @@ function DuelView({ league, players, sim, provenance, route }: { league: LeagueD
             <option value="a">球隊 A</option><option value="b">球隊 B</option>
           </select>
         </label>
+        <MatchShelf hash={routeToHash({name:"duel",a:{ids:a.ids,pitcher:a.pitcher},b:{ids:b.ids,pitcher:b.pitcher}})}/>
         <LineupPresets title="我的夢幻陣容" snapshot={provenance.snapshot_id} current={saveSide === "a" ? a : b}
           isValid={(lineup) => Boolean(knownTeam(sim, lineup))} onLoad={(lineup) => {
             const team = knownTeam(sim, lineup);

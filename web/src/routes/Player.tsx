@@ -1,3 +1,4 @@
+import { Scout } from "../components/Scout";
 import { dailySeries, dayNumber } from "../lib/trajectory";
 import { Shortlist } from "../components/Shortlist";
 import { useState } from "react";
@@ -162,6 +163,7 @@ function Profile({ player, league, details, capturedAt }: { player: PlayerDetail
           </div>
         </div>
       </header>
+      <Scout focus={player} metrics={definitions} players={Object.values(details).filter(p=>p.type===player.type)}/>
       <PlayerCard player={player} everyone={Object.values(details)} capturedAt={capturedAt} />
       <Shortlist key={player.type} storage={favouriteKey(player.type)}
         title={player.type === "batter" ? "收藏的打者" : "收藏的投手"}

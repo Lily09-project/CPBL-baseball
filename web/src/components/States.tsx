@@ -26,6 +26,7 @@ export function ErrorState({ error }: { error: Error }) {
       <strong className="state-title">無法顯示這個頁面</strong>
       <p>{error.message}</p>
       <p className="muted">請確認網路連線後重試。若仍無法載入，請稍後再試。</p>
+      <button className="btn" type="button" onClick={()=>window.dispatchEvent(new Event("retry-datasets"))}>只重試資料</button>
       <button className="btn" type="button" onClick={() => window.location.reload()}>重新載入頁面</button>
     </div>
   );

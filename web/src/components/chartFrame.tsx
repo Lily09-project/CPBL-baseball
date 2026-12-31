@@ -1,3 +1,4 @@
+import { ChartZoom } from "./Desk";
 /**
  * Chart pieces the home page needs. They stay free of d3 so the first screen
  * does not download the scale library; the other charts live in charts.tsx.
@@ -28,6 +29,7 @@ export function ChartFrame({ title, summary, table, children }: { title: string;
       <div role="img" aria-label={`${title}：${summary}`}>
         {children}
       </div>
+      <ChartZoom title={title}>{children}</ChartZoom>
       <details className="data-table">
         <summary>以表格檢視資料</summary>
         <ScrollRegion label={`${title}（資料表）`}>{table}</ScrollRegion>

@@ -1,3 +1,4 @@
+import { HomeDesk } from "../components/Desk";
 import type { ReactNode } from "react";
 import { useDataset, useDocumentTitle } from "../app/hooks";
 import { ChartFrame } from "../components/chartFrame";
@@ -282,6 +283,7 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
     <>
       <div className="front-body">
       <Start league={league} day={formatMonthDay(provenance.generated_at)} />
+      <HomeDesk stamp={provenance.generated_at}>
       <Hero league={league} provenance={provenance} />
       <StandingsBoard league={league} provenance={provenance} featuredTeam={headline?.leader.team} />
 
@@ -304,6 +306,7 @@ function FrontPage({ league, provenance }: { league: LeagueData; provenance: Pro
         </ol>
       </section>
 
+      </HomeDesk>
       <section aria-label="資料可信度" className="trust">
         <ul className="trust-list">
           <li>

@@ -309,6 +309,7 @@ function GuessView({ players, provenance, practice, day }: { players: PlayerSumm
       </Gate>
       {mode !== "practice" && <section className="card" aria-label="近期每日成績">
         <h2>最近七題</h2>
+        <p>每日成就 · {[[1,"首勝"],[5,"五勝"],[20,"二十勝"]].map(([count,label])=>String(label)+(tally(history.ids,today).won>=Number(count)?" ✓":" 尚未達成")).join(" · ")} · 紀錄內猜中 {tally(history.ids,today).won} 題，最佳連勝 {tally(history.ids,today).best} 天</p>
         <p>連續猜中 {tally(history.ids, today).streak} 天，補玩與練習另計。</p>
         <div className="daily-strip">{Array.from({ length: Math.min(7, today) }, (_, i) => {
           const day = today - i;
